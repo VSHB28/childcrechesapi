@@ -28,13 +28,20 @@ pipelines:
               - REPORTS_PATH=linter-reports
               - mkdir -p $REPORTS_PATH
               
-              # Install ReSharper command-line tools
+              # Install ReSharper CLI tool
               - dotnet new tool-manifest --force
               - dotnet tool install JetBrains.ReSharper.GlobalTools
               - dotnet tool restore
               
               # Run code inspection
-              - dotnet jb inspectcode ${SOLUTION_NAME}.sln --output="${REPORTS_PATH}/jb-${BITBUCKET_BUILD_NUMBER}.xml"
+              - dotnet jb inspectcode "${SOLUTION_NAME}.sln" --output="${REPORTS_PATH}/jb-${BITBUCKET_BUILD_NUMBER}.xml"
             artifacts:
               - linter-reports/**
 
+    - step:
+        name: Publish to IIS wwwroot
+        script:
+          - PUBLISH_PATH="C:\inetpub\wwwroot"
+          - mkdir -Force $PUBLISH_PATH
+          - dotnet publish -c Release -o "$PUBLISH_PATH"
+          - Write-Host "Project published to $PUBLISH_PATH"
