@@ -1,0 +1,124 @@
+@model ChildApp_BRD.DTOs.UpdateRoleDto
+
+@{
+    ViewData["Title"] = "Edit Role";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Edit Role</h3>
+                </div>
+
+                <form asp-action="Edit" method="post">
+                    @Html.HiddenFor(model => model.RoleId)
+                    
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="RoleName" class="form-label">Role Name</label>
+                            <input asp-for="RoleName" class="form-control" placeholder="Enter role name" maxlength="50" />
+                            <span asp-validation-for="RoleName" class="text-danger"></span>
+                            <small class="form-text text-muted">Maximum 50 characters</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter role description" maxlength="255"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                            <small class="form-text text-muted">Maximum 255 characters</small>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                            <label asp-for="IsActive" class="form-check-label">Active</label>
+                            <span asp-validation-for="IsActive" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Role
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                        <a asp-action="Details" asp-route-id="@Model.RoleId" class="btn btn-info">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Role Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Role ID:</strong> @Model.RoleId</p>
+                    <p><strong>Current Status:</strong> 
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title">Validation Rules</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Role name is required</li>
+                        <li><i class="fas fa-check text-success"></i> Role name must be unique</li>
+                        <li><i class="fas fa-check text-success"></i> Role name max 50 characters</li>
+                        <li><i class="fas fa-check text-success"></i> Description max 255 characters</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Character counter for role name
+        const roleNameInput = document.querySelector('input[name="RoleName"]');
+        const descriptionInput = document.querySelector('textarea[name="Description"]');
+        
+        if (roleNameInput) {
+            roleNameInput.addEventListener('input', function() {
+                const remaining = 50 - this.value.length;
+                const small = this.parentNode.querySelector('.form-text');
+                if (small) {
+                    small.textContent = `Maximum 50 characters (${remaining} remaining)`;
+                    small.className = remaining < 0 ? 'form-text text-danger' : 'form-text text-muted';
+                }
+            });
+        }
+        
+        if (descriptionInput) {
+            descriptionInput.addEventListener('input', function() {
+                const remaining = 255 - this.value.length;
+                const small = this.parentNode.querySelector('.form-text');
+                if (small) {
+                    small.textContent = `Maximum 255 characters (${remaining} remaining)`;
+                    small.className = remaining < 0 ? 'form-text text-danger' : 'form-text text-muted';
+                }
+            });
+        }
+    </script>
+}

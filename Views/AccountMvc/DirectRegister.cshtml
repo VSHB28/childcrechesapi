@@ -1,0 +1,380 @@
+@model RegisterRequestDto
+@{
+    ViewData["Title"] = "Direct Register (Development)";
+}
+
+<!-- Animated Background -->
+<div class="auth-page-background"></div>
+
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-4">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-8 col-lg-6 auth-container">
+            <div class="auth-card p-4">
+                <div class="text-center mb-4 auth-header">
+                    <i class="bi bi-lightning-fill display-4 text-warning auth-icon"></i>
+                    <h2 class="mt-3 mb-2">Quick Registration</h2>
+                    <p class="text-muted">Fast track registration for development</p>
+                </div>
+
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Development Mode:</strong> This registration method bypasses email verification for testing purposes.
+                </div>
+
+                <form asp-action="DirectRegister" method="post" id="directRegisterForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Username" class="form-label">
+                                    <i class="bi bi-at"></i> Username <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Username" class="form-control" placeholder="Choose a username" 
+                                       autocomplete="username" required minlength="3" maxlength="20" />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email" 
+                                       autocomplete="email" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label">
+                                    <i class="bi bi-lock"></i> Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="position-relative">
+                                    <input asp-for="Password" type="password" class="form-control" 
+                                           placeholder="Create a strong password" autocomplete="new-password" 
+                                           required minlength="6" id="passwordInput" />
+                                    <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y pe-3"
+                                            onclick="togglePassword('passwordInput', 'toggleIcon1')" 
+                                            style="border: none; background: none; z-index: 10;">
+                                        <i class="bi bi-eye" id="toggleIcon1"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength" id="passwordStrength"></div>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label">
+                                    <i class="bi bi-lock-fill"></i> Confirm Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="position-relative">
+                                    <input asp-for="ConfirmPassword" type="password" class="form-control" 
+                                           placeholder="Confirm your password" autocomplete="new-password" 
+                                           required id="confirmPasswordInput" />
+                                    <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y pe-3"
+                                            onclick="togglePassword('confirmPasswordInput', 'toggleIcon2')" 
+                                            style="border: none; background: none; z-index: 10;">
+                                        <i class="bi bi-eye" id="toggleIcon2"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="FirstName" class="form-label">
+                                    <i class="bi bi-person"></i> First Name
+                                </label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter your first name" 
+                                       autocomplete="given-name" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="LastName" class="form-label">
+                                    <i class="bi bi-person"></i> Last Name
+                                </label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter your last name" 
+                                       autocomplete="family-name" />
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label">
+                            <i class="bi bi-phone"></i> Phone Number
+                        </label>
+                        <input asp-for="PhoneNumber" type="tel" class="form-control" 
+                               placeholder="Enter your phone number" autocomplete="tel" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-gradient btn-lg" id="submitBtn">
+                            <i class="bi bi-lightning me-2"></i>
+                            <span id="btnText">Create Account Instantly</span>
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-shield-check text-success"></i> 
+                                Prefer email verification?
+                            </p>
+                            <a asp-action="Register" class="btn btn-outline-success">
+                                <i class="bi bi-envelope me-1"></i> Use Email Verification
+                            </a>
+                        </div>
+                        
+                        <hr class="my-3" />
+                        
+                        <p class="mb-0">
+                            <i class="bi bi-check-circle text-success"></i> 
+                            Already have an account? 
+                            <a asp-action="Login" class="text-decoration-none fw-bold">
+                                <i class="bi bi-box-arrow-in-right"></i> Sign in here
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Security Notice Card -->
+            <div class="auth-card mt-4 p-3" style="animation-delay: 0.6s;">
+                <div class="text-center">
+                    <h6 class="text-warning mb-3">
+                        <i class="bi bi-exclamation-triangle"></i> Development Notice
+                    </h6>
+                    <small class="text-muted">
+                        This quick registration is for development and testing purposes only. 
+                        In production, always use email verification for security.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/css/auth-animations.css" rel="stylesheet" />
+    
+    <style>
+        /* Additional direct register specific styles */
+        .btn-outline-success {
+            border-color: #10b981 !important;
+            color: #10b981 !important;
+            transition: var(--transition-smooth) !important;
+        }
+        
+        .btn-outline-success:hover {
+            background-color: #10b981 !important;
+            border-color: #10b981 !important;
+            color: white !important;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .password-match {
+            border-color: #10b981 !important;
+            background-color: rgba(16, 185, 129, 0.1) !important;
+        }
+        
+        .password-mismatch {
+            border-color: #ef4444 !important;
+            background-color: rgba(239, 68, 68, 0.1) !important;
+        }
+        
+        .field-valid {
+            border-color: #10b981 !important;
+            background-color: rgba(16, 185, 129, 0.05) !important;
+        }
+        
+        .field-invalid {
+            border-color: #ef4444 !important;
+            background-color: rgba(239, 68, 68, 0.05) !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Password visibility toggle
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'bi bi-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'bi bi-eye';
+            }
+        }
+
+        // Password strength indicator
+        function updatePasswordStrength(password) {
+            const strengthBar = document.getElementById('passwordStrength');
+            let strength = 0;
+            
+            if (password.length >= 6) strength++;
+            if (password.match(/[a-z]+/)) strength++;
+            if (password.match(/[A-Z]+/)) strength++;
+            if (password.match(/[0-9]+/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]+/)) strength++;
+            
+            strengthBar.className = 'password-strength';
+            if (strength <= 2) {
+                strengthBar.classList.add('weak');
+            } else if (strength <= 3) {
+                strengthBar.classList.add('medium');
+            } else {
+                strengthBar.classList.add('strong');
+            }
+        }
+
+        // Password confirmation validation
+        function validatePasswordMatch() {
+            const password = document.getElementById('passwordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            const confirmInput = document.getElementById('confirmPasswordInput');
+            
+            if (confirmPassword.length > 0) {
+                if (password === confirmPassword) {
+                    confirmInput.classList.remove('password-mismatch');
+                    confirmInput.classList.add('password-match');
+                    confirmInput.setCustomValidity('');
+                } else {
+                    confirmInput.classList.remove('password-match');
+                    confirmInput.classList.add('password-mismatch');
+                    confirmInput.setCustomValidity('Passwords do not match');
+                }
+            } else {
+                confirmInput.classList.remove('password-match', 'password-mismatch');
+                confirmInput.setCustomValidity('');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('passwordInput').addEventListener('input', function() {
+            updatePasswordStrength(this.value);
+            validatePasswordMatch();
+        });
+
+        document.getElementById('confirmPasswordInput').addEventListener('input', validatePasswordMatch);
+
+        // Form submission with loading state
+        document.getElementById('directRegisterForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            
+            // Final validation
+            const password = document.getElementById('passwordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Add loading state
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            btnText.textContent = 'Creating Account...';
+        });
+
+        // Real-time validation for all inputs
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.checkValidity() && this.value.trim() !== '') {
+                    this.classList.add('field-valid');
+                    this.classList.remove('field-invalid');
+                } else if (this.value.trim() !== '') {
+                    this.classList.add('field-invalid');
+                    this.classList.remove('field-valid');
+                } else {
+                    this.classList.remove('field-valid', 'field-invalid');
+                }
+            });
+
+            input.addEventListener('focus', function() {
+                this.classList.remove('field-valid', 'field-invalid');
+            });
+        });
+
+        // Auto-focus first input with delay
+        setTimeout(() => {
+            const firstInput = document.querySelector('.form-control');
+            if (firstInput && !firstInput.value) {
+                firstInput.focus();
+            }
+        }, 1000);
+
+        // Staggered entrance animations
+        const formElements = document.querySelectorAll('.mb-3, .d-grid, .text-center > div, .alert');
+        formElements.forEach((element, index) => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(20px)';
+            element.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            
+            setTimeout(() => {
+                element.style.opacity = '1';
+                element.style.transform = 'translateY(0)';
+            }, 100 + (index * 80));
+        });
+
+        // Password confirmation validation
+        document.getElementById('ConfirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('Password').value;
+            const confirmPassword = this.value;
+            
+            if (password !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Form validation
+        document.getElementById('directRegisterForm').addEventListener('submit', function(e) {
+            const password = document.getElementById('Password').value;
+            const confirmPassword = document.getElementById('ConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+        });
+    </script>
+    
+    <style>
+        @@keyframes ripple {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+    </style>
+}
+
+

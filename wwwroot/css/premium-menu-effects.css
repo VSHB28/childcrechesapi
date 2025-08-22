@@ -1,0 +1,224 @@
+/* Premium Menu Hover Effects */
+
+/* Ripple Effect for Menu Items */
+.nav-link {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+    z-index: 0;
+}
+
+.nav-link:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Glow Effect on Hover */
+.nav-link:hover {
+    box-shadow: 
+        0 8px 25px rgba(102, 126, 234, 0.25),
+        0 3px 12px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 20px rgba(102, 126, 234, 0.1);
+}
+
+/* Magnetic Effect - DISABLED */
+.nav-item {
+    /* Removed movement animations */
+    transition: background 0.3s ease;
+}
+
+/* No hover movement for nav items */
+
+/* Enhanced Icon Animations - DISABLED */
+.menu-icon {
+    position: relative;
+    /* Animation removed */
+}
+
+/* Icon rotation animation removed */
+
+/* Text Slide Animation */
+.menu-text {
+    position: relative;
+    overflow: hidden;
+}
+
+.menu-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+}
+
+.nav-link:hover .menu-text::after {
+    top: 0;
+}
+
+/* Enhanced Submenu Arrow with Rotation */
+.submenu-arrow {
+    position: relative;
+}
+
+.submenu-arrow::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translate(-50%, -50%) rotate(45deg);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.nav-link:hover .submenu-arrow::before {
+    opacity: 1;
+    animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translate(-50%, -50%) rotate(45deg) translateX(-100%); }
+    100% { transform: translate(-50%, -50%) rotate(45deg) translateX(100%); }
+}
+
+/* Floating Effect for Active Items - DISABLED */
+/* Removed floating animation for better stability */
+
+/* Menu Item Border Animation */
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transform: translateX(-50%);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover::after {
+    width: 80%;
+}
+
+/* Progressive Loading Effect - DISABLED */
+/* Icon animations removed for better performance */
+
+/* Gradient Text Effect */
+.nav-link:hover .menu-text {
+    background: linear-gradient(135deg, #ffffff 0%, #e8eaed 50%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 100%;
+    animation: gradientShift 2s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Submenu Enhanced Hover */
+.submenu .nav-link {
+    position: relative;
+}
+
+.submenu .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.submenu .nav-link:hover::before {
+    transform: scaleY(1);
+    transform-origin: top;
+}
+
+/* Staggered Animation for Menu Items */
+.nav-item:nth-child(1) { animation-delay: 0.1s; }
+.nav-item:nth-child(2) { animation-delay: 0.2s; }
+.nav-item:nth-child(3) { animation-delay: 0.3s; }
+.nav-item:nth-child(4) { animation-delay: 0.4s; }
+.nav-item:nth-child(5) { animation-delay: 0.5s; }
+.nav-item:nth-child(6) { animation-delay: 0.6s; }
+
+.nav-item {
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes slideInLeft {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Hover Effects */
+@media (max-width: 768px) {
+    .nav-link:hover {
+        transform: translateX(3px) scale(1.01);
+    }
+    
+    .nav-item:hover {
+        transform: scale(1.005);
+    }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .nav-link:hover {
+        border: 2px solid #ffffff;
+        background: #000000;
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .menu-icon,
+    .submenu-arrow,
+    .nav-item {
+        animation: none;
+        transition: none;
+    }
+    
+    .nav-link:hover {
+        transform: none;
+    }
+}

@@ -1,0 +1,113 @@
+@model CompleteRegistrationRequestDto
+@{
+    ViewData["Title"] = "Complete Registration";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-check display-4 text-success"></i>
+                <h2 class="mt-2">Complete Registration</h2>
+                <p class="text-muted">Enter the OTP sent to your email and complete your profile</p>
+            </div>
+
+            <form asp-action="CompleteRegistration" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email
+                        </label>
+                        <input asp-for="Email" type="email" class="form-control" readonly />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Username" class="form-label">
+                            <i class="bi bi-person"></i> Username
+                        </label>
+                        <input asp-for="Username" class="form-control" readonly />
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Otp" class="form-label">
+                        <i class="bi bi-key"></i> OTP <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Otp" type="number" class="form-control" placeholder="Enter 6-digit OTP" maxlength="6" />
+                    <span asp-validation-for="Otp" class="text-danger"></span>
+                    <div class="form-text">
+                        <i class="bi bi-clock"></i> OTP expires in 5 minutes
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">
+                        <i class="bi bi-lock"></i> Password <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Create a password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label">
+                            <i class="bi bi-person"></i> First Name
+                        </label>
+                        <input asp-for="FirstName" class="form-control" placeholder="First name (optional)" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label">
+                            <i class="bi bi-person"></i> Last Name
+                        </label>
+                        <input asp-for="LastName" class="form-control" placeholder="Last name (optional)" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label">
+                        <i class="bi bi-telephone"></i> Phone Number
+                    </label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="Phone number (optional)" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-gradient btn-lg">
+                        <i class="bi bi-check-circle"></i> Complete Registration
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="mb-0">Didn't receive OTP? 
+                        <a asp-action="InitiateRegistration" class="text-decoration-none">
+                            <i class="bi bi-arrow-repeat"></i> Resend OTP
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Auto-focus on OTP field and limit to 6 digits
+        document.addEventListener('DOMContentLoaded', function() {
+            const otpInput = document.querySelector('input[name="Otp"]');
+            if (otpInput) {
+                otpInput.focus();
+                otpInput.addEventListener('input', function() {
+                    if (this.value.length > 6) {
+                        this.value = this.value.slice(0, 6);
+                    }
+                });
+            }
+        });
+    </script>
+}

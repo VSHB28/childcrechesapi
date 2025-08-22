@@ -1,0 +1,26 @@
+@model IEnumerable<(string Text, string Url, bool IsActive)>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var (text, url, isActive) in Model)
+    {
+        @if (isActive)
+        {
+            <li class="breadcrumb-item active text-light" aria-current="page">
+                @text
+            </li>
+        }
+        else
+        {
+            <li class="breadcrumb-item">
+                <a href="@url" class="text-light text-decoration-none opacity-75">@text</a>
+            </li>
+        }
+    }
+}
+else
+{
+    <li class="breadcrumb-item active text-light" aria-current="page">
+        Dashboard
+    </li>
+}

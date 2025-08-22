@@ -1,0 +1,643 @@
+@using ChildApp_BRD.DTOs
+@model List<TblCommanDto>
+
+@{
+    ViewData["Title"] = "User Role Assignment";
+    ViewData["PageDescription"] = "Assign roles to users for access control";
+    Layout = "_DashboardLayout";
+}
+
+@section Styles {
+    <style>
+        .assignment-container {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .assignment-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .assignment-header {
+            background: linear-gradient(135deg, #6f42c1 0%, #6610f2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+        
+        .assignment-body {
+            padding: 2rem;
+        }
+        
+        .user-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .user-card:hover {
+            border-color: #6f42c1;
+            box-shadow: 0 4px 15px rgba(111, 66, 193, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .user-card.has-roles {
+            border-color: #28a745;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.05), rgba(40, 167, 69, 0.1));
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #6f42c1, #6610f2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-right: 1.5rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .role-selection {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .role-option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+        }
+        
+        .role-option:hover {
+            border-color: #6f42c1;
+            background: rgba(111, 66, 193, 0.05);
+        }
+        
+        .role-option.selected {
+            border-color: #6f42c1;
+            background: rgba(111, 66, 193, 0.1);
+            box-shadow: 0 2px 8px rgba(111, 66, 193, 0.2);
+        }
+        
+        .role-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+        }
+        
+        .bulk-actions {
+            background: linear-gradient(135deg, #e9ecef, #f8f9fa);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .summary-stats {
+            background: linear-gradient(135deg, rgba(111, 66, 193, 0.1), rgba(102, 16, 242, 0.1));
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 0.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #6f42c1;
+        }
+        
+        .save-section {
+            background: #f8f9fa;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #dee2e6;
+            position: sticky;
+            bottom: 0;
+            z-index: 100;
+        }
+        
+        /* Mobile Responsive */
+        @@media (max-width: 768px) {
+            .assignment-container {
+                padding: 1rem;
+            }
+            
+            .assignment-body {
+                padding: 1.5rem;
+            }
+            
+            .role-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+}
+
+<div class="assignment-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-2">
+                <i class="bi bi-people-fill text-primary me-2"></i>
+                User Role Assignment
+            </h2>
+            <p class="text-muted mb-0">Assign roles to users for comprehensive access control</p>
+        </div>
+        
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="@Url.Action("Matrix")" class="btn btn-outline-info">
+                <i class="bi bi-grid-3x3 me-1"></i>View Matrix
+            </a>
+            <a href="@Url.Action("Statistics")" class="btn btn-outline-success">
+                <i class="bi bi-graph-up me-1"></i>Statistics
+            </a>
+            <a href="@Url.Action("Index", "RoleMvc")" class="btn btn-outline-primary">
+                <i class="bi bi-gear me-1"></i>Manage Roles
+            </a>
+            <a href="@Url.Action("Index", "TblComman")" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Users
+            </a>
+        </div>
+    </div>
+    
+    <!-- Summary Statistics -->
+    <div class="summary-stats">
+        <div class="row text-center">
+            <div class="col-3">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalUsers">@Model.Count</div>
+                    <small class="text-muted">Total Users</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="stat-item">
+                    <div class="stat-number" id="usersWithRoles">0</div>
+                    <small class="text-muted">With Roles</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalAssignments">0</div>
+                    <small class="text-muted">Total Assignments</small>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="stat-item">
+                    <div class="stat-number" id="changedUsers">0</div>
+                    <small class="text-muted">Changed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="assignment-card">
+    <div class="assignment-header">
+        <h4 class="mb-0">
+            <i class="bi bi-person-gear me-2"></i>
+            Role Assignment Management
+        </h4>
+        <p class="mb-0 opacity-75">Select appropriate roles for each user</p>
+    </div>
+    
+    <div class="assignment-body">
+        <!-- Bulk Actions -->
+        <div class="bulk-actions">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="mb-2">
+                        <i class="bi bi-lightning me-1"></i>Bulk Role Assignment
+                    </h6>
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkAssignRole('Administrator')">
+                            <i class="bi bi-shield-fill-check me-1"></i>All ? Admin
+                        </button>
+                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="bulkAssignRole('Manager')">
+                            <i class="bi bi-person-gear me-1"></i>All ? Manager
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm" onclick="bulkAssignRole('Developer')">
+                            <i class="bi bi-code-slash me-1"></i>All ? Developer
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="bulkAssignRole('User')">
+                            <i class="bi bi-person me-1"></i>All ? User
+                        </button>
+                        <button type="button" class="btn btn-outline-dark btn-sm" onclick="clearAllRoles()">
+                            <i class="bi bi-x-circle me-1"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="autoAssignRoles()">
+                        <i class="bi bi-magic me-1"></i>Smart Assignment
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Role Assignment Form -->
+        <form id="userRoleForm" onsubmit="return false;">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var user in Model.OrderBy(u => u.Name))
+                {
+                    <div class="user-card" data-user-id="@user.Id">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                @user.Name.Substring(0, Math.Min(2, user.Name.Length)).ToUpper()
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">@user.Name</h5>
+                                <div class="text-muted mb-2">
+                                    <i class="bi bi-info-circle me-1"></i>@(user.Description ?? "No description available")
+                                    <span class="ms-3">
+                                        <i class="bi bi-calendar me-1"></i>Created: @user.CreatedOn
+                                    </span>
+                                </div>
+                                <span class="badge @(user.IsActive == true ? "bg-success" : "bg-secondary")">
+                                    @(user.IsActive == true ? "Active" : "Inactive")
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="role-selection">
+                            <h6 class="mb-2">
+                                <i class="bi bi-shield me-1"></i>Assign Roles to @user.Name
+                            </h6>
+                            <div class="role-grid">
+                                <div class="role-option" data-role="Administrator" onclick="toggleRole(@user.Id, 'Administrator')">
+                                    <div class="role-icon text-danger">
+                                        <i class="bi bi-shield-fill-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Administrator</div>
+                                        <small class="text-muted">Full system access</small>
+                                    </div>
+                                    <input type="checkbox" class="d-none" name="user_@(user.Id)_Administrator" />
+                                </div>
+                                
+                                <div class="role-option" data-role="Manager" onclick="toggleRole(@user.Id, 'Manager')">
+                                    <div class="role-icon text-warning">
+                                        <i class="bi bi-person-gear"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Manager</div>
+                                        <small class="text-muted">Team management</small>
+                                    </div>
+                                    <input type="checkbox" class="d-none" name="user_@(user.Id)_Manager" />
+                                </div>
+                                
+                                <div class="role-option" data-role="Developer" onclick="toggleRole(@user.Id, 'Developer')">
+                                    <div class="role-icon text-info">
+                                        <i class="bi bi-code-slash"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Developer</div>
+                                        <small class="text-muted">Technical access</small>
+                                    </div>
+                                    <input type="checkbox" class="d-none" name="user_@(user.Id)_Developer" />
+                                </div>
+                                
+                                <div class="role-option" data-role="User" onclick="toggleRole(@user.Id, 'User')">
+                                    <div class="role-icon text-secondary">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">User</div>
+                                        <small class="text-muted">Basic access</small>
+                                    </div>
+                                    <input type="checkbox" class="d-none" name="user_@(user.Id)_User" />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden field for user ID -->
+                        <input type="hidden" name="userId_@user.Id" value="@user.Id" />
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-people" style="font-size: 4rem; color: #ccc;"></i>
+                    <h4 class="mt-3 text-muted">No Users Found</h4>
+                    <p class="text-muted">Please add users first before assigning roles.</p>
+                    <a href="@Url.Action("Create", "TblComman")" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Add First User
+                    </a>
+                </div>
+            }
+        </form>
+    </div>
+    
+    @if (Model != null && Model.Any())
+    {
+        <!-- Save Section -->
+        <div class="save-section">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="@Url.Action("Index", "TblComman")" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Cancel Changes
+                    </a>
+                    <button type="button" class="btn btn-outline-warning ms-2" onclick="resetChanges()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </button>
+                </div>
+                
+                <div>
+                    <button type="button" class="btn btn-outline-info me-2" onclick="previewChanges()">
+                        <i class="bi bi-eye me-1"></i>Preview Changes
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="saveAssignments()">
+                        <i class="bi bi-check-circle me-1"></i>Save All Assignments
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        let originalAssignments = {};
+        let currentAssignments = {};
+        
+        // Toggle role for user
+        function toggleRole(userId, roleName) {
+            const roleOption = document.querySelector(`[data-user-id="${userId}"] [data-role="${roleName}"]`);
+            const checkbox = roleOption.querySelector('input[type="checkbox"]');
+            const userCard = document.querySelector(`[data-user-id="${userId}"]`);
+            
+            // Toggle selection
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                roleOption.classList.add('selected');
+            } else {
+                roleOption.classList.remove('selected');
+            }
+            
+            // Update user card styling
+            updateUserCardStyling(userId);
+            
+            // Update statistics
+            updateStatistics();
+            
+            // Store current assignment
+            updateCurrentAssignments(userId);
+        }
+        
+        // Update user card styling based on selected roles
+        function updateUserCardStyling(userId) {
+            const userCard = document.querySelector(`[data-user-id="${userId}"]`);
+            const selectedRoles = userCard.querySelectorAll('.role-option.selected');
+            
+            if (selectedRoles.length > 0) {
+                userCard.classList.add('has-roles');
+            } else {
+                userCard.classList.remove('has-roles');
+            }
+        }
+        
+        // Bulk assign role to all users
+        function bulkAssignRole(roleName) {
+            if (confirm(`Are you sure you want to assign "${roleName}" role to all users?`)) {
+                document.querySelectorAll(`[data-role="${roleName}"]`).forEach(roleOption => {
+                    const checkbox = roleOption.querySelector('input[type="checkbox"]');
+                    if (!checkbox.checked) {
+                        roleOption.click();
+                    }
+                });
+            }
+        }
+        
+        // Clear all role assignments
+        function clearAllRoles() {
+            if (confirm('Are you sure you want to clear all role assignments?')) {
+                document.querySelectorAll('.role-option.selected').forEach(roleOption => {
+                    roleOption.click();
+                });
+            }
+        }
+        
+        // Smart role assignment based on user name patterns
+        function autoAssignRoles() {
+            if (confirm('Auto-assign roles based on user patterns? (admin* ? Administrator, dev* ? Developer, manager* ? Manager, others ? User)')) {
+                document.querySelectorAll('.user-card').forEach(userCard => {
+                    const userId = userCard.dataset.userId;
+                    const username = userCard.querySelector('h5').textContent.toLowerCase();
+                    
+                    let suggestedRole = 'User'; // Default
+                    
+                    if (username.includes('admin')) {
+                        suggestedRole = 'Administrator';
+                    } else if (username.includes('dev')) {
+                        suggestedRole = 'Developer';
+                    } else if (username.includes('manager') || username.includes('lead')) {
+                        suggestedRole = 'Manager';
+                    }
+                    
+                    // Clear existing selections for this user
+                    userCard.querySelectorAll('.role-option.selected').forEach(option => {
+                        option.classList.remove('selected');
+                        option.querySelector('input').checked = false;
+                    });
+                    
+                    // Select suggested role
+                    const suggestedOption = userCard.querySelector(`[data-role="${suggestedRole}"]`);
+                    if (suggestedOption) {
+                        suggestedOption.classList.add('selected');
+                        suggestedOption.querySelector('input').checked = true;
+                        updateUserCardStyling(userId);
+                    }
+                });
+                
+                updateStatistics();
+            }
+        }
+        
+        // Update current assignments for a user
+        function updateCurrentAssignments(userId) {
+            const userCard = document.querySelector(`[data-user-id="${userId}"]`);
+            const selectedRoles = [];
+            
+            userCard.querySelectorAll('.role-option.selected').forEach(option => {
+                selectedRoles.push(option.dataset.role);
+            });
+            
+            currentAssignments[userId] = selectedRoles;
+        }
+        
+        // Update statistics display
+        function updateStatistics() {
+            const totalUsers = document.querySelectorAll('.user-card').length;
+            const usersWithRoles = document.querySelectorAll('.user-card.has-roles').length;
+            const totalAssignments = document.querySelectorAll('.role-option.selected').length;
+            
+            // Count changed users
+            let changedUsers = 0;
+            Object.keys(currentAssignments).forEach(userId => {
+                const original = originalAssignments[userId] || [];
+                const current = currentAssignments[userId] || [];
+                
+                if (JSON.stringify(original.sort()) !== JSON.stringify(current.sort())) {
+                    changedUsers++;
+                }
+            });
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('usersWithRoles').textContent = usersWithRoles;
+            document.getElementById('totalAssignments').textContent = totalAssignments;
+            document.getElementById('changedUsers').textContent = changedUsers;
+        }
+        
+        // Preview changes before saving
+        function previewChanges() {
+            const changes = [];
+            
+            Object.keys(currentAssignments).forEach(userId => {
+                const userCard = document.querySelector(`[data-user-id="${userId}"]`);
+                const username = userCard.querySelector('h5').textContent;
+                const original = originalAssignments[userId] || [];
+                const current = currentAssignments[userId] || [];
+                
+                if (JSON.stringify(original.sort()) !== JSON.stringify(current.sort())) {
+                    changes.push({
+                        username: username,
+                        original: original,
+                        current: current
+                    });
+                }
+            });
+            
+            if (changes.length === 0) {
+                alert('No changes to preview.');
+                return;
+            }
+            
+            let previewText = `Changes Preview (${changes.length} users):\n\n`;
+            changes.forEach(change => {
+                previewText += `${change.username}:\n`;
+                previewText += `  From: ${change.original.join(', ') || 'No roles'}\n`;
+                previewText += `  To: ${change.current.join(', ') || 'No roles'}\n\n`;
+            });
+            
+            alert(previewText);
+        }
+        
+        // Reset all changes
+        function resetChanges() {
+            if (confirm('Are you sure you want to reset all changes?')) {
+                // Clear all selections
+                document.querySelectorAll('.role-option.selected').forEach(option => {
+                    option.classList.remove('selected');
+                    option.querySelector('input').checked = false;
+                });
+                
+                // Clear user card styling
+                document.querySelectorAll('.user-card').forEach(card => {
+                    card.classList.remove('has-roles');
+                });
+                
+                // Reset assignments
+                currentAssignments = { ...originalAssignments };
+                
+                updateStatistics();
+            }
+        }
+        
+        // Save all assignments
+        async function saveAssignments() {
+            const assignments = [];
+            
+            Object.keys(currentAssignments).forEach(userId => {
+                assignments.push({
+                    userId: parseInt(userId),
+                    roleNames: currentAssignments[userId] || []
+                });
+            });
+            
+            try {
+                const response = await fetch('/api/RoleApi/users/bulk-assign-roles', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    },
+                    body: JSON.stringify(assignments)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Role assignments saved successfully!');
+                    window.location.href = '@Url.Action("Index", "TblComman")';
+                } else {
+                    alert('Error saving assignments: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error saving assignments:', error);
+                alert('Error saving assignments. Please try again.');
+            }
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize original assignments (empty for new page)
+            document.querySelectorAll('.user-card').forEach(userCard => {
+                const userId = userCard.dataset.userId;
+                originalAssignments[userId] = [];
+                currentAssignments[userId] = [];
+            });
+            
+            updateStatistics();
+            console.log('User Role Assignment page loaded');
+        });
+    </script>
+}

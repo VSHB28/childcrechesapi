@@ -1,0 +1,55 @@
+/* SweetAlert Custom Positioning - Top Center */
+.swal2-popup {
+    margin-top: 80px !important; /* Space from header */
+}
+
+/* Top positioned alerts */
+.swal2-top {
+    top: 80px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+}
+
+/* Custom styling for different alert types */
+.success-popup {
+    border-left: 4px solid #10b981 !important;
+}
+
+.error-popup {
+    border-left: 4px solid #ef4444 !important;
+}
+
+.warning-popup {
+    border-left: 4px solid #f59e0b !important;
+}
+
+.info-popup {
+    border-left: 4px solid #3b82f6 !important;
+}
+
+.confirm-popup {
+    border-left: 4px solid #8b5cf6 !important;
+}
+
+/* Progress bar styling */
+.swal2-timer-progress-bar {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Ensure proper z-index for dashboard */
+.swal2-container {
+    z-index: 10000 !important;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    .swal2-popup {
+        margin-top: 60px !important;
+        width: 90% !important;
+        max-width: 350px !important;
+    }
+    
+    .swal2-top {
+        top: 60px !important;
+    }
+}

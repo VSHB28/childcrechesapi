@@ -1,0 +1,159 @@
+@model CreateMenuDto
+@{
+    ViewData["Title"] = "Create Menu";
+    Layout = "_DashboardLayout";
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="MenuMvc" asp-action="Index">Menu Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Create Menu</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Menu</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MenuName" class="form-label">
+                                <i class="bi bi-menu-button-wide"></i> Menu Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="MenuName" class="form-control" placeholder="Enter menu name" />
+                            <span asp-validation-for="MenuName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MenuUrl" class="form-label">
+                                <i class="bi bi-link-45deg"></i> Menu URL
+                            </label>
+                            <input asp-for="MenuUrl" class="form-control" placeholder="/Controller/Action" />
+                            <span asp-validation-for="MenuUrl" class="text-danger"></span>
+                            <div class="form-text">Optional: Leave empty for parent menus without direct links</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MenuIcon" class="form-label">
+                                <i class="bi bi-emoji-smile"></i> Menu Icon
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i id="iconPreview" class="bi bi-question-circle"></i>
+                                </span>
+                                <input asp-for="MenuIcon" class="form-control" placeholder="bi bi-house" id="iconInput" />
+                            </div>
+                            <span asp-validation-for="MenuIcon" class="text-danger"></span>
+                            <div class="form-text">
+                                Use Bootstrap Icons classes (e.g., "bi bi-house", "bi bi-gear")
+                                <a href="https://icons.getbootstrap.com/" target="_blank">Browse Icons</a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ParentMenuId" class="form-label">
+                                <i class="bi bi-diagram-2"></i> Parent Menu
+                            </label>
+                            <select asp-for="ParentMenuId" class="form-select" asp-items="ViewBag.ParentMenus">
+                            </select>
+                            <span asp-validation-for="ParentMenuId" class="text-danger"></span>
+                            <div class="form-text">Select a parent menu to create a sub-menu</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DisplayOrder" class="form-label">
+                                <i class="bi bi-sort-numeric-up"></i> Display Order <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="DisplayOrder" type="number" class="form-control" min="1" max="100" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                            <div class="form-text">Lower numbers appear first in the menu</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-toggle-on"></i> Status
+                            </label>
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    Active Menu
+                                </label>
+                            </div>
+                            <span asp-validation-for="IsActive" class="text-danger"></span>
+                            <div class="form-text">Only active menus are displayed in navigation</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="bi bi-eye"></i> Preview</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <i id="previewIcon" class="bi bi-question-circle me-2 text-primary"></i>
+                                        <span id="previewName" class="fw-bold">Menu Name</span>
+                                        <span id="previewUrl" class="ms-2 text-muted small"></span>
+                                        <span id="previewOrder" class="ms-auto badge bg-secondary">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Menu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Real-time preview updates
+        function updatePreview() {
+            const name = document.getElementById('MenuName').value || 'Menu Name';
+            const url = document.getElementById('MenuUrl').value;
+            const icon = document.getElementById('iconInput').value || 'bi bi-question-circle';
+            const order = document.getElementById('DisplayOrder').value || '1';
+
+            document.getElementById('previewName').textContent = name;
+            document.getElementById('previewUrl').textContent = url ? `(${url})` : '';
+            document.getElementById('previewIcon').className = icon + ' me-2 text-primary';
+            document.getElementById('previewOrder').textContent = order;
+            document.getElementById('iconPreview').className = icon;
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = ['MenuName', 'MenuUrl', 'iconInput', 'DisplayOrder'];
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updatePreview);
+                }
+            });
+
+            // Initial preview update
+            updatePreview();
+        });
+    </script>
+}

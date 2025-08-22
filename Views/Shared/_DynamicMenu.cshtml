@@ -1,0 +1,454 @@
+@using ChildApp_BRD.DTOs
+@model List<MenuDto>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var menu in Model)
+    {
+        <li class="nav-item @(menu.SubMenus?.Any() == true ? "has-submenu" : "") @(IsActive(menu) || HasActiveSubmenu(menu) ? "active" : "")" role="none">
+            @if (menu.SubMenus?.Any() == true)
+            {
+                <!-- Parent menu with children -->
+                <a class="nav-link parent-menu @(HasActiveSubmenu(menu) ? "active" : "")" 
+                   href="#" role="button" 
+                   aria-expanded="@(HasActiveSubmenu(menu) ? "true" : "false")" 
+                   aria-haspopup="true" 
+                   aria-label="@menu.MenuName submenu"
+                   data-menu-toggle="submenu">
+                    <span class="menu-icon">
+                        @if (!string.IsNullOrEmpty(menu.MenuIcon))
+                        {
+                            <i class="@menu.MenuIcon" aria-hidden="true"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-folder-fill" aria-hidden="true"></i>
+                        }
+                    </span>
+                    <span class="menu-text" data-text="@menu.MenuName">@menu.MenuName</span>
+                    <span class="submenu-arrow">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </span>
+                </a>
+                <ul class="submenu @(HasActiveSubmenu(menu) ? "show" : "")" role="menu" aria-labelledby="@menu.MenuName">
+                    @foreach (var subMenu in menu.SubMenus)
+                    {
+                        <li class="nav-item submenu-item" role="none">
+                            <a class="nav-link submenu-link @(IsActive(subMenu) ? "active" : "")" 
+                               href="@(string.IsNullOrEmpty(subMenu.MenuUrl) ? "#" : subMenu.MenuUrl)"
+                               role="menuitem"
+                               @(string.IsNullOrEmpty(subMenu.MenuUrl) ? "aria-disabled=\"true\"" : "")>
+                                <span class="submenu-icon">
+                                    @if (!string.IsNullOrEmpty(subMenu.MenuIcon))
+                                    {
+                                        <i class="@subMenu.MenuIcon" aria-hidden="true"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-circle-fill" aria-hidden="true"></i>
+                                    }
+                                </span>
+                                <span class="menu-text">@subMenu.MenuName</span>
+                                @if (!string.IsNullOrEmpty(subMenu.MenuUrl))
+                                {
+                                    <span class="menu-badge d-none">
+                                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    </span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <!-- Single menu item -->
+                <a class="nav-link single-menu @(IsActive(menu) ? "active" : "")" 
+                   href="@(string.IsNullOrEmpty(menu.MenuUrl) ? "#" : menu.MenuUrl)"
+                   role="menuitem"
+                   @(string.IsNullOrEmpty(menu.MenuUrl) ? "aria-disabled=\"true\"" : "")>
+                    <span class="menu-icon">
+                        @if (!string.IsNullOrEmpty(menu.MenuIcon))
+                        {
+                            <i class="@menu.MenuIcon" aria-hidden="true"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-circle" aria-hidden="true"></i>
+                        }
+                    </span>
+                    <span class="menu-text">@menu.MenuName</span>
+                    @if (!string.IsNullOrEmpty(menu.MenuUrl))
+                    {
+                        <span class="menu-badge d-none">
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    }
+                </a>
+            }
+        </li>
+    }
+}
+else
+{
+    <!-- Enhanced Default menu items when no dynamic menus are loaded -->
+    <li class="nav-item" role="none">
+        <a class="nav-link single-menu @(IsCurrentPage("Home", "Index") ? "active" : "")" 
+           asp-controller="Home" asp-action="Index" role="menuitem">
+            <span class="menu-icon">
+                <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+            </span>
+            <span class="menu-text">Dashboard</span>
+        </a>
+    </li>
+    
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- User Management Parent Menu -->
+        <li class="nav-item has-submenu" role="none">
+            <a class="nav-link parent-menu @(IsCurrentPage("TblComman", "") ? "active" : "")" 
+               href="#" role="button" 
+               aria-expanded="false" 
+               aria-haspopup="true" 
+               aria-label="User Management submenu"
+               data-menu-toggle="submenu">
+                <span class="menu-icon">
+                    <i class="bi bi-people-fill" aria-hidden="true"></i>
+                </span>
+                <span class="menu-text">User Management</span>
+                <span class="submenu-arrow">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+            </a>
+            <ul class="submenu" role="menu" aria-labelledby="User Management">
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("TblComman", "Index") ? "active" : "")" 
+                       asp-controller="TblComman" asp-action="Index" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">All Users</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("TblComman", "Create") ? "active" : "")" 
+                       asp-controller="TblComman" asp-action="Create" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-person-plus-fill" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Add New User</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("TblComman", "Import") ? "active" : "")" 
+                       asp-controller="TblComman" asp-action="Import" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-upload" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Import Users</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link" 
+                       asp-controller="TblComman" asp-action="ExportToExcel" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-download" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Export Users</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- Account Management Parent Menu -->
+        <li class="nav-item has-submenu" role="none">
+            <a class="nav-link parent-menu @(IsCurrentPage("AccountMvc", "") ? "active" : "")" 
+               href="#" role="button" 
+               aria-expanded="false" 
+               aria-haspopup="true" 
+               aria-label="Account Management submenu"
+               data-menu-toggle="submenu">
+                <span class="menu-icon">
+                    <i class="bi bi-person-gear" aria-hidden="true"></i>
+                </span>
+                <span class="menu-text">Account</span>
+                <span class="submenu-arrow">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+            </a>
+            <ul class="submenu" role="menu" aria-labelledby="Account Management">
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("AccountMvc", "Profile") ? "active" : "")" 
+                       asp-controller="AccountMvc" asp-action="Profile" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-person-circle" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">My Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("AccountMvc", "ChangePassword") ? "active" : "")" 
+                       asp-controller="AccountMvc" asp-action="ChangePassword" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-key-fill" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Change Password</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("AccountMvc", "SecuritySettings") ? "active" : "")" 
+                       asp-controller="AccountMvc" asp-action="SecuritySettings" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Security Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- Reports Parent Menu -->
+        <li class="nav-item has-submenu" role="none">
+            <a class="nav-link parent-menu @(IsCurrentPage("Reports", "") ? "active" : "")" 
+               href="#" role="button" 
+               aria-expanded="false" 
+               aria-haspopup="true" 
+               aria-label="Reports submenu"
+               data-menu-toggle="submenu">
+                <span class="menu-icon">
+                    <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+                </span>
+                <span class="menu-text">Reports</span>
+                <span class="submenu-arrow">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+            </a>
+            <ul class="submenu" role="menu" aria-labelledby="Reports">
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Reports", "UserReport") ? "active" : "")" 
+                       href="#" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-people" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">User Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Reports", "ActivityReport") ? "active" : "")" 
+                       href="#" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-activity" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Activity Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Reports", "SystemReport") ? "active" : "")" 
+                       href="#" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-cpu" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">System Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- Settings Parent Menu -->
+        <li class="nav-item has-submenu" role="none">
+            <a class="nav-link parent-menu @(IsCurrentPage("Settings", "") ? "active" : "")" 
+               href="#" role="button" 
+               aria-expanded="false" 
+               aria-haspopup="true" 
+               aria-label="Settings submenu"
+               data-menu-toggle="submenu">
+                <span class="menu-icon">
+                    <i class="bi bi-gear-fill" aria-hidden="true"></i>
+                </span>
+                <span class="menu-text">Settings</span>
+                <span class="submenu-arrow">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+            </a>
+            <ul class="submenu" role="menu" aria-labelledby="Settings">
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Settings", "General") ? "active" : "")" 
+                       href="#" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-sliders" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">General Settings</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Settings", "Security") ? "active" : "")" 
+                       href="#" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">Security Settings</span>
+                    </a>
+                </li>
+                <li class="nav-item submenu-item" role="none">
+                    <a class="nav-link submenu-link" 
+                       href="/swagger-ui" target="_blank" role="menuitem">
+                        <span class="submenu-icon">
+                            <i class="bi bi-code-slash" aria-hidden="true"></i>
+                        </span>
+                        <span class="menu-text">API Documentation</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- Help & Support Single Menu -->
+        <li class="nav-item" role="none">
+            <a class="nav-link single-menu @(IsCurrentPage("Help", "Index") ? "active" : "")" 
+               href="#" role="menuitem">
+                <span class="menu-icon">
+                    <i class="bi bi-question-circle-fill" aria-hidden="true"></i>
+                </span>
+                <span class="menu-text">Help & Support</span>
+            </a>
+        </li>
+    }
+}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhanced menu toggle functionality
+    const menuToggles = document.querySelectorAll('[data-menu-toggle="submenu"]');
+    
+    menuToggles.forEach(toggle => {
+        toggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const parentItem = this.closest('.nav-item.has-submenu');
+            const submenu = parentItem.querySelector('.submenu');
+            const arrow = this.querySelector('.submenu-arrow i');
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            
+            // Close other submenus
+            document.querySelectorAll('.nav-item.has-submenu').forEach(item => {
+                if (item !== parentItem) {
+                    const otherSubmenu = item.querySelector('.submenu');
+                    const otherArrow = item.querySelector('.submenu-arrow i');
+                    const otherToggle = item.querySelector('[data-menu-toggle="submenu"]');
+                    
+                    if (otherSubmenu) {
+                        otherSubmenu.classList.remove('show');
+                        item.classList.remove('open');
+                    }
+                    if (otherArrow) {
+                        otherArrow.style.transform = 'rotate(0deg)';
+                    }
+                    if (otherToggle) {
+                        otherToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+            
+            // Toggle current submenu
+            if (submenu) {
+                if (isExpanded) {
+                    submenu.classList.remove('show');
+                    parentItem.classList.remove('open');
+                    arrow.style.transform = 'rotate(0deg)';
+                    this.setAttribute('aria-expanded', 'false');
+                } else {
+                    submenu.classList.add('show');
+                    parentItem.classList.add('open');
+                    arrow.style.transform = 'rotate(90deg)';
+                    this.setAttribute('aria-expanded', 'true');
+                }
+            }
+        });
+    });
+    
+    // Auto-expand submenu if it contains active item
+    document.querySelectorAll('.submenu').forEach(submenu => {
+        if (submenu.querySelector('.nav-link.active')) {
+            const parentItem = submenu.closest('.nav-item.has-submenu');
+            const toggle = parentItem.querySelector('[data-menu-toggle="submenu"]');
+            const arrow = parentItem.querySelector('.submenu-arrow i');
+            
+            submenu.classList.add('show');
+            parentItem.classList.add('open');
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
+            if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        }
+    });
+    
+    // Handle menu item hover effects
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('mouseenter', function() {
+            if (!this.classList.contains('parent-menu')) {
+                const badge = this.querySelector('.menu-badge');
+                if (badge) badge.classList.remove('d-none');
+            }
+        });
+        
+        link.addEventListener('mouseleave', function() {
+            if (!this.classList.contains('parent-menu')) {
+                const badge = this.querySelector('.menu-badge');
+                if (badge) badge.classList.add('d-none');
+            }
+        });
+    });
+});
+</script>
+
+@functions {
+    private string GetControllerFromUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "";
+        
+        var parts = url.TrimStart('/').Split('/');
+        return parts.Length > 0 ? parts[0] : "";
+    }
+    
+    private string GetActionFromUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "";
+        
+        var parts = url.TrimStart('/').Split('/');
+        return parts.Length > 1 ? parts[1] : "Index";
+    }
+    
+    private bool IsActive(MenuDto menu)
+    {
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        
+        if (string.IsNullOrEmpty(menu.MenuUrl)) return false;
+        
+        var menuController = GetControllerFromUrl(menu.MenuUrl);
+        var menuAction = GetActionFromUrl(menu.MenuUrl);
+        
+        return string.Equals(currentController, menuController, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(currentAction, menuAction, StringComparison.OrdinalIgnoreCase);
+    }
+    
+    private bool HasActiveSubmenu(MenuDto menu)
+    {
+        if (menu.SubMenus == null || !menu.SubMenus.Any()) return false;
+        
+        return menu.SubMenus.Any(submenu => IsActive(submenu));
+    }
+    
+    private bool IsCurrentPage(string controller, string action)
+    {
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        
+        // If action is empty, check only controller
+        if (string.IsNullOrEmpty(action))
+        {
+            return string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+        }
+        
+        return string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+    }
+}

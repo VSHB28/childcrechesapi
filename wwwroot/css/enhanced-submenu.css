@@ -1,0 +1,133 @@
+/* Enhanced Child Menu Hover Implementation */
+
+/* Modern Card-Style Submenu Hover */
+.submenu .nav-link {
+    position: relative;
+    margin: 2px 0;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s ease;
+}
+
+.submenu .nav-link:hover {
+    background: linear-gradient(90deg, 
+        rgba(102, 126, 234, 0.1) 0%, 
+        rgba(102, 126, 234, 0.2) 50%,
+        rgba(102, 126, 234, 0.1) 100%);
+    
+    /* Enhanced border effect */
+    border-left: 4px solid #667eea;
+    border-radius: 0 12px 12px 0;
+    
+    /* Modern shadow */
+    box-shadow: 
+        0 2px 8px rgba(102, 126, 234, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    
+    /* Subtle backdrop filter */
+    backdrop-filter: blur(5px);
+}
+
+/* Right-side indicator */
+.submenu .nav-link:hover::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: #667eea;
+    border-radius: 50%;
+    box-shadow: 
+        0 0 0 2px rgba(102, 126, 234, 0.3),
+        0 0 8px rgba(102, 126, 234, 0.4);
+}
+
+/* Enhanced text styling on hover */
+.submenu .nav-link:hover .menu-text {
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* Icon enhancement for submenu */
+.submenu .nav-link:hover .menu-icon i {
+    color: #667eea;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Active state for submenu */
+.submenu .nav-link.active {
+    background: linear-gradient(90deg, 
+        rgba(102, 126, 234, 0.25) 0%, 
+        rgba(102, 126, 234, 0.35) 100%);
+    border-left: 4px solid #ffffff;
+    color: #ffffff;
+}
+
+.submenu .nav-link.active::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+/* Focus states for accessibility */
+.submenu .nav-link:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+/* Submenu container enhancement */
+.submenu {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 4px 0;
+    margin: 4px 8px;
+    backdrop-filter: blur(5px);
+}
+
+/* Smooth transitions for all submenu interactions */
+.submenu .nav-link * {
+    transition: all 0.3s ease;
+}
+
+/* Responsive design for mobile */
+@media (max-width: 768px) {
+    .submenu .nav-link:hover {
+        border-left-width: 3px;
+    }
+    
+    .submenu .nav-link:hover::after {
+        width: 5px;
+        height: 5px;
+        right: 12px;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .submenu .nav-link:hover {
+        border-left-color: #ffffff;
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .submenu .nav-link:hover::after {
+        background: #ffffff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .submenu .nav-link,
+    .submenu .nav-link * {
+        transition: none;
+    }
+}

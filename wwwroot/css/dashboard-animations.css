@@ -1,0 +1,837 @@
+/* Enhanced Modern Dashboard Animations with Profile Toggle Feature */
+
+/* Advanced Animation Variables */
+:root {
+    --animation-fast: 0.2s;
+    --animation-normal: 0.4s;
+    --animation-slow: 0.8s;
+    --easing-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --easing-elastic: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --easing-spring: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    
+    /* Modern Typography */
+    --font-primary: 'Inter', 'Roboto', 'Segoe UI', sans-serif;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    
+    /* Modern Color Palette */
+    --bg-primary: #f5f6fa;
+    --bg-secondary: #ffffff;
+    --text-primary: #2c3e50;
+    --text-secondary: #64748b;
+    --accent-primary: #667eea;
+    --accent-secondary: #764ba2;
+}
+
+/* Page Load Orchestration with Modern Feel */
+.dashboard-main {
+    animation: modernPageSlideIn 0.8s var(--easing-smooth);
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-normal);
+}
+
+@keyframes modernPageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.98);
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Enhanced Stats Card Animations with Modern Design */
+.stats-card {
+    animation: modernCardSlideUp 0.6s var(--easing-spring);
+    animation-fill-mode: both;
+    opacity: 0;
+    transform: translateY(40px);
+    font-family: var(--font-primary);
+}
+
+.stats-card:nth-child(1) { animation-delay: 0.1s; }
+.stats-card:nth-child(2) { animation-delay: 0.2s; }
+.stats-card:nth-child(3) { animation-delay: 0.3s; }
+.stats-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes modernCardSlideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+        box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+    60% {
+        opacity: 0.8;
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+}
+
+/* Modern Card Hover Micro-Interactions */
+.stats-card:hover {
+    animation: modernCardFloat 0.4s var(--easing-smooth);
+    cursor: pointer;
+}
+
+@keyframes modernCardFloat {
+    0% { 
+        transform: translateY(0) scale(1);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    50% { 
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+    100% { 
+        transform: translateY(-5px) scale(1.01);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+}
+
+/* Number Counter Animation with Modern Typography */
+.stats-card h2,
+.metric-value {
+    animation: numberReveal 1.5s var(--easing-smooth);
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+@keyframes numberReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.8);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Welcome Section Modern Unfold */
+.welcome-section {
+    animation: modernWelcomeUnfold 1s var(--easing-smooth);
+    animation-delay: 0.1s;
+    animation-fill-mode: both;
+    font-family: var(--font-primary);
+}
+
+@keyframes modernWelcomeUnfold {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+        clip-path: inset(100% 0 0 0);
+    }
+    50% {
+        opacity: 0.7;
+        transform: translateY(-5px) scale(1.01);
+        clip-path: inset(50% 0 0 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        clip-path: inset(0% 0 0 0);
+    }
+}
+
+/* Modern Sidebar Navigation Animation */
+.sidebar-nav li {
+    animation: modernSidebarSlide 0.5s var(--easing-smooth);
+    animation-fill-mode: both;
+    opacity: 0;
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.sidebar-nav li:nth-child(1) { animation-delay: 0.05s; }
+.sidebar-nav li:nth-child(2) { animation-delay: 0.1s; }
+.sidebar-nav li:nth-child(3) { animation-delay: 0.15s; }
+.sidebar-nav li:nth-child(4) { animation-delay: 0.2s; }
+.sidebar-nav li:nth-child(5) { animation-delay: 0.25s; }
+.sidebar-nav li:nth-child(6) { animation-delay: 0.3s; }
+.sidebar-nav li:nth-child(7) { animation-delay: 0.35s; }
+.sidebar-nav li:nth-child(8) { animation-delay: 0.4s; }
+
+@keyframes modernSidebarSlide {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px) scale(0.95);
+    }
+    70% {
+        opacity: 0.8;
+        transform: translateX(3px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* Profile Toggle Animation - Key Feature */
+.profile-toggle-btn {
+    animation: profileToggleIntro 0.6s var(--easing-bounce);
+    transition: all 0.3s var(--easing-smooth);
+}
+
+@keyframes profileToggleIntro {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-10deg);
+    }
+    60% {
+        opacity: 0.8;
+        transform: scale(1.1) rotate(5deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.profile-toggle-btn:hover {
+    animation: profileToggleHover 0.3s var(--easing-smooth);
+}
+
+@keyframes profileToggleHover {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.1) rotate(5deg); }
+    100% { transform: scale(1.05) rotate(0deg); }
+}
+
+/* Profile Section Enhanced Animation */
+.profile-section {
+    animation: modernProfileReveal 0.8s var(--easing-bounce);
+    animation-delay: 0.2s;
+    animation-fill-mode: both;
+    transition: all 0.4s var(--easing-smooth);
+    font-family: var(--font-primary);
+}
+
+@keyframes modernProfileReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.8);
+        filter: blur(5px);
+    }
+    60% {
+        opacity: 0.8;
+        transform: translateY(3px) scale(1.05);
+        filter: blur(1px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Profile Position Toggle States */
+.profile-in-header {
+    animation: profileToHeader 0.6s var(--easing-smooth);
+}
+
+.profile-in-sidebar {
+    animation: profileToSidebar 0.6s var(--easing-smooth);
+}
+
+@keyframes profileToHeader {
+    0% {
+        transform: translateY(100px) scale(0.8);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes profileToSidebar {
+    0% {
+        transform: translateY(-100px) scale(0.8);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Modern Floating Animation with Subtle Movement */
+.floating {
+    animation: modernFloat 6s ease-in-out infinite;
+}
+
+@keyframes modernFloat {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px) rotate(0deg);
+    }
+    25% {
+        transform: translateY(-5px) translateX(1px) rotate(0.5deg);
+    }
+    50% {
+        transform: translateY(-8px) translateX(0px) rotate(0deg);
+    }
+    75% {
+        transform: translateY(-5px) translateX(-1px) rotate(-0.5deg);
+    }
+}
+
+/* Table Animations with Modern Feel */
+.table tbody tr {
+    animation: modernTableRowFadeIn 0.4s var(--easing-smooth);
+    animation-fill-mode: both;
+    opacity: 0;
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-normal);
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes modernTableRowFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* Enhanced Table Row Hover with Modern Feedback */
+.table-hover tbody tr:hover {
+    animation: modernTableRowHover 0.25s var(--easing-smooth);
+}
+
+@keyframes modernTableRowHover {
+    0% {
+        transform: scale(1);
+        background: transparent;
+    }
+    50% {
+        transform: scale(1.005);
+        background: rgba(102, 126, 234, 0.03);
+    }
+    100% {
+        transform: scale(1.002);
+        background: rgba(102, 126, 234, 0.05);
+    }
+}
+
+/* Content Grid Modern Animation */
+.content-grid > * {
+    animation: modernContentSlideIn 0.6s var(--easing-smooth);
+    animation-fill-mode: both;
+    opacity: 0;
+    font-family: var(--font-primary);
+}
+
+.content-grid > *:nth-child(1) { animation-delay: 0.3s; }
+.content-grid > *:nth-child(2) { animation-delay: 0.4s; }
+
+@keyframes modernContentSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(25px) scale(0.98);
+        filter: blur(2px);
+    }
+    70% {
+        opacity: 0.8;
+        transform: translateY(-2px) scale(1.01);
+        filter: blur(0.5px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Modern Button Interactions */
+.btn {
+    transition: all 0.25s var(--easing-smooth);
+    position: relative;
+    overflow: hidden;
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s var(--easing-smooth), height 0.3s var(--easing-smooth);
+}
+
+.btn:hover::before {
+    width: 200%;
+    height: 200%;
+}
+
+.btn:active {
+    animation: modernButtonPress 0.12s var(--easing-smooth);
+}
+
+@keyframes modernButtonPress {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.98); }
+    100% { transform: scale(1); }
+}
+
+/* Modern Loading States */
+.btn.loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top: 2px solid rgba(255,255,255,0.8);
+    border-radius: 50%;
+    animation: modernSpin 0.8s linear infinite;
+}
+
+@keyframes modernSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Modern Active Element Pulse */
+.sidebar-nav a.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--accent-primary);
+    animation: modernActivePulse 3s ease-in-out infinite;
+}
+
+@keyframes modernActivePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.6);
+        opacity: 1;
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(102, 126, 234, 0);
+        opacity: 0.8;
+    }
+}
+
+/* Modern Card Morph on Hover */
+.card:hover {
+    animation: modernCardMorph 0.3s var(--easing-smooth);
+}
+
+@keyframes modernCardMorph {
+    0% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    100% {
+        transform: translateY(-3px) scale(1.005);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+}
+
+/* Modern Gradient Flow */
+.gradient-animate {
+    background: linear-gradient(270deg, #667eea, #764ba2, #a8edea, #667eea);
+    background-size: 400% 400%;
+    animation: modernGradientFlow 12s ease infinite;
+}
+
+@keyframes modernGradientFlow {
+    0% { background-position: 0% 50%; }
+    25% { background-position: 100% 50%; }
+    50% { background-position: 100% 100%; }
+    75% { background-position: 0% 100%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Modern Magnetic Effect */
+.sidebar-nav a:hover {
+    animation: modernMagneticPull 0.3s var(--easing-smooth);
+}
+
+@keyframes modernMagneticPull {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(8px) scale(1.02); }
+    100% { transform: translateX(6px) scale(1.01); }
+}
+
+/* Modern Typewriter Effect */
+.typewriter {
+    animation: modernTypewriter 2.5s steps(25) 0.5s forwards;
+    white-space: nowrap;
+    overflow: hidden;
+    border-right: 2px solid #667eea;
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+@keyframes modernTypewriter {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* Collapsible Menu Animation */
+.menu-collapsible {
+    transition: all 0.4s var(--easing-smooth);
+    overflow: hidden;
+}
+
+.menu-collapsed {
+    animation: menuCollapse 0.4s var(--easing-smooth);
+}
+
+.menu-expanded {
+    animation: menuExpand 0.4s var(--easing-smooth);
+}
+
+@keyframes menuCollapse {
+    0% {
+        max-height: 300px;
+        opacity: 1;
+        transform: scaleY(1);
+    }
+    100% {
+        max-height: 0;
+        opacity: 0;
+        transform: scaleY(0.8);
+    }
+}
+
+@keyframes menuExpand {
+    0% {
+        max-height: 0;
+        opacity: 0;
+        transform: scaleY(0.8);
+    }
+    100% {
+        max-height: 300px;
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+/* Enhanced Header Animation */
+.dashboard-header {
+    animation: headerSlideDown 0.6s var(--easing-smooth);
+}
+
+@keyframes headerSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header Items Stagger Animation */
+.header-left {
+    animation: headerItemSlideIn 0.8s var(--easing-smooth);
+    animation-delay: 0.2s;
+    animation-fill-mode: both;
+}
+
+.header-center {
+    animation: headerItemSlideIn 0.8s var(--easing-smooth);
+    animation-delay: 0.4s;
+    animation-fill-mode: both;
+}
+
+.header-right {
+    animation: headerItemSlideIn 0.8s var(--easing-smooth);
+    animation-delay: 0.6s;
+    animation-fill-mode: both;
+}
+
+@keyframes headerItemSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Search Bar Focus Animation */
+.search-premium input:focus {
+    animation: searchFocusPulse 0.3s var(--easing-smooth);
+}
+
+@keyframes searchFocusPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255,255,255,0.1);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.15);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+    }
+}
+
+/* Notification Badge Animation */
+.bi-bell .badge {
+    animation: notificationPulse 2s infinite;
+}
+
+@keyframes notificationPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* User Avatar Hover Animation */
+.profile-avatar {
+    transition: all 0.3s var(--easing-smooth);
+}
+
+.profile-avatar:hover {
+    animation: avatarBounce 0.4s var(--easing-bounce);
+}
+
+@keyframes avatarBounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Dropdown Menu Animation */
+.dropdown-menu {
+    animation: dropdownSlideIn 0.3s var(--easing-smooth);
+    transform-origin: top;
+}
+
+@keyframes dropdownSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Quick Action Button Hover */
+.header-right .btn:hover {
+    animation: buttonHoverGlow 0.3s var(--easing-smooth);
+}
+
+@keyframes buttonHoverGlow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255,255,255,0.1);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.2);
+        transform: scale(1.05);
+    }
+    100% {
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
+        transform: scale(1.02);
+    }
+}
+
+/* Breadcrumb Animation */
+.breadcrumb {
+    animation: breadcrumbFadeIn 0.8s var(--easing-smooth);
+    animation-delay: 0.5s;
+    animation-fill-mode: both;
+}
+
+@keyframes breadcrumbFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Status Indicator Animation */
+.status-dot.online {
+    animation: statusPulse 2s infinite, statusIntro 0.6s var(--easing-bounce);
+    animation-delay: 0.8s, 0.8s;
+    animation-fill-mode: forwards, both;
+}
+
+@keyframes statusIntro {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Modern Mobile Animations */
+@media (max-width: 768px) {
+    .stats-card {
+        animation-duration: 0.5s;
+    }
+    
+    .sidebar-nav li {
+        animation-duration: 0.3s;
+    }
+    
+    .welcome-section {
+        animation-duration: 0.6s;
+    }
+    
+    /* Mobile Profile Toggle */
+    .mobile-profile-toggle {
+        animation: mobileProfileSlide 0.4s var(--easing-smooth);
+    }
+    
+    @keyframes mobileProfileSlide {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+}
+
+/* Modern Notification Animations */
+.notification-slide-in {
+    animation: notificationSlideIn 0.4s var(--easing-smooth);
+}
+
+@keyframes notificationSlideIn {
+    from {
+        transform: translateX(100%) scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Footer Fade In */
+.footer-fade-in {
+    animation: footerFadeIn 0.8s var(--easing-smooth);
+    animation-delay: 1s;
+    animation-fill-mode: both;
+}
+
+@keyframes footerFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modern Accessibility Support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+    }
+    
+    .floating,
+    .gradient-animate,
+    .typewriter {
+        animation: none !important;
+    }
+    
+    .stats-card:hover,
+    .card:hover,
+    .btn:hover {
+        transform: none !important;
+    }
+}
+
+/* High Performance Optimizations */
+.gpu-accelerated {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+/* Modern Progress Indicators */
+.progress-modern {
+    animation: progressFlow 2s ease-in-out infinite;
+}
+
+@keyframes progressFlow {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(1.02); }
+}
+
+/* Enhanced Focus States */
+.modern-focus:focus {
+    animation: modernFocusRing 0.3s var(--easing-smooth);
+    outline: 3px solid rgba(102, 126, 234, 0.4);
+    outline-offset: 2px;
+}
+
+@keyframes modernFocusRing {
+    0% {
+        outline-width: 0;
+        outline-color: transparent;
+    }
+    100% {
+        outline-width: 3px;
+        outline-color: rgba(102, 126, 234, 0.4);
+    }
+}

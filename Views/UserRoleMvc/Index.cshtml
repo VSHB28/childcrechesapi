@@ -1,0 +1,152 @@
+@model IEnumerable<ChildApp_BRD.DTOs.UserDto>
+
+@{
+    ViewData["Title"] = "User Role Management";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">User Role Management</h3>
+                    <div class="card-tools">
+                        <span class="badge bg-info">Manage user role assignments</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Created At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var user in Model)
+                                    {
+                                        <tr>
+                                            <td>@user.UserId</td>
+                                            <td>
+                                                <strong>@user.Username</strong>
+                                            </td>
+                                            <td>@user.Email</td>
+                                            <td>
+                                                @if (user.IsActive)
+                                                {
+                                                    <span class="badge bg-success">Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Inactive</span>
+                                                }
+                                            </td>
+                                            <td>@user.CreatedAt</td>
+                                            <td>
+                                                <a asp-action="Manage" asp-route-id="@user.UserId" 
+                                                   class="btn btn-primary btn-sm" title="Manage Roles">
+                                                    <i class="fas fa-users-cog"></i> Manage Roles
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            No users found. Users need to be created first before assigning roles.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Role Assignment Guidelines</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="alert alert-primary">
+                                <h6><i class="fas fa-code"></i> Developer Role</h6>
+                                <p class="mb-0">Full system access including:</p>
+                                <ul class="mb-0 mt-2">
+                                    <li>All menu access</li>
+                                    <li>User management</li>
+                                    <li>Role management</li>
+                                    <li>System configuration</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-user-shield"></i> Administrator Role</h6>
+                                <p class="mb-0">Administrative access including:</p>
+                                <ul class="mb-0 mt-2">
+                                    <li>All menu access</li>
+                                    <li>User management</li>
+                                    <li>Role assignment</li>
+                                    <li>Content management</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-user"></i> User Role</h6>
+                                <p class="mb-0">Standard user access including:</p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Assigned menu access</li>
+                                    <li>Basic functionality</li>
+                                    <li>Personal data management</li>
+                                    <li>View permissions</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').alert('close');
+        }, 5000);
+    </script>
+}

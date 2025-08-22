@@ -1,0 +1,588 @@
+@using ChildApp_BRD.Controllers
+@model RoleStatisticsViewModel
+
+@{
+    ViewData["Title"] = "Role Assignment Statistics";
+    ViewData["PageDescription"] = "Detailed analytics of role assignments";
+    Layout = "_DashboardLayout";
+    
+    // Calculate values once at the top
+    var unassignedPercentage = Model.ActiveUsers > 0 ? (Model.UsersWithoutRoles * 100.0 / Model.ActiveUsers) : 0;
+    var efficiencyScore = Model.ActiveUsers > 0 ? ((Model.ActiveUsers - Model.UsersWithoutRoles) * 100.0 / Model.ActiveUsers) : 0;
+    var scoreClass = efficiencyScore >= 95 ? "success" : efficiencyScore >= 80 ? "warning" : "danger";
+}
+
+@section Styles {
+    <style>
+        .stats-container {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stats-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+        
+        .stats-body {
+            padding: 2rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .metric-number {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .metric-description {
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .role-distribution-item {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        
+        .role-admin { border-left-color: #dc3545; }
+        .role-manager { border-left-color: #fd7e14; }
+        .role-developer { border-left-color: #6f42c1; }
+        .role-user { border-left-color: #6c757d; }
+        
+        .role-bar {
+            height: 20px;
+            border-radius: 10px;
+            margin: 0.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .role-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+        
+        .role-bar-admin { background: linear-gradient(135deg, #dc3545, #c82333); }
+        .role-bar-manager { background: linear-gradient(135deg, #fd7e14, #e8620c); }
+        .role-bar-developer { background: linear-gradient(135deg, #6f42c1, #5a2d91); }
+        .role-bar-user { background: linear-gradient(135deg, #6c757d, #545b62); }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .insight-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .insight-good { border-left-color: #28a745; }
+        .insight-warning { border-left-color: #ffc107; }
+        .insight-danger { border-left-color: #dc3545; }
+        .insight-info { border-left-color: #17a2b8; }
+        
+        .action-recommendations {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .recommendation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        /* Mobile Responsive */
+        @@media (max-width: 768px) {
+            .stats-container {
+                padding: 1rem;
+            }
+            
+            .stats-body {
+                padding: 1.5rem;
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+<div class="stats-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-2">
+                <i class="bi bi-graph-up text-success me-2"></i>
+                Role Assignment Statistics
+            </h2>
+            <p class="text-muted mb-0">Comprehensive analytics and insights for role management</p>
+        </div>
+        
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="@Url.Action("Assignment")" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i>Edit Assignments
+            </a>
+            <a href="@Url.Action("Matrix")" class="btn btn-outline-info">
+                <i class="bi bi-grid-3x3 me-1"></i>View Matrix
+            </a>
+            <button class="btn btn-outline-success" onclick="exportStatistics()">
+                <i class="bi bi-download me-1"></i>Export Report
+            </button>
+            <a href="@Url.Action("Index", "RoleMvc")" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Roles
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Overview Metrics -->
+<div class="stats-card">
+    <div class="stats-header">
+        <h4 class="mb-0">
+            <i class="bi bi-speedometer2 me-2"></i>
+            Overview Metrics
+        </h4>
+        <p class="mb-0 opacity-75">Key performance indicators for role management</p>
+    </div>
+    
+    <div class="stats-body">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number text-primary">@Model.TotalUsers</div>
+                    <div class="metric-label">Total Users</div>
+                    <div class="metric-description">Registered in system</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number text-success">@Model.ActiveUsers</div>
+                    <div class="metric-label">Active Users</div>
+                    <div class="metric-description">Currently enabled</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number text-info">@Model.TotalRoles</div>
+                    <div class="metric-label">Total Roles</div>
+                    <div class="metric-description">Available roles</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number text-warning">@Model.ActiveRoles</div>
+                    <div class="metric-label">Active Roles</div>
+                    <div class="metric-description">Currently in use</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role Distribution -->
+<div class="chart-container">
+    <h5 class="mb-4">
+        <i class="bi bi-pie-chart me-2"></i>
+        Role Distribution Analysis
+    </h5>
+    
+    <div class="row">
+        <div class="col-md-8">
+            @if (Model.RoleDistribution.Any())
+            {
+                var maxCount = Model.RoleDistribution.Values.Max();
+                var totalAssignments = Model.RoleDistribution.Values.Sum();
+                
+                @foreach (var roleData in Model.RoleDistribution.OrderByDescending(r => r.Value))
+                {
+                    var percentage = totalAssignments > 0 ? (roleData.Value * 100.0 / totalAssignments) : 0;
+                    var barWidth = maxCount > 0 ? (roleData.Value * 100.0 / maxCount) : 0;
+                    var roleClass = roleData.Key.ToLower() switch
+                    {
+                        "administrator" => "admin",
+                        "manager" => "manager", 
+                        "developer" => "developer",
+                        _ => "user"
+                    };
+                    
+                    <div class="role-distribution-item role-@roleClass">
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold">@roleData.Key</span>
+                                <span class="badge bg-secondary">@roleData.Value users (@percentage.ToString("F1")%)</span>
+                            </div>
+                            <div class="role-bar">
+                                <div class="role-bar-fill role-bar-@roleClass" style="width: @barWidth%"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-pie-chart" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-2">No role assignments found</p>
+                </div>
+            }
+        </div>
+        
+        <div class="col-md-4">
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="metric-card">
+                        <div class="metric-number text-danger">@Model.UsersWithoutRoles</div>
+                        <div class="metric-label">Users Without Roles</div>
+                        <div class="metric-description">Need role assignment</div>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="metric-card">
+                        <div class="metric-number text-info">@Model.UsersWithMultipleRoles</div>
+                        <div class="metric-label">Multi-Role Users</div>
+                        <div class="metric-description">Have multiple roles</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights and Analysis -->
+<div class="insights-grid">
+    <!-- Security Insight -->
+    <div class="insight-card @(Model.RoleDistribution.ContainsKey("Administrator") && Model.RoleDistribution["Administrator"] > 5 ? "insight-warning" : "insight-good")">
+        <h6 class="mb-3">
+            <i class="bi bi-shield-check me-2"></i>
+            Security Analysis
+        </h6>
+        @if (Model.RoleDistribution.ContainsKey("Administrator") && Model.RoleDistribution["Administrator"] > 5)
+        {
+            <p class="text-warning">
+                <strong>Warning:</strong> High number of Administrator accounts (@Model.RoleDistribution["Administrator"]) detected. 
+                Consider reviewing admin access permissions.
+            </p>
+        }
+        else
+        {
+            <p class="text-success">
+                <strong>Good:</strong> Administrator account distribution is within recommended limits.
+            </p>
+        }
+        
+        @if (Model.UsersWithoutRoles > 0)
+        {
+            <p class="text-danger mt-2">
+                <strong>Alert:</strong> @Model.UsersWithoutRoles users have no assigned roles and cannot access the system.
+            </p>
+        }
+    </div>
+    
+    <!-- Distribution Health -->
+    <div class="insight-card @(Model.UsersWithoutRoles > Model.ActiveUsers * 0.1 ? "insight-danger" : "insight-good")">
+        <h6 class="mb-3">
+            <i class="bi bi-activity me-2"></i>
+            Distribution Health
+        </h6>
+        
+        @if (unassignedPercentage > 10)
+        {
+            <p class="text-danger">
+                <strong>Poor:</strong> @unassignedPercentage.ToString("F1")% of users have no role assignments.
+            </p>
+        }
+        else if (unassignedPercentage > 5)
+        {
+            <p class="text-warning">
+                <strong>Fair:</strong> @unassignedPercentage.ToString("F1")% of users have no role assignments.
+            </p>
+        }
+        else
+        {
+            <p class="text-success">
+                <strong>Excellent:</strong> @unassignedPercentage.ToString("F1")% unassigned users - good coverage.
+            </p>
+        }
+    </div>
+    
+    <!-- Role Diversity -->
+    <div class="insight-card insight-info">
+        <h6 class="mb-3">
+            <i class="bi bi-diagram-3 me-2"></i>
+            Role Diversity
+        </h6>
+        <p>
+            <strong>Active Roles:</strong> @Model.RoleDistribution.Count different roles in use.
+        </p>
+        @if (Model.UsersWithMultipleRoles > 0)
+        {
+            <p class="mt-2">
+                <strong>Multi-role Users:</strong> @Model.UsersWithMultipleRoles users have multiple roles assigned,
+                providing flexible access control.
+            </p>
+        }
+    </div>
+    
+    <!-- Efficiency Score -->
+    <div class="insight-card insight-info">
+        <h6 class="mb-3">
+            <i class="bi bi-speedometer me-2"></i>
+            Efficiency Score
+        </h6>
+        
+        <div class="d-flex align-items-center">
+            <div class="fs-2 fw-bold text-@scoreClass me-3">@efficiencyScore.ToString("F0")%</div>
+            <div>
+                <div class="fw-semibold">Assignment Coverage</div>
+                <small class="text-muted">Percentage of users with assigned roles</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Recommendations -->
+<div class="action-recommendations">
+    <h5 class="mb-4">
+        <i class="bi bi-lightbulb me-2"></i>
+        Recommended Actions
+    </h5>
+    
+    @if (Model.UsersWithoutRoles > 0)
+    {
+        <div class="recommendation-item">
+            <div class="recommendation-icon bg-danger text-white">
+                <i class="bi bi-person-x"></i>
+            </div>
+            <div>
+                <h6 class="mb-1">Assign Roles to Unassigned Users</h6>
+                <p class="mb-2 text-muted">@Model.UsersWithoutRoles users currently have no roles and cannot access system features.</p>
+                <a href="@Url.Action("Assignment")" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i>Assign Roles Now
+                </a>
+            </div>
+        </div>
+    }
+    
+    @if (Model.RoleDistribution.ContainsKey("Administrator") && Model.RoleDistribution["Administrator"] > 3)
+    {
+        <div class="recommendation-item">
+            <div class="recommendation-icon bg-warning text-white">
+                <i class="bi bi-shield-exclamation"></i>
+            </div>
+            <div>
+                <h6 class="mb-1">Review Administrator Access</h6>
+                <p class="mb-2 text-muted">Consider if all @Model.RoleDistribution["Administrator"] admin users require full system access.</p>
+                <a href="@Url.Action("Matrix")" class="btn btn-sm btn-outline-warning">
+                    <i class="bi bi-grid-3x3 me-1"></i>Review Assignments
+                </a>
+            </div>
+        </div>
+    }
+    
+    @if (Model.RoleDistribution.Count < 3)
+    {
+        <div class="recommendation-item">
+            <div class="recommendation-icon bg-info text-white">
+                <i class="bi bi-plus-circle"></i>
+            </div>
+            <div>
+                <h6 class="mb-1">Consider Additional Roles</h6>
+                <p class="mb-2 text-muted">Your system only uses @Model.RoleDistribution.Count roles. Additional roles might provide better access control granularity.</p>
+                <a href="@Url.Action("Create", "RoleMvc")" class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-plus-lg me-1"></i>Create New Role
+                </a>
+            </div>
+        </div>
+    }
+    
+    @if (Model.UsersWithoutRoles == 0 && Model.RoleDistribution.Any())
+    {
+        <div class="recommendation-item">
+            <div class="recommendation-icon bg-success text-white">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <h6 class="mb-1">Excellent Role Management</h6>
+                <p class="mb-2 text-muted">All users have assigned roles and your distribution looks healthy. Consider periodic reviews to maintain security.</p>
+                <button class="btn btn-sm btn-outline-success" onclick="scheduleReview()">
+                    <i class="bi bi-calendar me-1"></i>Schedule Review
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Export statistics to PDF/CSV
+        function exportStatistics() {
+            const data = {
+                overview: {
+                    totalUsers: @Model.TotalUsers,
+                    activeUsers: @Model.ActiveUsers,
+                    totalRoles: @Model.TotalRoles,
+                    activeRoles: @Model.ActiveRoles,
+                    usersWithoutRoles: @Model.UsersWithoutRoles,
+                    usersWithMultipleRoles: @Model.UsersWithMultipleRoles
+                },
+                roleDistribution: @Html.Raw(Json.Serialize(Model.RoleDistribution)),
+                exportDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Create CSV content
+            let csv = 'Role Assignment Statistics Report\n';
+            csv += `Generated on: ${data.exportDate}\n\n`;
+            csv += 'Overview Metrics:\n';
+            csv += `Total Users,${data.overview.totalUsers}\n`;
+            csv += `Active Users,${data.overview.activeUsers}\n`;
+            csv += `Total Roles,${data.overview.totalRoles}\n`;
+            csv += `Active Roles,${data.overview.activeRoles}\n`;
+            csv += `Users Without Roles,${data.overview.usersWithoutRoles}\n`;
+            csv += `Users With Multiple Roles,${data.overview.usersWithMultipleRoles}\n\n`;
+            csv += 'Role Distribution:\n';
+            csv += 'Role,User Count,Percentage\n';
+            
+            const totalAssignments = Object.values(data.roleDistribution).reduce((a, b) => a + b, 0);
+            Object.entries(data.roleDistribution).forEach(([role, count]) => {
+                const percentage = totalAssignments > 0 ? (count * 100 / totalAssignments).toFixed(1) : 0;
+                csv += `${role},${count},${percentage}%\n`;
+            });
+            
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `role-statistics-${data.exportDate}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+        
+        // Schedule review reminder
+        function scheduleReview() {
+            const reviewDate = new Date();
+            reviewDate.setMonth(reviewDate.getMonth() + 3); // 3 months from now
+            
+            alert(`Role review scheduled for: ${reviewDate.toLocaleDateString()}\n\nYou will be reminded to review role assignments and security permissions.`);
+            
+            // Here you could integrate with a calendar system or task management
+            console.log('Review scheduled for:', reviewDate);
+        }
+        
+        // Animate role bars on page load
+        function animateRoleBars() {
+            const bars = document.querySelectorAll('.role-bar-fill');
+            bars.forEach((bar, index) => {
+                const targetWidth = bar.style.width;
+                bar.style.width = '0%';
+                
+                setTimeout(() => {
+                    bar.style.width = targetWidth;
+                }, 500 + (index * 200));
+            });
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            animateRoleBars();
+            console.log('Role Statistics page loaded');
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey) {
+                    switch(e.key) {
+                        case 'e':
+                            e.preventDefault();
+                            exportStatistics();
+                            break;
+                        case 'm':
+                            e.preventDefault();
+                            window.location.href = '@Url.Action("Matrix")';
+                            break;
+                        case 'a':
+                            e.preventDefault();
+                            window.location.href = '@Url.Action("Assignment")';
+                            break;
+                    }
+                }
+            });
+        });
+    </script>
+}

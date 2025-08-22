@@ -1,0 +1,331 @@
+@page
+@using ChildApp_BRD.Helpers
+@using ChildApp_BRD.Services
+@inject IPermissionService PermissionService
+@{
+    ViewData["Title"] = "Permission System Demo";
+    Layout = "_DashboardLayout";
+    
+    var userId = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var userIdInt = int.TryParse(userId, out var id) ? id : 0;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        Permission System Demo
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5><i class="bi bi-info-circle me-2"></i>Dynamic Permission System</h5>
+                        <p class="mb-0">This page demonstrates the dynamic permission system that gets roles from the database and checks permissions through role_menus and user_roles mapping.</p>
+                    </div>
+
+                    @if (userIdInt > 0)
+                    {
+                        <div class="row">
+                            <!-- User Roles Card -->
+                            <div class="col-md-6">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>Your Roles</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        @{
+                                            var userRoles = await PermissionService.GetUserRolesAsync(userIdInt);
+                                        }
+                                        
+                                        @if (userRoles.Any())
+                                        {
+                                            @foreach (var role in userRoles)
+                                            {
+                                                <span class="badge bg-primary me-2 mb-2">
+                                                    <i class="bi bi-shield-fill me-1"></i>@role.RoleName
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted">No roles assigned</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Permission Tests Card -->
+                            <div class="col-md-6">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0"><i class="bi bi-check-circle me-2"></i>Permission Tests</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Test User Management Permission -->
+                                        @if (await Html.HasPermissionAsync("/Users/Index", "view"))
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-check-circle text-success me-2"></i>
+                                                <span>Can view Users</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-x-circle text-danger me-2"></i>
+                                                <span>Cannot view Users</span>
+                                            </div>
+                                        }
+
+                                        <!-- Test Role Management Permission -->
+                                        @if (await Html.HasPermissionAsync("/Roles/Index", "create"))
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-check-circle text-success me-2"></i>
+                                                <span>Can create Roles</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-x-circle text-danger me-2"></i>
+                                                <span>Cannot create Roles</span>
+                                            </div>
+                                        }
+
+                                        <!-- Test Admin Role -->
+                                        @if (await Html.HasRoleAsync("Administrator"))
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-check-circle text-success me-2"></i>
+                                                <span>Has Administrator role</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="bi bi-x-circle text-danger me-2"></i>
+                                                <span>Not an Administrator</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Permissions List -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0"><i class="bi bi-list-check me-2"></i>All Your Permissions</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        @{
+                                            var userPermissions = await PermissionService.GetUserPermissionsAsync(userIdInt);
+                                        }
+                                        
+                                        @if (userPermissions.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Menu</th>
+                                                            <th>URL</th>
+                                                            <th>Role</th>
+                                                            <th>Permissions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var permission in userPermissions.OrderBy(p => p.MenuName))
+                                                        {
+                                                            <tr>
+                                                                <td>@permission.MenuName</td>
+                                                                <td>
+                                                                    <code>@(permission.MenuUrl ?? "N/A")</code>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="badge bg-secondary">@permission.RoleName</span>
+                                                                </td>
+                                                                <td>
+                                                                    @if (permission.CanView)
+                                                                    {
+                                                                        <span class="badge bg-primary me-1">View</span>
+                                                                    }
+                                                                    @if (permission.CanCreate)
+                                                                    {
+                                                                        <span class="badge bg-success me-1">Create</span>
+                                                                    }
+                                                                    @if (permission.CanEdit)
+                                                                    {
+                                                                        <span class="badge bg-warning me-1">Edit</span>
+                                                                    }
+                                                                    @if (permission.CanDelete)
+                                                                    {
+                                                                        <span class="badge bg-danger me-1">Delete</span>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted">No permissions found</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JavaScript Demo -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info text-white">
+                                        <h6 class="mb-0"><i class="bi bi-code me-2"></i>JavaScript Permission Testing</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Click the buttons below to test JavaScript permission checking:</p>
+                                        
+                                        <button type="button" class="btn btn-primary me-2" onclick="testPermission()">
+                                            Test Permission
+                                        </button>
+                                        <button type="button" class="btn btn-success me-2" onclick="testRole()">
+                                            Test Role
+                                        </button>
+                                        <button type="button" class="btn btn-info me-2" onclick="testBulkPermissions()">
+                                            Test Bulk Permissions
+                                        </button>
+                                        
+                                        <div id="jsResults" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            You must be logged in to see permission information.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/permission-manager.js"></script>
+    <script>
+        async function testPermission() {
+            const results = document.getElementById('jsResults');
+            results.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Testing permission...';
+            
+            try {
+                const hasPermission = await window.hasPermission('/Users/Index', 'view');
+                results.innerHTML = `
+                    <div class="alert alert-${hasPermission ? 'success' : 'danger'}">
+                        <strong>Permission Test:</strong> Can view /Users/Index: 
+                        <span class="badge bg-${hasPermission ? 'success' : 'danger'}">
+                            ${hasPermission ? 'YES' : 'NO'}
+                        </span>
+                    </div>
+                `;
+            } catch (error) {
+                results.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testRole() {
+            const results = document.getElementById('jsResults');
+            results.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Testing role...';
+            
+            try {
+                const hasRole = await window.hasRole('Administrator');
+                results.innerHTML = `
+                    <div class="alert alert-${hasRole ? 'success' : 'warning'}">
+                        <strong>Role Test:</strong> Has Administrator role: 
+                        <span class="badge bg-${hasRole ? 'success' : 'secondary'}">
+                            ${hasRole ? 'YES' : 'NO'}
+                        </span>
+                    </div>
+                `;
+            } catch (error) {
+                results.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testBulkPermissions() {
+            const results = document.getElementById('jsResults');
+            results.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Testing bulk permissions...';
+            
+            try {
+                const permissions = [
+                    { menuUrl: '/Users/Index', action: 'view', identifier: 'users-view' },
+                    { menuUrl: '/Users/Index', action: 'create', identifier: 'users-create' },
+                    { menuUrl: '/Roles/Index', action: 'view', identifier: 'roles-view' },
+                    { menuUrl: '/Roles/Index', action: 'delete', identifier: 'roles-delete' }
+                ];
+                
+                const result = await window.permissionManager.checkBulkPermissions(permissions);
+                
+                let html = '<div class="alert alert-info"><strong>Bulk Permission Test Results:</strong><ul class="mb-0 mt-2">';
+                for (const [key, value] of Object.entries(result.results)) {
+                    html += `<li>${key}: <span class="badge bg-${value ? 'success' : 'danger'}">${value ? 'ALLOWED' : 'DENIED'}</span></li>`;
+                }
+                html += '</ul></div>';
+                
+                results.innerHTML = html;
+            } catch (error) {
+                results.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Initialize permission manager when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await window.permissionManager.initialize();
+                console.log('Permission manager initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize permission manager:', error);
+            }
+        });
+    </script>
+}
+
+<!-- HTML elements with permission-based visibility -->
+<div style="display: none;">
+    <!-- These elements will be shown/hidden based on permissions -->
+    <button data-permission="/Users/Index" data-action="create" class="btn btn-success">
+        Create User (shown if has permission)
+    </button>
+    
+    <div data-role="Administrator" class="alert alert-warning">
+        This content is only visible to Administrators
+    </div>
+    
+    <button data-permission="/Roles/Index" data-action="delete" class="btn btn-danger">
+        Delete Role (shown if has permission)
+    </button>
+</div>

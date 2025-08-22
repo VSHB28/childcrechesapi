@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Error";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        An Error Occurred
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-bug display-1 text-danger"></i>
+                    </div>
+                    
+                    <p class="lead text-center">
+                        We're sorry, but something went wrong while processing your request.
+                    </p>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle me-2"></i>What can you do?</h6>
+                        <ul class="mb-0">
+                            <li>Try refreshing the page</li>
+                            <li>Go back to the previous page</li>
+                            <li>Return to the dashboard</li>
+                            <li>Contact support if the problem persists</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                        <button class="btn btn-secondary" onclick="history.back()">
+                            <i class="bi bi-arrow-left me-2"></i>Go Back
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="location.reload()">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Refresh Page
+                        </button>
+                        <a href="/" class="btn btn-primary">
+                            <i class="bi bi-house me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-footer text-muted text-center">
+                    <small>
+                        Error occurred at: @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                        <br>
+                        If this problem continues, please contact our support team.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Log error to console for debugging
+        console.error('Application error occurred at:', new Date().toISOString());
+        
+        // Optional: Send error to analytics service
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'exception', {
+                'description': 'Application error page displayed',
+                'fatal': false
+            });
+        }
+    </script>
+}

@@ -1,0 +1,362 @@
+/* Mars Theme for Swagger UI */
+
+/* Main Theme Variables */
+:root {
+  --mars-primary: #ff6b35;
+  --mars-secondary: #d84315;
+  --mars-accent: #ff8a65;
+  --mars-background: #1a1a1a;
+  --mars-surface: #2d2d2d;
+  --mars-surface-light: #3d3d3d;
+  --mars-text-primary: #ffffff;
+  --mars-text-secondary: #cccccc;
+  --mars-text-muted: #999999;
+  --mars-border: #444444;
+  --mars-success: #4caf50;
+  --mars-warning: #ff9800;
+  --mars-error: #f44336;
+  --mars-info: #2196f3;
+}
+
+/* Global Background */
+html {
+  background-color: var(--mars-background) !important;
+}
+
+body {
+  background-color: var(--mars-background) !important;
+  color: var(--mars-text-primary) !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+/* Swagger UI Container */
+.swagger-ui {
+  background-color: var(--mars-background) !important;
+  color: var(--mars-text-primary) !important;
+}
+
+/* Header/Info Section */
+.swagger-ui .info {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+  margin-bottom: 20px !important;
+}
+
+.swagger-ui .info .title {
+  color: var(--mars-primary) !important;
+  font-size: 2.5rem !important;
+  font-weight: bold !important;
+  text-shadow: 0 0 10px rgba(255, 107, 53, 0.3) !important;
+}
+
+.swagger-ui .info .description {
+  color: var(--mars-text-secondary) !important;
+}
+
+/* Operation Blocks */
+.swagger-ui .opblock {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 8px !important;
+  margin-bottom: 15px !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1) !important;
+  transition: all 0.3s ease !important;
+}
+
+.swagger-ui .opblock:hover {
+  box-shadow: 0 4px 16px rgba(255, 107, 53, 0.2) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* HTTP Method Colors - Mars themed */
+.swagger-ui .opblock.opblock-get {
+  border-left: 4px solid var(--mars-success) !important;
+}
+
+.swagger-ui .opblock.opblock-post {
+  border-left: 4px solid var(--mars-primary) !important;
+}
+
+.swagger-ui .opblock.opblock-put {
+  border-left: 4px solid var(--mars-warning) !important;
+}
+
+.swagger-ui .opblock.opblock-delete {
+  border-left: 4px solid var(--mars-error) !important;
+}
+
+.swagger-ui .opblock.opblock-patch {
+  border-left: 4px solid var(--mars-accent) !important;
+}
+
+/* Operation Headers */
+.swagger-ui .opblock .opblock-summary {
+  background-color: var(--mars-surface-light) !important;
+  border-bottom: 1px solid var(--mars-border) !important;
+  padding: 15px 20px !important;
+}
+
+.swagger-ui .opblock .opblock-summary-method {
+  color: var(--mars-text-primary) !important;
+  font-weight: bold !important;
+  text-transform: uppercase !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+  margin-right: 10px !important;
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background-color: var(--mars-success) !important;
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background-color: var(--mars-primary) !important;
+}
+
+.swagger-ui .opblock.opblock-put .opblock-summary-method {
+  background-color: var(--mars-warning) !important;
+}
+
+.swagger-ui .opblock.opblock-delete .opblock-summary-method {
+  background-color: var(--mars-error) !important;
+}
+
+.swagger-ui .opblock.opblock-patch .opblock-summary-method {
+  background-color: var(--mars-accent) !important;
+}
+
+.swagger-ui .opblock .opblock-summary-path {
+  color: var(--mars-text-primary) !important;
+  font-family: 'Consolas', 'Monaco', monospace !important;
+  font-weight: bold !important;
+}
+
+.swagger-ui .opblock .opblock-summary-description {
+  color: var(--mars-text-secondary) !important;
+}
+
+/* Try it out button */
+.swagger-ui .btn.try-out__btn {
+  background-color: var(--mars-primary) !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  transition: background-color 0.3s ease !important;
+}
+
+.swagger-ui .btn.try-out__btn:hover {
+  background-color: var(--mars-secondary) !important;
+}
+
+/* Execute button */
+.swagger-ui .btn.execute {
+  background-color: var(--mars-primary) !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  transition: all 0.3s ease !important;
+}
+
+.swagger-ui .btn.execute:hover {
+  background-color: var(--mars-secondary) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(255, 107, 53, 0.3) !important;
+}
+
+/* Parameter tables */
+.swagger-ui table {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+}
+
+.swagger-ui table thead tr td,
+.swagger-ui table thead tr th {
+  background-color: var(--mars-surface-light) !important;
+  color: var(--mars-text-primary) !important;
+  border-bottom: 1px solid var(--mars-border) !important;
+  padding: 12px !important;
+  font-weight: bold !important;
+}
+
+.swagger-ui table tbody tr td {
+  background-color: var(--mars-surface) !important;
+  color: var(--mars-text-secondary) !important;
+  border-bottom: 1px solid var(--mars-border) !important;
+  padding: 12px !important;
+}
+
+/* Input fields */
+.swagger-ui input[type="text"],
+.swagger-ui input[type="email"],
+.swagger-ui input[type="password"],
+.swagger-ui textarea,
+.swagger-ui select {
+  background-color: var(--mars-surface-light) !important;
+  color: var(--mars-text-primary) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 4px !important;
+  padding: 8px 12px !important;
+}
+
+.swagger-ui input[type="text"]:focus,
+.swagger-ui input[type="email"]:focus,
+.swagger-ui input[type="password"]:focus,
+.swagger-ui textarea:focus,
+.swagger-ui select:focus {
+  border-color: var(--mars-primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2) !important;
+}
+
+/* Response section */
+.swagger-ui .responses-inner {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 4px !important;
+}
+
+.swagger-ui .response-col_status {
+  color: var(--mars-text-primary) !important;
+  font-weight: bold !important;
+}
+
+.swagger-ui .response-col_description {
+  color: var(--mars-text-secondary) !important;
+}
+
+/* Code blocks */
+.swagger-ui pre {
+  background-color: var(--mars-surface-light) !important;
+  color: var(--mars-text-primary) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 4px !important;
+  padding: 15px !important;
+  font-family: 'Consolas', 'Monaco', monospace !important;
+}
+
+.swagger-ui .highlight-code {
+  background-color: var(--mars-surface-light) !important;
+}
+
+/* Models section */
+.swagger-ui .model-box {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 4px !important;
+}
+
+.swagger-ui .model .model-title {
+  color: var(--mars-primary) !important;
+  font-weight: bold !important;
+}
+
+.swagger-ui .model .property-name {
+  color: var(--mars-text-primary) !important;
+  font-weight: bold !important;
+}
+
+.swagger-ui .model .property-type {
+  color: var(--mars-accent) !important;
+}
+
+/* Authorization section */
+.swagger-ui .auth-wrapper {
+  background-color: var(--mars-surface) !important;
+  border: 1px solid var(--mars-border) !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+}
+
+.swagger-ui .auth-container {
+  background-color: var(--mars-surface-light) !important;
+  border-radius: 4px !important;
+  padding: 15px !important;
+}
+
+/* Authorize button */
+.swagger-ui .btn.authorize {
+  background-color: var(--mars-primary) !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  transition: all 0.3s ease !important;
+}
+
+.swagger-ui .btn.authorize:hover {
+  background-color: var(--mars-secondary) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(255, 107, 53, 0.3) !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--mars-surface) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--mars-primary) !important;
+  border-radius: 4px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mars-secondary) !important;
+}
+
+/* Custom Mars glow effects */
+.swagger-ui .info .title::after {
+  content: " 🚀";
+  color: var(--mars-primary);
+  animation: marsGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes marsGlow {
+  from {
+    text-shadow: 0 0 5px rgba(255, 107, 53, 0.5);
+  }
+  to {
+    text-shadow: 0 0 20px rgba(255, 107, 53, 0.8);
+  }
+}
+
+/* Mars-themed success/error states */
+.swagger-ui .response.response-200 {
+  border-left: 4px solid var(--mars-success) !important;
+  background-color: rgba(76, 175, 80, 0.1) !important;
+}
+
+.swagger-ui .response.response-400,
+.swagger-ui .response.response-404,
+.swagger-ui .response.response-500 {
+  border-left: 4px solid var(--mars-error) !important;
+  background-color: rgba(244, 67, 54, 0.1) !important;
+}
+
+/* Footer styling */
+.swagger-ui .info .title small {
+  color: var(--mars-text-muted) !important;
+  display: block !important;
+  margin-top: 10px !important;
+  font-size: 0.8rem !important;
+}
+
+/* Loading spinner Mars theme */
+.swagger-ui .loading-container {
+  background-color: var(--mars-background) !important;
+}
+
+.swagger-ui .loading-container:before {
+  border-color: var(--mars-primary) transparent var(--mars-primary) transparent !important;
+}

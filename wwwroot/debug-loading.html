@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Manager Debug - ChildApp BRD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .debug-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .btn-test {
+            margin: 0.5rem;
+            min-width: 200px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-active { background: #28a745; }
+        .status-inactive { background: #dc3545; }
+        .debug-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="debug-card">
+                    <h1 class="h3 mb-4">
+                        <i class="bi bi-bug"></i> Loading Manager Debug Console
+                    </h1>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Instructions</h6>
+                        <ul class="mb-0">
+                            <li>Use this page to test and debug loading states</li>
+                            <li>Emergency keyboard shortcut: <kbd>Ctrl+Shift+L</kbd> to force hide loading</li>
+                            <li>All tests are safe and won't affect your data</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Status Section -->
+                    <div class="debug-card">
+                        <h5>Current Status</h5>
+                        <div class="debug-info">
+                            <div id="statusDisplay">
+                                <div><span class="status-indicator status-inactive"></span>Loading Manager: <span id="managerStatus">Not Initialized</span></div>
+                                <div><span class="status-indicator status-inactive"></span>Loading Overlay: <span id="overlayStatus">Hidden</span></div>
+                                <div><span class="status-indicator status-inactive"></span>Active Requests: <span id="requestCount">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Control Buttons -->
+                    <div class="debug-card">
+                        <h5>Manual Controls</h5>
+                        <div class="d-flex flex-wrap">
+                            <button class="btn btn-primary btn-test" onclick="showLoading()">
+                                <i class="bi bi-hourglass-split"></i> Show Loading
+                            </button>
+                            <button class="btn btn-danger btn-test" onclick="hideLoading()">
+                                <i class="bi bi-x-circle"></i> Hide Loading
+                            </button>
+                            <button class="btn btn-warning btn-test" onclick="forceHide()">
+                                <i class="bi bi-exclamation-triangle"></i> Force Hide
+                            </button>
+                            <button class="btn btn-info btn-test" onclick="refreshStatus()">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh Status
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Test Scenarios -->
+                    <div class="debug-card">
+                        <h5>Test Scenarios</h5>
+                        <div class="d-flex flex-wrap">
+                            <button class="btn btn-success btn-test" onclick="testFormSubmission()">
+                                <i class="bi bi-check-circle"></i> Test Form Submit
+                            </button>
+                            <button class="btn btn-secondary btn-test" onclick="testAjaxRequest()">
+                                <i class="bi bi-cloud-arrow-up"></i> Test AJAX Call
+                            </button>
+                            <button class="btn btn-dark btn-test" onclick="testTimeout()">
+                                <i class="bi bi-clock"></i> Test Timeout (5s)
+                            </button>
+                            <button class="btn btn-outline-primary btn-test" onclick="simulateStuck()">
+                                <i class="bi bi-exclamation-diamond"></i> Simulate Stuck Loader
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Test Form -->
+                    <div class="debug-card">
+                        <h5>Test Form</h5>
+                        <form id="testForm" action="#" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" placeholder="Test input" value="Test Data">
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send"></i> Submit Test Form
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Console Log -->
+                    <div class="debug-card">
+                        <h5>Debug Log</h5>
+                        <div class="debug-info" id="debugLog" style="height: 200px; overflow-y: auto;">
+                            <div class="text-muted">Debug messages will appear here...</div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary mt-2" onclick="clearLog()">
+                            <i class="bi bi-trash"></i> Clear Log
+                        </button>
+                    </div>
+                    
+                    <!-- Navigation -->
+                    <div class="text-center mt-4">
+                        <a href="/" class="btn btn-outline-primary">
+                            <i class="bi bi-house"></i> Back to Dashboard
+                        </a>
+                        <a href="/AccountMvc/Register" class="btn btn-outline-success">
+                            <i class="bi bi-person-plus"></i> Test Registration
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/loading-manager.js"></script>
+    
+    <script>
+        // Debug functions
+        function log(message) {
+            const logDiv = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<span class="text-muted">[${timestamp}]</span> ${message}`;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('debugLog').innerHTML = '<div class="text-muted">Debug messages will appear here...</div>';
+        }
+        
+        function updateStatus() {
+            const manager = window.loadingManager;
+            const overlay = document.getElementById('loadingOverlay');
+            
+            // Update manager status
+            const managerStatus = document.getElementById('managerStatus');
+            const managerIndicator = managerStatus.previousElementSibling;
+            if (manager) {
+                managerStatus.textContent = 'Initialized';
+                managerIndicator.className = 'status-indicator status-active';
+            } else {
+                managerStatus.textContent = 'Not Initialized';
+                managerIndicator.className = 'status-indicator status-inactive';
+            }
+            
+            // Update overlay status
+            const overlayStatus = document.getElementById('overlayStatus');
+            const overlayIndicator = overlayStatus.previousElementSibling;
+            if (overlay && overlay.style.display !== 'none') {
+                overlayStatus.textContent = 'Visible';
+                overlayIndicator.className = 'status-indicator status-active';
+            } else {
+                overlayStatus.textContent = 'Hidden';
+                overlayIndicator.className = 'status-indicator status-inactive';
+            }
+            
+            // Update request count
+            const requestCount = document.getElementById('requestCount');
+            if (manager) {
+                requestCount.textContent = manager.activeRequests || 0;
+            }
+        }
+        
+        function refreshStatus() {
+            updateStatus();
+            log('Status refreshed');
+        }
+        
+        function showLoading() {
+            if (window.loadingManager) {
+                window.loadingManager.show();
+                log('Loading overlay shown manually');
+            } else {
+                log('? Loading manager not available');
+            }
+            setTimeout(updateStatus, 100);
+        }
+        
+        function hideLoading() {
+            if (window.loadingManager) {
+                window.loadingManager.hide();
+                log('Loading overlay hidden manually');
+            } else {
+                log('? Loading manager not available');
+            }
+            setTimeout(updateStatus, 100);
+        }
+        
+        function forceHide() {
+            if (window.loadingManager) {
+                window.loadingManager.forceHide();
+                log('?? Loading overlay force hidden');
+            } else {
+                log('? Loading manager not available');
+            }
+            setTimeout(updateStatus, 100);
+        }
+        
+        function testFormSubmission() {
+            log('?? Testing form submission...');
+            const form = document.getElementById('testForm');
+            
+            // Prevent actual submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                log('Form submission intercepted (test)');
+                setTimeout(() => {
+                    if (window.loadingManager) {
+                        window.loadingManager.hide();
+                    }
+                    log('? Form test completed');
+                    updateStatus();
+                }, 2000);
+            }, { once: true });
+            
+            // Trigger submission
+            form.dispatchEvent(new Event('submit'));
+            setTimeout(updateStatus, 100);
+        }
+        
+        function testAjaxRequest() {
+            log('?? Testing AJAX request...');
+            
+            fetch('#', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ test: true })
+            })
+            .then(() => {
+                log('? AJAX test completed (success)');
+            })
+            .catch(() => {
+                log('?? AJAX test completed (expected error)');
+            })
+            .finally(() => {
+                setTimeout(updateStatus, 100);
+            });
+            
+            setTimeout(updateStatus, 100);
+        }
+        
+        function testTimeout() {
+            log('?? Testing timeout scenario (5 seconds)...');
+            showLoading();
+            
+            setTimeout(() => {
+                hideLoading();
+                log('? Timeout test completed');
+                updateStatus();
+            }, 5000);
+        }
+        
+        function simulateStuck() {
+            log('?? Simulating stuck loader (use Force Hide to clear)...');
+            if (window.loadingManager) {
+                // Manually increment requests to simulate stuck state
+                window.loadingManager.activeRequests = 999;
+                window.loadingManager.showLoading();
+                log('?? Loader is now "stuck" - use Force Hide button to clear');
+            }
+            setTimeout(updateStatus, 100);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('?? Debug console initialized');
+            
+            // Set up periodic status updates
+            setInterval(updateStatus, 1000);
+            
+            // Initial status update
+            setTimeout(updateStatus, 500);
+            
+            // Listen for loading events
+            document.addEventListener('loadingStart', () => {
+                log('?? Loading started (event)');
+                updateStatus();
+            });
+            
+            document.addEventListener('loadingEnd', () => {
+                log('?? Loading ended (event)');
+                updateStatus();
+            });
+            
+            // Emergency keyboard shortcut
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.shiftKey && e.key === 'L') {
+                    e.preventDefault();
+                    forceHide();
+                    log('?? Emergency force hide activated (Ctrl+Shift+L)');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

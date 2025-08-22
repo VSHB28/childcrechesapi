@@ -1,0 +1,145 @@
+@model IEnumerable<ChildApp_BRD.DTOs.MenuDto>
+
+<link rel="stylesheet" href="~/css/menu-styles.css" />
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var menu in Model)
+    {
+        <li class="nav-item dropdown @(menu.SubMenus?.Any() == true ? "has-submenu" : "")" role="none">
+            @if (!string.IsNullOrEmpty(menu.MenuUrl) && menu.MenuUrl != "#" && (menu.SubMenus == null || !menu.SubMenus.Any()))
+            {
+                <!-- Menu item with direct URL -->
+                <a class="nav-link @(IsActive(menu) ? "active" : "")" href="@menu.MenuUrl" role="menuitem">
+                    @if (!string.IsNullOrEmpty(menu.MenuIcon))
+                    {
+                        <i class="@menu.MenuIcon menu-icon" aria-hidden="true"></i>
+                    }
+                    <span class="menu-text">@menu.MenuName</span>
+                </a>
+            }
+            else if (menu.SubMenus?.Any() == true)
+            {
+                <!-- Menu item with dropdown -->
+                <a class="nav-link dropdown-toggle @(HasActiveSubmenu(menu) ? "active" : "")" 
+                   href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="false"
+                   aria-expanded="false" aria-haspopup="true" aria-label="@menu.MenuName submenu">
+                    @if (!string.IsNullOrEmpty(menu.MenuIcon))
+                    {
+                        <i class="@menu.MenuIcon menu-icon" aria-hidden="true"></i>
+                    }
+                    <span class="menu-text">@menu.MenuName</span>
+                </a>
+                
+                <ul class="dropdown-menu" role="menu" aria-labelledby="@menu.MenuName">
+                    @foreach (var subMenu in menu.SubMenus)
+                    {
+                        <li role="none">
+                            @if (!string.IsNullOrEmpty(subMenu.MenuUrl) && subMenu.MenuUrl != "#")
+                            {
+                                <a class="dropdown-item @(IsActive(subMenu) ? "active" : "")" 
+                                   href="@subMenu.MenuUrl" role="menuitem">
+                                    @if (!string.IsNullOrEmpty(subMenu.MenuIcon))
+                                    {
+                                        <i class="@subMenu.MenuIcon menu-icon" aria-hidden="true"></i>
+                                    }
+                                    <span class="submenu-text">@subMenu.MenuName</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="dropdown-item-text disabled" role="menuitem" aria-disabled="true">
+                                    @if (!string.IsNullOrEmpty(subMenu.MenuIcon))
+                                    {
+                                        <i class="@subMenu.MenuIcon menu-icon" aria-hidden="true"></i>
+                                    }
+                                    <span class="submenu-text">@subMenu.MenuName</span>
+                                </span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <!-- Menu item without URL (placeholder) -->
+                <span class="nav-link disabled" aria-disabled="true">
+                    @if (!string.IsNullOrEmpty(menu.MenuIcon))
+                    {
+                        <i class="@menu.MenuIcon menu-icon" aria-hidden="true"></i>
+                    }
+                    <span class="menu-text">@menu.MenuName</span>
+                </span>
+            }
+        </li>
+    }
+}
+else
+{
+    <!-- Default menu items when no dynamic menus are loaded -->
+    <li class="nav-item" role="none">
+        <a class="nav-link @(IsCurrentPage("Home", "Index") ? "active" : "")" 
+           asp-controller="Home" asp-action="Index" role="menuitem">
+            <i class="fas fa-home menu-icon" aria-hidden="true"></i>
+            <span class="menu-text">Dashboard</span>
+        </a>
+    </li>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item" role="none">
+            <a class="nav-link @(IsCurrentPage("AccountMvc", "Profile") ? "active" : "")" 
+               asp-controller="AccountMvc" asp-action="Profile" role="menuitem">
+                <i class="bi bi-person menu-icon" aria-hidden="true"></i>
+                <span class="menu-text">Profile</span>
+            </a>
+        </li>
+    }
+}
+
+@functions {
+    private bool IsActive(ChildApp_BRD.DTOs.MenuDto menu)
+    {
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        
+        if (string.IsNullOrEmpty(menu.MenuUrl)) return false;
+        
+        var menuController = GetControllerFromUrl(menu.MenuUrl);
+        var menuAction = GetActionFromUrl(menu.MenuUrl);
+        
+        return string.Equals(currentController, menuController, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(currentAction, menuAction, StringComparison.OrdinalIgnoreCase);
+    }
+    
+    private bool HasActiveSubmenu(ChildApp_BRD.DTOs.MenuDto menu)
+    {
+        if (menu.SubMenus == null || !menu.SubMenus.Any()) return false;
+        
+        return menu.SubMenus.Any(submenu => IsActive(submenu));
+    }
+    
+    private bool IsCurrentPage(string controller, string action)
+    {
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        
+        return string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+    }
+    
+    private string GetControllerFromUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "";
+        
+        var parts = url.TrimStart('/').Split('/');
+        return parts.Length > 0 ? parts[0] : "";
+    }
+    
+    private string GetActionFromUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "";
+        
+        var parts = url.TrimStart('/').Split('/');
+        return parts.Length > 1 ? parts[1] : "Index";
+    }
+}
