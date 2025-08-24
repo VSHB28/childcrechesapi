@@ -5,7 +5,7 @@ namespace ChildApp_BRD.Interfaces
 {
     public interface IAccountService
     {
-        Task<(LoginResponseDto, string)> LoginAsync(LoginRequestDto request);
+    Task<(LoginResponseDto?, string)> LoginAsync(LoginRequestDto request);
         Task<InitiateRegistrationResponseDto> InitiateRegistrationAsync(InitiateRegistrationRequestDto request);
         Task<(UserDto, string)> CompleteRegistrationAsync(CompleteRegistrationRequestDto request);
         Task<(UserDto, string)> RegisterAsync(RegisterRequestDto request);

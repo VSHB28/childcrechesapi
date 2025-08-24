@@ -11,7 +11,7 @@ namespace ChildApp_BRD.Controllers
     [Authorize(Roles = "Administrator,Developer")]
     public class UserRoleController : BaseController
     {
-        private readonly IRoleService _roleService;
+    private new readonly IRoleService _roleService;
         private readonly ITblCommanService _userService;
         private new readonly ILogger<UserRoleController> _logger;
 

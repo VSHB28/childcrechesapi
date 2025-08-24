@@ -30,7 +30,7 @@ namespace ChildApp_BRD.Services
             _mapper = mapper;
         }
 
-        public async Task<(LoginResponseDto, string)> LoginAsync(LoginRequestDto request)
+        public async Task<(LoginResponseDto?, string?)> LoginAsync(LoginRequestDto request)
         {
             try
             {
@@ -144,7 +144,7 @@ namespace ChildApp_BRD.Services
             }
         }
 
-        public async Task<(UserDto, string)> CompleteRegistrationAsync(CompleteRegistrationRequestDto request)
+        public async Task<(UserDto?, string?)> CompleteRegistrationAsync(CompleteRegistrationRequestDto request)
         {
             try
             {
@@ -237,7 +237,7 @@ namespace ChildApp_BRD.Services
             }
         }
 
-        public async Task<(UserDto, string)> RegisterAsync(RegisterRequestDto request)
+        public async Task<(UserDto?, string?)> RegisterAsync(RegisterRequestDto request)
         {
             try
             {
@@ -306,7 +306,7 @@ namespace ChildApp_BRD.Services
             }
         }
 
-        public async Task<string> ChangePasswordAsync(int userId, ChangePasswordRequestDto request)
+        public async Task<string?> ChangePasswordAsync(int userId, ChangePasswordRequestDto request)
         {
             try
             {
@@ -339,7 +339,7 @@ namespace ChildApp_BRD.Services
             }
         }
 
-        public async Task<(UserDto, string)> GetProfileAsync(int userId)
+        public async Task<(UserDto?, string?)> GetProfileAsync(int userId)
         {
             try
             {

@@ -20,6 +20,84 @@ namespace ChildApp_BRD.Services
             _logger = logger;
         }
 
+         public async Task<List<MenuDto>> GetUserMenuslist(int userId)
+        {
+            try
+            {
+                // Get active user roles only
+                var userRoles = await _context.UserRoles
+                    .Where(ur => ur.UserId == userId && ur.IsActive)
+                    .Select(ur => ur.RoleId)
+                    .ToListAsync();
+
+                if (!userRoles.Any())
+                {
+                    return GetDefaultMenuStructure();
+                }
+
+                // Check if user has Developer or Administrator role (active roles only)
+                var roleNames = await _context.Roles
+                    .Where(r => userRoles.Contains(r.RoleId) && r.IsActive)
+                    .Select(r => r.RoleName)
+                    .ToListAsync();
+
+                bool isAdminOrDeveloper = roleNames.Any(rn =>
+                    rn.Equals("Developer", StringComparison.OrdinalIgnoreCase) ||
+                    rn.Equals("Administrator", StringComparison.OrdinalIgnoreCase));
+
+                List<MenuDto> menus;
+
+                if (isAdminOrDeveloper)
+                {
+                    // Developer and Administrator see all menus (active/inactive)
+                    menus = await _context.Menus
+                        .OrderBy(m => m.DisplayOrder)
+                        .Select(m => new MenuDto
+                        {
+                            MenuId = m.MenuId,
+                            MenuName = m.MenuName,
+                            MenuUrl = m.MenuUrl,
+                            MenuIcon = m.MenuIcon,
+                            ParentMenuId = m.ParentMenuId,
+                            DisplayOrder = m.DisplayOrder,
+                            IsActive = m.IsActive
+                        })
+                        .ToListAsync();
+                }
+                else
+                {
+                    // Regular users see only menus assigned to their active roles and CanView=true
+                    menus = await _context.RoleMenus
+                        .Where(rm => userRoles.Contains(rm.RoleId) && rm.IsActive && rm.CanView)
+                        .Select(rm => rm.Menu)
+                        .Where(m => m.IsActive)
+                        .Distinct()
+                        .OrderBy(m => m.DisplayOrder)
+                        .Select(m => new MenuDto
+                        {
+                            MenuId = m.MenuId,
+                            MenuName = m.MenuName,
+                            MenuUrl = m.MenuUrl,
+                            MenuIcon = m.MenuIcon,
+                            ParentMenuId = m.ParentMenuId,
+                            DisplayOrder = m.DisplayOrder,
+                            IsActive = m.IsActive
+                        })
+                        .ToListAsync();
+                }
+
+                return menus;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading user menus for user ID: {UserId}", userId);
+                // Return default structure as fallback
+                return GetDefaultMenuStructure();
+            }
+        }
+
+
+
         public async Task<List<MenuDto>> GetUserMenusAsync(int userId)
         {
             try
@@ -62,8 +140,8 @@ namespace ChildApp_BRD.Services
                     .Select(r => r.RoleName)
                     .ToListAsync();
 
-                bool isAdminOrDeveloper = roleNames.Any(rn => 
-                    rn.Equals("Developer", StringComparison.OrdinalIgnoreCase) || 
+                bool isAdminOrDeveloper = roleNames.Any(rn =>
+                    rn.Equals("Developer", StringComparison.OrdinalIgnoreCase) ||
                     rn.Equals("Administrator", StringComparison.OrdinalIgnoreCase));
 
                 List<MenuDto> menus;

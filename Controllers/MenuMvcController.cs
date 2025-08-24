@@ -31,47 +31,17 @@ namespace ChildApp_BRD.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string? search = null, bool? isActive = null)
         {
-            try
+            var userId = GetCurrentUserId();
+            var allMenus = await _menuService.GetUserMenuslist(userId);
+
+            if (!string.IsNullOrEmpty(search))
             {
-                LogInfo("Loading Menu Management index - Search: {Search}, IsActive: {IsActive}", search ?? "none", isActive);
-
-                // Get all menus for the current user (admin users will see all menus)
-                var userId = GetCurrentUserId();
-                var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
-                
-                // Apply filters
-                if (!string.IsNullOrEmpty(search))
-                {
-                    allMenus = allMenus.Where(m => 
-                        m.MenuName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                        (m.MenuUrl != null && m.MenuUrl.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                        m.SubMenus.Any(sub => sub.MenuName.Contains(search, StringComparison.OrdinalIgnoreCase))
-                    ).ToList();
-                }
-
-                if (isActive.HasValue)
-                {
-                    allMenus = allMenus.Where(m => m.IsActive == isActive.Value).ToList();
-                }
-
-                // Set ViewBag data
-                ViewBag.Search = search;
-                ViewBag.IsActive = isActive;
-                ViewBag.TotalMenus = allMenus.Count;
-                ViewBag.ActiveMenus = allMenus.Count(m => m.IsActive);
-                ViewBag.InactiveMenus = allMenus.Count(m => !m.IsActive);
-
-                ViewData["Title"] = "Menu Management";
-                ViewData["PageDescription"] = "Manage dynamic menu structure and permissions";
-
-                return View(allMenus);
+                allMenus = allMenus.Where(m => m.MenuName.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
             }
-            catch (Exception ex)
-            {
-                LogError(ex, "Error loading Menu Management index");
-                SetErrorMessage("Error loading menu data. Please try again.");
-                return View(new List<MenuDto>());
-            }
+            // Show all menus (active and inactive) in a table
+            ViewData["Title"] = "Menu Management";
+            ViewData["PageDescription"] = "Manage dynamic menu structure and permissions";
+            return View(allMenus);
         }
 
         /// <summary>

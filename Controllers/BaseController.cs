@@ -25,6 +25,7 @@ namespace ChildApp_BRD.Controllers
         {
             // Logger will be injected by derived controllers
         }
+    // ...existing code...
 
         public BaseController(ILogger<BaseController> logger)
         {
@@ -50,37 +51,60 @@ namespace ChildApp_BRD.Controllers
         /// </summary>
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            // Execute the action
-            await next();
+            // Get search and isActive from query string if present
+            string? search = null;
+            bool? isActive = null;
+            if (context.HttpContext.Request.Query.ContainsKey("search"))
+                search = context.HttpContext.Request.Query["search"].ToString();
+            if (context.HttpContext.Request.Query.ContainsKey("isActive"))
+            {
+                var isActiveStr = context.HttpContext.Request.Query["isActive"].ToString();
+                if (bool.TryParse(isActiveStr, out var isActiveVal))
+                    isActive = isActiveVal;
+            }
 
-            // Load menu data for authenticated users (except for API calls and AJAX requests)
+            // Bind menu bar and stats for authenticated users (except for API calls and AJAX requests)
             if (User?.Identity?.IsAuthenticated == true && 
                 !IsApiRequest() && 
-                !IsAjaxRequest() &&
-                _menuService != null)
+                !IsAjaxRequest())
             {
-                try
-                {
-                    var userId = GetCurrentUserId();
-                    if (userId > 0)
-                    {
-                        var userMenus = await _menuService.GetHierarchicalMenusAsync(userId);
-                        ViewBag.UserMenus = userMenus;
-                        
-                        // Generate breadcrumb navigation
-                        var breadcrumbs = GenerateBreadcrumbs(userMenus);
-                        ViewBag.Breadcrumbs = breadcrumbs;
-                        
-                        _logger?.LogDebug("Loaded {MenuCount} menus for user {UserId}", userMenus.Count, userId);
-                        _logger?.LogDebug("Generated {BreadcrumbCount} breadcrumbs for path {Path}", breadcrumbs.Count, Request.Path);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger?.LogWarning(ex, "Failed to load user menus");
+                if (_menuService == null) {
                     ViewBag.UserMenus = new List<MenuDto>();
+                } else {
+                    var userId = GetCurrentUserId();
+                    var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
+
+                    if (!string.IsNullOrEmpty(search))
+                    {
+                        allMenus = allMenus.Where(m =>
+                            m.MenuName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                            (m.MenuUrl != null && m.MenuUrl.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                            m.SubMenus.Any(sub => sub.MenuName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                        ).ToList();
+                    }
+
+                    if (isActive.HasValue)
+                    {
+                        allMenus = allMenus.Where(m => m.IsActive == isActive.Value).ToList();
+                    }
+
+                    ViewBag.UserMenus = allMenus;
+                    ViewBag.Search = search;
+                    ViewBag.IsActive = isActive;
+                    ViewBag.TotalMenus = allMenus.Count;
+                    ViewBag.ActiveMenus = allMenus.Count(m => m.IsActive);
+                    ViewBag.InactiveMenus = allMenus.Count(m => !m.IsActive);
+
+                    // Optionally, generate breadcrumbs if needed
+                    var breadcrumbs = GenerateBreadcrumbs(allMenus);
+                    ViewBag.Breadcrumbs = breadcrumbs;
+                    _logger?.LogDebug("Loaded {MenuCount} menus for user {UserId}", allMenus.Count, userId);
+                    _logger?.LogDebug("Generated {BreadcrumbCount} breadcrumbs for path {Path}", breadcrumbs.Count, Request.Path);
                 }
             }
+
+            // Execute the action
+            await next();
         }
 
         #region User Context Helpers

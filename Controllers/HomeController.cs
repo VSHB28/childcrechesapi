@@ -62,5 +62,11 @@ namespace ChildApp_BRD.Controllers
         {
             return View();
         }
+
+        [AllowAnonymous]
+        public IActionResult UnderDevelopment()
+        {
+            return View("~/Views/Shared/UnderDevelopment.cshtml");
+        }
     }
 }

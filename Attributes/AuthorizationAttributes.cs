@@ -59,7 +59,7 @@ namespace ChildApp_BRD.Attributes
             }
         }
 
-        private async Task HandleUnauthorized(ActionExecutingContext context, string reason)
+    private Task HandleUnauthorized(ActionExecutingContext context, string reason)
         {
             if (context.HttpContext.Request.Headers.Accept.ToString().Contains("application/json"))
             {
@@ -81,10 +81,9 @@ namespace ChildApp_BRD.Attributes
                     context.HttpContext.Items["ErrorMessage"] = reason;
                     context.Result = new RedirectToActionResult("AccessDenied", "Account", null);
                 }
-                else
-                {
-                    context.Result = new ForbidResult();
-                }
+            }
+            return Task.CompletedTask;
+                
             }
         }
     }
@@ -153,7 +152,7 @@ namespace ChildApp_BRD.Attributes
             }
         }
 
-        private async Task HandleUnauthorized(ActionExecutingContext context, string reason)
+    private Task HandleUnauthorized(ActionExecutingContext context, string reason)
         {
             if (context.HttpContext.Request.Headers.Accept.ToString().Contains("application/json"))
             {
@@ -161,19 +160,21 @@ namespace ChildApp_BRD.Attributes
                 {
                     StatusCode = 403
                 };
+                return Task.CompletedTask;
             }
             else
             {
                 if (!string.IsNullOrEmpty(RedirectUrl))
                 {
                     context.Result = new RedirectResult(RedirectUrl);
+                    return Task.CompletedTask;
                 }
                 else
                 {
                     context.HttpContext.Items["ErrorMessage"] = reason;
                     context.Result = new RedirectToActionResult("AccessDenied", "Account", null);
+                    return Task.CompletedTask;
                 }
             }
         }
     }
-}

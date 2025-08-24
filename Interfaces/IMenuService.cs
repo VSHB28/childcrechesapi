@@ -5,6 +5,8 @@ namespace ChildApp_BRD.Interfaces
     public interface IMenuService
     {
         Task<List<MenuDto>> GetUserMenusAsync(int userId);
+
+        Task<List<MenuDto>> GetUserMenuslist(int userId);
         Task<List<MenuDto>> GetHierarchicalMenusAsync(int userId);
         Task EnsureDefaultMenusExistAsync();
         Task<bool> AddMenuAsync(CreateMenuDto menuDto);

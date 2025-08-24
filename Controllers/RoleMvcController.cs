@@ -13,7 +13,7 @@ namespace ChildApp_BRD.Controllers
     [Authorize(Roles = "Administrator,Developer")]
     public class RoleMvcController : BaseController
     {
-        private readonly IRoleService _roleService;
+        private new readonly IRoleService _roleService;
         private new readonly IMenuService _menuService;
         private readonly IUserService _userService;
         private new readonly ILogger<RoleMvcController> _logger;

@@ -14,7 +14,7 @@ namespace ChildApp_BRD.Controllers
     [Route("api/[controller]")]
     public class RoleApiController : BaseController
     {
-        private readonly IRoleService _roleService;
+    private new readonly IRoleService _roleService;
         private readonly ITblCommanService _userService; // Using TblCommanService instead of IUserService
         private new readonly ILogger<RoleApiController> _logger;
 

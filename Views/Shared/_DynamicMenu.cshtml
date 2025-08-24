@@ -434,7 +434,14 @@ document.addEventListener('DOMContentLoaded', function() {
     {
         if (menu.SubMenus == null || !menu.SubMenus.Any()) return false;
         
-        return menu.SubMenus.Any(submenu => IsActive(submenu));
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+        
+        return menu.SubMenus.Any(submenu =>
+            !string.IsNullOrEmpty(submenu.MenuUrl) &&
+            string.Equals(GetControllerFromUrl(submenu.MenuUrl), currentController, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(GetActionFromUrl(submenu.MenuUrl), currentAction, StringComparison.OrdinalIgnoreCase)
+        );
     }
     
     private bool IsCurrentPage(string controller, string action)
