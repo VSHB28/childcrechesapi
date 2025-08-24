@@ -3,10 +3,7 @@
 
 @{
     ViewData["Title"] = "Role Assignment Statistics";
-    ViewData["PageDescription"] = "Detailed analytics of role assignments";
-    Layout = "_DashboardLayout";
-    
-    // Calculate values once at the top
+    ViewData["PageDescription"] = "Detailed analytics of role assignments";// Calculate values once at the top
     var unassignedPercentage = Model.ActiveUsers > 0 ? (Model.UsersWithoutRoles * 100.0 / Model.ActiveUsers) : 0;
     var efficiencyScore = Model.ActiveUsers > 0 ? ((Model.ActiveUsers - Model.UsersWithoutRoles) * 100.0 / Model.ActiveUsers) : 0;
     var scoreClass = efficiencyScore >= 95 ? "success" : efficiencyScore >= 80 ? "warning" : "danger";

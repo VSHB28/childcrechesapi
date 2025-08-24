@@ -13,11 +13,11 @@ namespace ChildApp_BRD.Controllers
     [Authorize(Roles = "Administrator,Developer")]
     public class MenuMvcController : BaseController
     {
-        private readonly IMenuService _menuService;
+        private new readonly IMenuService _menuService;
         private new readonly ILogger<MenuMvcController> _logger;
 
         public MenuMvcController(IMenuService menuService, ILogger<MenuMvcController> logger) 
-            : base(logger)
+            : base(logger, menuService)
         {
             _menuService = menuService;
             _logger = logger;
@@ -35,8 +35,9 @@ namespace ChildApp_BRD.Controllers
             {
                 LogInfo("Loading Menu Management index - Search: {Search}, IsActive: {IsActive}", search ?? "none", isActive);
 
-                // Get all menus for admin users (bypass role filtering)
-                var allMenus = await _menuService.GetHierarchicalMenusAsync(0); // 0 for admin bypass
+                // Get all menus for the current user (admin users will see all menus)
+                var userId = GetCurrentUserId();
+                var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
                 
                 // Apply filters
                 if (!string.IsNullOrEmpty(search))
@@ -322,7 +323,11 @@ namespace ChildApp_BRD.Controllers
             {
                 LogInfo("Loading menu hierarchy view");
 
-                var allMenus = await _menuService.GetHierarchicalMenusAsync(0); // Admin bypass
+                var userId = GetCurrentUserId();
+                LogInfo($"Current user ID: {userId}");
+                
+                var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
+                LogInfo($"Retrieved {allMenus.Count} menus for hierarchy");
                 
                 ViewData["Title"] = "Menu Hierarchy";
                 ViewData["PageDescription"] = "Visual representation of menu structure";
@@ -351,7 +356,8 @@ namespace ChildApp_BRD.Controllers
             try
             {
                 LogInfo("API: Getting all menus");
-                var menus = await _menuService.GetHierarchicalMenusAsync(0);
+                var userId = GetCurrentUserId();
+                var menus = await _menuService.GetHierarchicalMenusAsync(userId);
                 return SuccessResponse(menus, "Menus retrieved successfully");
             }
             catch (Exception ex)
@@ -413,6 +419,34 @@ namespace ChildApp_BRD.Controllers
             }
         }
 
+        /// <summary>
+        /// API: Get menu statistics
+        /// </summary>
+        [HttpGet]
+        [Route("api/menus/stats")]
+        public async Task<IActionResult> GetMenuStats()
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
+                
+                var stats = new
+                {
+                    total = allMenus.Count,
+                    active = allMenus.Count(m => m.IsActive),
+                    inactive = allMenus.Count(m => !m.IsActive)
+                };
+
+                return Json(stats);
+            }
+            catch (Exception ex)
+            {
+                LogError(ex, "API: Error getting menu stats");
+                return Json(new { total = 0, active = 0, inactive = 0 });
+            }
+        }
+
         #endregion
 
         #region Helper Methods
@@ -424,7 +458,8 @@ namespace ChildApp_BRD.Controllers
         {
             try
             {
-                var allMenus = await _menuService.GetHierarchicalMenusAsync(0);
+                var userId = GetCurrentUserId();
+                var allMenus = await _menuService.GetHierarchicalMenusAsync(userId);
                 var parentMenuOptions = new List<SelectListItem>
                 {
                     new SelectListItem { Value = "", Text = "-- No Parent (Top Level) --", Selected = true }
@@ -439,12 +474,12 @@ namespace ChildApp_BRD.Controllers
                     });
                 }
 
-                ViewBag.ParentMenuOptions = parentMenuOptions;
+                ViewBag.ParentMenus = parentMenuOptions;
             }
             catch (Exception ex)
             {
                 LogError(ex, "Error setting up parent menu dropdown");
-                ViewBag.ParentMenuOptions = new List<SelectListItem>
+                ViewBag.ParentMenus = new List<SelectListItem>
                 {
                     new SelectListItem { Value = "", Text = "-- No Parent (Top Level) --", Selected = true }
                 };

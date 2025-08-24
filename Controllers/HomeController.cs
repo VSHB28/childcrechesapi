@@ -8,17 +8,17 @@ namespace ChildApp_BRD.Controllers
 {
     public class HomeController : BaseController
     {
-        private readonly IMenuService _menuService;
+        private new readonly IMenuService _menuService;
         private new readonly ILogger<HomeController> _logger;
 
         public HomeController(IMenuService menuService, ILogger<HomeController> logger) 
-            : base(logger)
+            : base(logger, menuService)
         {
             _menuService = menuService;
             _logger = logger;
         }
 
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             // If user is not authenticated, redirect to login
             if (User?.Identity?.IsAuthenticated != true)
@@ -35,18 +35,11 @@ namespace ChildApp_BRD.Controllers
                     return RedirectToAction("Login", "AccountMvc");
                 }
                 
-                // Get user's menus with hierarchy
-                var userMenus = await _menuService.GetHierarchicalMenusAsync(userId);
-                
-                _logger.LogInformation("Loaded {MenuCount} hierarchical menus for user {UserId}", userMenus.Count, userId);
-                
-                // Also log user roles for debugging
-                var userIdClaim2 = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                // Log user roles for debugging
                 var userRoles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
                 _logger.LogInformation("User {UserId} has roles: {Roles}", userId, string.Join(", ", userRoles));
                 
-                ViewBag.UserMenus = userMenus;
-                
+                // Menu loading is now handled by BaseController
                 return View();
             }
             catch (Exception ex)

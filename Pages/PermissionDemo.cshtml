@@ -4,7 +4,6 @@
 @inject IPermissionService PermissionService
 @{
     ViewData["Title"] = "Permission System Demo";
-    Layout = "_DashboardLayout";
     
     var userId = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     var userIdInt = int.TryParse(userId, out var id) ? id : 0;

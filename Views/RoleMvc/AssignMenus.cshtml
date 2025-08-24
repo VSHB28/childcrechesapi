@@ -66,7 +66,6 @@
                                             <th class="text-center">Create</th>
                                             <th class="text-center">Edit</th>
                                             <th class="text-center">Delete</th>
-                                            <th class="text-center">Active</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -93,6 +92,7 @@
                                                                class="form-check-input view-checkbox"
                                                                @(existingRoleMenu?.CanView == true ? "checked" : "") />
                                                         <input type="hidden" name="MenuPermissions[@menu.MenuId].MenuId" value="@menu.MenuId" />
+                                                        <input type="hidden" name="MenuPermissions[@menu.MenuId].CanView" value="false" />
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="checkbox" 
@@ -100,6 +100,7 @@
                                                                value="true" 
                                                                class="form-check-input"
                                                                @(existingRoleMenu?.CanCreate == true ? "checked" : "") />
+                                                        <input type="hidden" name="MenuPermissions[@menu.MenuId].CanCreate" value="false" />
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="checkbox" 
@@ -107,6 +108,7 @@
                                                                value="true" 
                                                                class="form-check-input"
                                                                @(existingRoleMenu?.CanEdit == true ? "checked" : "") />
+                                                        <input type="hidden" name="MenuPermissions[@menu.MenuId].CanEdit" value="false" />
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="checkbox" 
@@ -114,13 +116,7 @@
                                                                value="true" 
                                                                class="form-check-input"
                                                                @(existingRoleMenu?.CanDelete == true ? "checked" : "") />
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="checkbox" 
-                                                               name="MenuPermissions[@menu.MenuId].IsActive" 
-                                                               value="true" 
-                                                               class="form-check-input"
-                                                               @(existingRoleMenu?.IsActive == true ? "checked" : "") />
+                                                        <input type="hidden" name="MenuPermissions[@menu.MenuId].CanDelete" value="false" />
                                                     </td>
                                                 </tr>
                                             }
@@ -128,15 +124,7 @@
                                         else
                                         {
                                             <tr>
-                                                <td colspan="7" class="text-center text-muted">
-                                                    <i class="fas fa-exclamation-triangle"></i> No menus available or failed to load menu data.
-                                                </td>
-                                            </tr>
-                                        }
-                                        else
-                                        {
-                                            <tr>
-                                                <td colspan="7" class="text-center text-muted">
+                                                <td colspan="6" class="text-center text-muted">
                                                     <i class="fas fa-info-circle"></i> No menus available
                                                 </td>
                                             </tr>

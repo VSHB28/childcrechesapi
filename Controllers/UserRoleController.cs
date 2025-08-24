@@ -18,8 +18,9 @@ namespace ChildApp_BRD.Controllers
         public UserRoleController(
             IRoleService roleService,
             ITblCommanService userService,
-            ILogger<UserRoleController> logger) 
-            : base(logger)
+            ILogger<UserRoleController> logger,
+            IMenuService menuService) 
+            : base(logger, menuService)
         {
             _roleService = roleService;
             _userService = userService;

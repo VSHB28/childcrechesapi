@@ -1,10 +1,7 @@
 @using ChildApp_BRD.DTOs
 @{
     ViewData["Title"] = "Role Assignment Matrix";
-    ViewData["PageDescription"] = "Overview of all user role assignments";
-    Layout = "_DashboardLayout";
-    
-    var users = ViewBag.Users as List<TblCommanDto> ?? new List<TblCommanDto>();
+    ViewData["PageDescription"] = "Overview of all user role assignments";var users = ViewBag.Users as List<TblCommanDto> ?? new List<TblCommanDto>();
     var roles = ViewBag.Roles as List<RoleDto> ?? new List<RoleDto>();
     var userRoleMatrix = ViewBag.UserRoleMatrix as Dictionary<int, List<string>> ?? new Dictionary<int, List<string>>();
 }

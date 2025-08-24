@@ -4,16 +4,29 @@
 @{
     ViewData["Title"] = "Menu Management";
     ViewData["PageDescription"] = "Manage dynamic menu structure and permissions";
-    Layout = "_DashboardLayout";
 }
 
 @section Styles {
     <style>
+        :root {
+            --primary-color: #6f6486;
+            --secondary-color: #252636;
+            --accent-color: #313348;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-500: #6B7280;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+        }
+        
         .menu-management-container {
-            background: #f8f9fa;
+            background: var(--gray-50);
             padding: 2rem;
             border-radius: 12px;
             margin-bottom: 2rem;
+            border: 1px solid var(--gray-200);
         }
         
         .stats-cards {
@@ -24,12 +37,12 @@
         }
         
         .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
             color: white;
             padding: 1.5rem;
             border-radius: 12px;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(111, 100, 134, 0.15);
         }
         
         .stat-number {
@@ -42,96 +55,35 @@
             background: white;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 20px rgba(37, 38, 54, 0.08);
+            border: 1px solid var(--gray-200);
         }
         
         .menu-item-row {
-            border-bottom: 1px solid #e9ecef;
+            border-bottom: 1px solid var(--gray-200);
             transition: all 0.3s ease;
         }
-        
-        .menu-item-row:hover {
-            background: #f8f9fa;
+
+        .status-toggle {
+            cursor: pointer;
+            transition: all 0.3s ease;
         }
-        
-        .parent-menu {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-            font-weight: 600;
+
+        .status-toggle:hover {
+            transform: scale(1.1);
         }
-        
-        .child-menu {
-            padding-left: 3rem !important;
-            border-left: 3px solid #667eea;
-            background: #f8f9fa;
-        }
-        
-        .menu-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(102, 126, 234, 0.1);
-            border-radius: 8px;
-            margin-right: 1rem;
-        }
-        
-        .status-badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .status-inactive {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 0.5rem;
-        }
-        
-        .search-filters {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        
-        .quick-actions {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
-        
-        @@media (max-width: 768px) {
-            .stats-cards {
-                grid-template-columns: 1fr;
-            }
-            
-            .action-buttons {
-                flex-direction: column;
-            }
-            
-            .quick-actions {
-                flex-direction: column;
-            }
-            
-            .child-menu {
-                padding-left: 1.5rem !important;
-            }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
         }
     </style>
 }
+
+<!-- Antiforgery Token for AJAX requests -->
+@Html.AntiForgeryToken()
+        
+        
 
 <div class="menu-management-container">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -273,9 +225,10 @@
                                        class="btn btn-sm btn-outline-warning" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" 
-                                            onclick="toggleMenuStatus(@menu.MenuId)" title="Toggle Status">
-                                        <i class="bi bi-toggle-@(menu.IsActive ? "on" : "off")"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-primary status-toggle" 
+                                            onclick="toggleMenuStatus(@menu.MenuId)" title="Toggle Status"
+                                            data-menu-id="@menu.MenuId">
+                                        <i class="bi bi-toggle-@(menu.IsActive ? "on" : "off")" id="toggle-icon-@menu.MenuId"></i>
                                     </button>
                                     <a href="@Url.Action("Delete", new { id = menu.MenuId })" 
                                        class="btn btn-sm btn-outline-danger" title="Delete"
@@ -342,9 +295,10 @@
                                                class="btn btn-sm btn-outline-warning" title="Edit">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <button type="button" class="btn btn-sm btn-outline-primary" 
-                                                    onclick="toggleMenuStatus(@subMenu.MenuId)" title="Toggle Status">
-                                                <i class="bi bi-toggle-@(subMenu.IsActive ? "on" : "off")"></i>
+                                            <button type="button" class="btn btn-sm btn-outline-primary status-toggle" 
+                                                    onclick="toggleMenuStatus(@subMenu.MenuId)" title="Toggle Status"
+                                                    data-menu-id="@subMenu.MenuId">
+                                                <i class="bi bi-toggle-@(subMenu.IsActive ? "on" : "off")" id="toggle-icon-@subMenu.MenuId"></i>
                                             </button>
                                             <a href="@Url.Action("Delete", new { id = subMenu.MenuId })" 
                                                class="btn btn-sm btn-outline-danger" title="Delete"
@@ -390,8 +344,21 @@
 
 @section Scripts {
     <script>
-        // Toggle menu status via API
+        // Toggle menu status via API with real-time updates
         async function toggleMenuStatus(menuId) {
+            const toggleButton = document.querySelector(`[data-menu-id="${menuId}"]`);
+            const toggleIcon = document.getElementById(`toggle-icon-${menuId}`);
+            const statusBadge = document.querySelector(`#menu-${menuId} .status-badge`);
+            
+            if (!toggleButton) {
+                window.showNotification('Toggle button not found', 'error');
+                return;
+            }
+
+            // Add loading state
+            toggleButton.classList.add('loading');
+            toggleButton.disabled = true;
+
             try {
                 const response = await fetch(`/api/menus/${menuId}/toggle-status`, {
                     method: 'POST',
@@ -404,36 +371,85 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    // Show success notification
-                    if (window.showNotification) {
-                        window.showNotification(result.message, 'success');
+                    // Update UI in real-time
+                    const newStatus = result.data.isActive;
+                    
+                    // Update toggle icon
+                    if (toggleIcon) {
+                        toggleIcon.className = `bi bi-toggle-${newStatus ? 'on' : 'off'}`;
                     }
                     
-                    // Reload page to reflect changes
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
+                    // Update status badge
+                    const statusBadges = document.querySelectorAll(`[data-menu-status="${menuId}"]`);
+                    statusBadges.forEach(badge => {
+                        badge.className = `status-badge ${newStatus ? 'status-active' : 'status-inactive'}`;
+                        badge.textContent = newStatus ? 'Active' : 'Inactive';
+                    });
+
+                    // Update stats if visible
+                    updateStats();
+                    
+                    // Show success notification
+                    window.showNotification(
+                        `Menu ${newStatus ? 'activated' : 'deactivated'} successfully!`, 
+                        'success',
+                        2000
+                    );
                 } else {
-                    if (window.showNotification) {
-                        window.showNotification(result.message || 'Error updating menu status', 'error');
-                    }
+                    window.showNotification(result.message || 'Error updating menu status', 'error');
                 }
             } catch (error) {
                 console.error('Error toggling menu status:', error);
-                if (window.showNotification) {
-                    window.showNotification('Error updating menu status', 'error');
+                window.showNotification('Network error. Please try again.', 'error');
+            } finally {
+                // Remove loading state
+                toggleButton.classList.remove('loading');
+                toggleButton.disabled = false;
+            }
+        }
+
+        // Update statistics without page reload
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/menus/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.querySelector('.stats-cards .stat-card:nth-child(1) .stat-number').textContent = stats.total || '0';
+                    document.querySelector('.stats-cards .stat-card:nth-child(2) .stat-number').textContent = stats.active || '0';
+                    document.querySelector('.stats-cards .stat-card:nth-child(3) .stat-number').textContent = stats.inactive || '0';
                 }
+            } catch (error) {
+                console.log('Could not update stats:', error);
             }
         }
 
         // Auto-submit form on filter change
-        document.getElementById('isActive').addEventListener('change', function() {
-            this.form.submit();
-        });
-
-        // Initialize page
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('Menu Management page loaded');
+            const isActiveFilter = document.getElementById('isActive');
+            if (isActiveFilter) {
+                isActiveFilter.addEventListener('change', function() {
+                    this.form.submit();
+                });
+            }
+
+            // Add menu IDs to rows for easier identification
+            const menuRows = document.querySelectorAll('.menu-item-row');
+            menuRows.forEach(row => {
+                const deleteLink = row.querySelector('a[href*="/Delete/"]');
+                if (deleteLink) {
+                    const menuId = deleteLink.href.match(/\/Delete\/(\d+)/)?.[1];
+                    if (menuId) {
+                        row.id = `menu-${menuId}`;
+                        // Add data attributes to status badges
+                        const statusBadge = row.querySelector('.status-badge');
+                        if (statusBadge) {
+                            statusBadge.setAttribute('data-menu-status', menuId);
+                        }
+                    }
+                }
+            });
+
+            console.log('Menu Management page initialized with real-time updates');
         });
     </script>
 }

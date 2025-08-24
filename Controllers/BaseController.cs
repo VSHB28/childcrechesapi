@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using ClosedXML.Excel;
 using System.Data;
 using System.Reflection;
+using ChildApp_BRD.Interfaces;
+using ChildApp_BRD.DTOs;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ChildApp_BRD.Controllers
 {
@@ -15,6 +18,8 @@ namespace ChildApp_BRD.Controllers
     public class BaseController : Controller
     {
         protected readonly ILogger<BaseController>? _logger;
+        protected readonly IMenuService? _menuService;
+        protected readonly IRoleService? _roleService;
 
         public BaseController()
         {
@@ -24,6 +29,58 @@ namespace ChildApp_BRD.Controllers
         public BaseController(ILogger<BaseController> logger)
         {
             _logger = logger;
+        }
+
+        public BaseController(ILogger<BaseController> logger, IMenuService menuService)
+        {
+            _logger = logger;
+            _menuService = menuService;
+        }
+
+        public BaseController(ILogger<BaseController> logger, IMenuService menuService, IRoleService roleService)
+        {
+            _logger = logger;
+            _menuService = menuService;
+            _roleService = roleService;
+        }
+
+        /// <summary>
+        /// Called after the action method is executed, before the action result.
+        /// Used to load menu data for all authenticated requests.
+        /// </summary>
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            // Execute the action
+            await next();
+
+            // Load menu data for authenticated users (except for API calls and AJAX requests)
+            if (User?.Identity?.IsAuthenticated == true && 
+                !IsApiRequest() && 
+                !IsAjaxRequest() &&
+                _menuService != null)
+            {
+                try
+                {
+                    var userId = GetCurrentUserId();
+                    if (userId > 0)
+                    {
+                        var userMenus = await _menuService.GetHierarchicalMenusAsync(userId);
+                        ViewBag.UserMenus = userMenus;
+                        
+                        // Generate breadcrumb navigation
+                        var breadcrumbs = GenerateBreadcrumbs(userMenus);
+                        ViewBag.Breadcrumbs = breadcrumbs;
+                        
+                        _logger?.LogDebug("Loaded {MenuCount} menus for user {UserId}", userMenus.Count, userId);
+                        _logger?.LogDebug("Generated {BreadcrumbCount} breadcrumbs for path {Path}", breadcrumbs.Count, Request.Path);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogWarning(ex, "Failed to load user menus");
+                    ViewBag.UserMenus = new List<MenuDto>();
+                }
+            }
         }
 
         #region User Context Helpers
@@ -111,6 +168,92 @@ namespace ChildApp_BRD.Controllers
         protected void SetInfoMessage(string message)
         {
             TempData["InfoMessage"] = message;
+        }
+
+        #endregion
+
+        #region Role Service Helpers
+
+        /// <summary>
+        /// Get all active roles for dropdowns and selection
+        /// </summary>
+        protected async Task<List<RoleDto>> GetAllRolesAsync()
+        {
+            if (_roleService == null)
+                return new List<RoleDto>();
+
+            try
+            {
+                return await _roleService.GetAllRolesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Error retrieving roles");
+                return new List<RoleDto>();
+            }
+        }
+
+        /// <summary>
+        /// Set roles in ViewBag for views
+        /// </summary>
+        protected async Task SetRolesViewBagAsync()
+        {
+            ViewBag.Roles = await GetAllRolesAsync();
+        }
+
+        #endregion
+
+        #region Breadcrumb Helpers
+
+        /// <summary>
+        /// Set custom breadcrumbs for specific pages
+        /// </summary>
+        protected void SetBreadcrumbs(List<BreadcrumbItem> breadcrumbs)
+        {
+            ViewBag.Breadcrumbs = breadcrumbs;
+        }
+
+        /// <summary>
+        /// Create simple breadcrumb structure for common CRUD operations
+        /// </summary>
+        protected List<BreadcrumbItem> CreateCrudBreadcrumbs(string entityName, string action, string? entityId = null)
+        {
+            var breadcrumbs = new List<BreadcrumbItem>
+            {
+                new BreadcrumbItem { Name = "Dashboard", Url = Url.Action("Index", "Home") ?? "", Icon = "bi bi-house", IsActive = false }
+            };
+
+            // Add entity management page
+            string managementName = $"{entityName} Management";
+            string indexUrl = Url.Action("Index", entityName + "s") ?? "";
+            
+            switch (action.ToLower())
+            {
+                case "index":
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = "", IsActive = true });
+                    break;
+                case "create":
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = indexUrl, IsActive = false });
+                    breadcrumbs.Add(new BreadcrumbItem { Name = $"Create {entityName}", Url = "", IsActive = true });
+                    break;
+                case "edit":
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = indexUrl, IsActive = false });
+                    breadcrumbs.Add(new BreadcrumbItem { Name = $"Edit {entityName}", Url = "", IsActive = true });
+                    break;
+                case "details":
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = indexUrl, IsActive = false });
+                    breadcrumbs.Add(new BreadcrumbItem { Name = $"{entityName} Details", Url = "", IsActive = true });
+                    break;
+                case "delete":
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = indexUrl, IsActive = false });
+                    breadcrumbs.Add(new BreadcrumbItem { Name = $"Delete {entityName}", Url = "", IsActive = true });
+                    break;
+                default:
+                    breadcrumbs.Add(new BreadcrumbItem { Name = managementName, Url = "", IsActive = true });
+                    break;
+            }
+
+            return breadcrumbs;
         }
 
         #endregion
@@ -430,6 +573,167 @@ namespace ChildApp_BRD.Controllers
                    Request.ContentType?.Contains("application/json") == true;
         }
 
+        /// <summary>
+        /// Generate breadcrumb navigation based on current path and user menus
+        /// </summary>
+        protected List<BreadcrumbItem> GenerateBreadcrumbs(List<MenuDto> userMenus)
+        {
+            var breadcrumbs = new List<BreadcrumbItem>();
+            var currentPath = Request.Path.Value?.ToLower() ?? "";
+            
+            _logger?.LogDebug("Generating breadcrumbs for path: {Path}", currentPath);
+            
+            // Always add Home as first breadcrumb
+            breadcrumbs.Add(new BreadcrumbItem 
+            { 
+                Name = "Home", 
+                Url = "/", 
+                Icon = "bi bi-house",
+                IsActive = currentPath == "/" || currentPath == "/home" || currentPath == "/home/index"
+            });
+
+            // Find matching menu for current path
+            var currentMenu = FindMenuByPath(userMenus, currentPath);
+            if (currentMenu != null)
+            {
+                _logger?.LogDebug("Found matching menu: {MenuName} for path: {Path}", currentMenu.MenuName, currentPath);
+                
+                // Add parent menus to breadcrumb
+                var parentMenus = GetParentMenus(userMenus, currentMenu);
+                foreach (var parent in parentMenus)
+                {
+                    breadcrumbs.Add(new BreadcrumbItem
+                    {
+                        Name = parent.MenuName,
+                        Url = parent.MenuUrl ?? "#",
+                        Icon = parent.MenuIcon,
+                        IsActive = false
+                    });
+                }
+
+                // Add current menu
+                breadcrumbs.Add(new BreadcrumbItem
+                {
+                    Name = currentMenu.MenuName,
+                    Url = currentMenu.MenuUrl ?? "#",
+                    Icon = currentMenu.MenuIcon,
+                    IsActive = true
+                });
+            }
+            else
+            {
+                _logger?.LogDebug("No menu match found for path: {Path}, generating from URL", currentPath);
+                
+                // If no menu match found, try to generate breadcrumb from URL
+                GenerateBreadcrumbFromUrl(breadcrumbs, currentPath);
+            }
+
+            _logger?.LogDebug("Generated {Count} breadcrumb items", breadcrumbs.Count);
+            return breadcrumbs;
+        }
+
+        /// <summary>
+        /// Find menu item by path
+        /// </summary>
+        private MenuDto? FindMenuByPath(List<MenuDto> menus, string path)
+        {
+            foreach (var menu in menus)
+            {
+                if (!string.IsNullOrEmpty(menu.MenuUrl) && 
+                    path.StartsWith(menu.MenuUrl.ToLower()))
+                {
+                    return menu;
+                }
+
+                if (menu.SubMenus?.Any() == true)
+                {
+                    var subMenu = FindMenuByPath(menu.SubMenus, path);
+                    if (subMenu != null) return subMenu;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Get parent menus for a given menu item
+        /// </summary>
+        private List<MenuDto> GetParentMenus(List<MenuDto> allMenus, MenuDto targetMenu)
+        {
+            var parents = new List<MenuDto>();
+            
+            foreach (var menu in allMenus)
+            {
+                if (menu.SubMenus?.Any(sub => sub.MenuId == targetMenu.MenuId) == true)
+                {
+                    // Found parent menu
+                    parents.Insert(0, menu);
+                    
+                    // Check for grandparent
+                    var grandParents = GetParentMenus(allMenus, menu);
+                    parents.InsertRange(0, grandParents);
+                    break;
+                }
+            }
+            
+            return parents;
+        }
+
+        /// <summary>
+        /// Generate breadcrumb from URL when no menu match is found
+        /// </summary>
+        private void GenerateBreadcrumbFromUrl(List<BreadcrumbItem> breadcrumbs, string path)
+        {
+            var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var currentPath = "";
+
+            foreach (var segment in segments)
+            {
+                currentPath += "/" + segment;
+                var name = segment.Replace("Mvc", "").Replace("mvc", "");
+                
+                // Capitalize first letter
+                if (!string.IsNullOrEmpty(name))
+                {
+                    name = char.ToUpper(name[0]) + name.Substring(1);
+                }
+
+                breadcrumbs.Add(new BreadcrumbItem
+                {
+                    Name = name,
+                    Url = currentPath,
+                    Icon = GetIconForController(segment),
+                    IsActive = currentPath.Equals(path, StringComparison.OrdinalIgnoreCase)
+                });
+            }
+        }
+
+        /// <summary>
+        /// Get appropriate icon for controller
+        /// </summary>
+        private string GetIconForController(string controller)
+        {
+            return controller.ToLower() switch
+            {
+                "role" or "rolemvc" => "bi bi-people",
+                "menu" or "menumvc" => "bi bi-list",
+                "user" or "usermvc" => "bi bi-person",
+                "home" => "bi bi-house",
+                "tblcomman" => "bi bi-table",
+                _ => "bi bi-folder"
+            };
+        }
+
         #endregion
+    }
+
+    /// <summary>
+    /// Breadcrumb item model
+    /// </summary>
+    public class BreadcrumbItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+        public string? Icon { get; set; }
+        public bool IsActive { get; set; }
     }
 }

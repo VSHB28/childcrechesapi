@@ -16,8 +16,8 @@ namespace ChildApp_BRD.Controllers
         private readonly ITblCommanService _tblCommanService;
         private new readonly ILogger<TblCommanController> _logger;
 
-        public TblCommanController(ITblCommanService tblCommanService, ILogger<TblCommanController> logger) 
-            : base(logger)
+        public TblCommanController(ITblCommanService tblCommanService, ILogger<TblCommanController> logger, IMenuService menuService) 
+            : base(logger, menuService)
         {
             _tblCommanService = tblCommanService;
             _logger = logger;

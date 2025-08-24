@@ -122,17 +122,17 @@ else
             </a>
             <ul class="submenu" role="menu" aria-labelledby="User Management">
                 <li class="nav-item submenu-item" role="none">
-                    <a class="nav-link submenu-link @(IsCurrentPage("TblComman", "Index") ? "active" : "")" 
-                       asp-controller="TblComman" asp-action="Index" role="menuitem">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Users", "Index") ? "active" : "")" 
+                       asp-controller="Users" asp-action="Index" role="menuitem">
                         <span class="submenu-icon">
-                            <i class="bi bi-list-ul" aria-hidden="true"></i>
+                            <i class="bi bi-people-fill" aria-hidden="true"></i>
                         </span>
                         <span class="menu-text">All Users</span>
                     </a>
                 </li>
                 <li class="nav-item submenu-item" role="none">
-                    <a class="nav-link submenu-link @(IsCurrentPage("TblComman", "Create") ? "active" : "")" 
-                       asp-controller="TblComman" asp-action="Create" role="menuitem">
+                    <a class="nav-link submenu-link @(IsCurrentPage("Users", "Create") ? "active" : "")" 
+                       asp-controller="Users" asp-action="Create" role="menuitem">
                         <span class="submenu-icon">
                             <i class="bi bi-person-plus-fill" aria-hidden="true"></i>
                         </span>

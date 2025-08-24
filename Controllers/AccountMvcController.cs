@@ -16,8 +16,8 @@ namespace ChildApp_BRD.Controllers
         private readonly IAccountService _accountService;
         private new readonly ILogger<AccountMvcController> _logger;
 
-        public AccountMvcController(IAccountService accountService, ILogger<AccountMvcController> logger)
-            : base(logger)
+        public AccountMvcController(IAccountService accountService, ILogger<AccountMvcController> logger, IMenuService menuService)
+            : base(logger, menuService)
         {
             _accountService = accountService;
             _logger = logger;

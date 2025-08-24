@@ -9,72 +9,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <!-- SweetAlert2 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.1/dist/sweetalert2.min.css" />
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
-        .auth-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .btn-gradient {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            border: none;
-            color: white;
-        }
-        .btn-gradient:hover {
-            background: linear-gradient(45deg, #764ba2, #667eea);
-            color: white;
-        }
-        .form-control:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-        }
-        .navbar {
-            background: rgba(255, 255, 255, 0.95) !important;
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .alert {
-            border-radius: 15px;
-        }
-        
-        /* Dynamic Menu Styles */
-        .dynamic-menu .dropdown-menu {
-            border-radius: 10px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            border: none;
-        }
-        .dynamic-menu .dropdown-item {
-            padding: 0.5rem 1rem;
-            transition: all 0.3s ease;
-        }
-        .dynamic-menu .dropdown-item:hover {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            transform: translateX(5px);
-        }
-        .dynamic-menu .nav-link {
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        .dynamic-menu .nav-link:hover {
-            color: #667eea !important;
-        }
-        .menu-icon {
-            margin-right: 8px;
-            width: 16px;
-            text-align: center;
-        }
-    </style>
+    <!-- Project Theme CSS -->
+    <link rel="stylesheet" href="~/css/project-theme.css" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
             <a class="navbar-brand fw-bold" href="/">
                 <i class="bi bi-children"></i> ChildApp BRD
@@ -136,6 +76,9 @@
     </nav>
 
     <main class="container py-4">
+        @* Breadcrumb Navigation *@
+        @await Html.PartialAsync("_Breadcrumb", ViewBag.Breadcrumbs as List<ChildApp_BRD.Controllers.BreadcrumbItem>)
+        
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">

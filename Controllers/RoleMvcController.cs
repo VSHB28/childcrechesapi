@@ -14,7 +14,7 @@ namespace ChildApp_BRD.Controllers
     public class RoleMvcController : BaseController
     {
         private readonly IRoleService _roleService;
-        private readonly IMenuService _menuService;
+        private new readonly IMenuService _menuService;
         private readonly IUserService _userService;
         private new readonly ILogger<RoleMvcController> _logger;
 
@@ -23,7 +23,7 @@ namespace ChildApp_BRD.Controllers
             IMenuService menuService,
             IUserService userService,
             ILogger<RoleMvcController> logger) 
-            : base(logger)
+            : base(logger, menuService)
         {
             _roleService = roleService;
             _menuService = menuService;
@@ -327,7 +327,7 @@ namespace ChildApp_BRD.Controllers
                 }
 
                 // Get all menus
-                var allMenus = await _menuService.GetHierarchicalMenusAsync(0); // Admin bypass
+                var allMenus = await _menuService.GetHierarchicalMenusAsync(GetCurrentUserId());
 
                 // Get currently assigned menus
                 var roleMenus = await _roleService.GetRoleMenusAsync(id);
@@ -344,6 +344,90 @@ namespace ChildApp_BRD.Controllers
                 LogError(ex, "Error loading menu assignment for role ID: {Id}", id);
                 SetErrorMessage("Error loading menu assignment. Please try again.");
                 return RedirectToAction(nameof(Index));
+            }
+        }
+
+        /// <summary>
+        /// Handle menu assignment form submission
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignMenus(int id, Dictionary<int, MenuPermissionDto> menuPermissions)
+        {
+            try
+            {
+                LogInfo("Processing menu assignments for role ID: {Id}", id);
+
+                var role = await _roleService.GetRoleByIdAsync(id);
+                if (role == null)
+                {
+                    SetErrorMessage("Role not found.");
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Get existing role menus to compare
+                var existingRoleMenus = await _roleService.GetRoleMenusAsync(id);
+
+                // Process each menu permission
+                foreach (var kvp in menuPermissions)
+                {
+                    var menuId = kvp.Key;
+                    var permissions = kvp.Value;
+                    var existingRoleMenu = existingRoleMenus.FirstOrDefault(rm => rm.MenuId == menuId);
+
+                    // Only create/update role menu if at least one permission is granted
+                    if (permissions.CanView || permissions.CanCreate || permissions.CanEdit || permissions.CanDelete)
+                    {
+                        var roleMenuDto = new CreateRoleMenuDto
+                        {
+                            RoleId = id,
+                            MenuId = menuId,
+                            CanView = permissions.CanView,
+                            CanCreate = permissions.CanCreate,
+                            CanEdit = permissions.CanEdit,
+                            CanDelete = permissions.CanDelete,
+                            IsActive = true
+                        };
+
+                        if (existingRoleMenu != null)
+                        {
+                            // Update existing role menu
+                            var updateDto = new UpdateRoleMenuDto
+                            {
+                                RoleMenuId = existingRoleMenu.RoleMenuId,
+                                RoleId = id,
+                                MenuId = menuId,
+                                CanView = permissions.CanView,
+                                CanCreate = permissions.CanCreate,
+                                CanEdit = permissions.CanEdit,
+                                CanDelete = permissions.CanDelete,
+                                IsActive = true
+                            };
+                            await _roleService.UpdateRoleMenuPermissionAsync(updateDto);
+                        }
+                        else
+                        {
+                            // Create new role menu
+                            await _roleService.AssignMenuToRoleAsync(roleMenuDto);
+                        }
+                    }
+                    else if (existingRoleMenu != null)
+                    {
+                        // Remove the role menu if no permissions are granted and it exists
+                        await _roleService.RemoveMenuFromRoleAsync(existingRoleMenu.RoleMenuId);
+                    }
+                }
+
+                SetSuccessMessage($"Menu assignments updated successfully for role '{role.RoleName}'!");
+                LogInfo("Menu assignments updated successfully for role ID: {Id}", id);
+                
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            catch (Exception ex)
+            {
+                LogError(ex, "Error processing menu assignments for role ID: {Id}", id);
+                SetErrorMessage("Error updating menu assignments. Please try again.");
+                return RedirectToAction(nameof(AssignMenus), new { id });
             }
         }
 
