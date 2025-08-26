@@ -3,7 +3,7 @@ using ChildApp_BRD.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     /// <summary>
     /// Controller for User Role Assignment functionality

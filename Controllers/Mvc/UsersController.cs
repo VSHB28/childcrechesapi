@@ -5,7 +5,7 @@ using ChildApp_BRD.Interfaces;
 using ChildApp_BRD.Models;
 using ChildApp_BRD.Utils;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     [Authorize(Roles = "Administrator,Developer")]
     public class UsersController : BaseController

@@ -7,6 +7,7 @@ using ChildApp_BRD.Services;
 using ChildApp_BRD.Utils;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -152,7 +153,26 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // Default policy requires JWT authentication
+    options.DefaultPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .Build();
+        
+    // Policy for MVC controllers using cookies
+    options.AddPolicy("CookiePolicy", new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+        .Build());
+        
+    // Policy for API controllers using JWT
+    options.AddPolicy("JwtPolicy", new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .Build());
+});
 
 // Configure CORS
 builder.Services.AddCors(options =>
@@ -171,9 +191,36 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new()
     {
-        Title = "MyApp API",
+        Title = "ChildApp BRD API",
         Version = "v1",
-        Description = "Complete API documentation with all endpoints organized for easy navigation"
+        Description = "Complete API documentation for ChildApp BRD - Only API Controllers (No MVC Controllers)"
+    });
+
+    // Only include API controllers (exclude MVC controllers)
+    c.DocInclusionPredicate((docName, apiDesc) =>
+    {
+        // Only include controllers from the Api namespace and with [ApiController] attribute
+        var actionDescriptor = apiDesc.ActionDescriptor as Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor;
+        
+        if (actionDescriptor != null)
+        {
+            // Check if controller is in the Api namespace
+            var isApiController = actionDescriptor.ControllerTypeInfo.Namespace?.Contains("Controllers.Api") == true;
+            
+            // Also check if it has the [ApiController] attribute for extra safety
+            var hasApiControllerAttribute = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.ApiControllerAttribute), true).Any();
+            
+            return isApiController && hasApiControllerAttribute;
+        }
+        
+        return false;
+    });
+
+    // Group API controllers by functionality
+    c.TagActionsBy(api =>
+    {
+        var controllerName = api.ActionDescriptor.RouteValues["controller"];
+        return new[] { controllerName + " API" };
     });
 
     // Add JWT Authentication to Swagger
@@ -183,7 +230,8 @@ builder.Services.AddSwaggerGen(c =>
         Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Enter 'Bearer' followed by a space and your JWT token"
     });
 
     c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
@@ -210,11 +258,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "MyApp API v1");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "ChildApp BRD API v1");
         c.RoutePrefix = "swagger-ui"; // Traditional Swagger UI route
 
         // Configure Mars Theme
-        c.DocumentTitle = "MyApp API - Mars Theme (Swagger)";
+        c.DocumentTitle = "ChildApp BRD API - Only API Controllers (No MVC)";
         c.InjectStylesheet("/swagger-ui/mars-theme.css");
         c.InjectJavascript("/swagger-ui/mars-theme.js");
 

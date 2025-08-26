@@ -500,7 +500,7 @@
             <!-- Breadcrumb Navigation -->
             @if (ViewBag.Breadcrumbs != null)
             {
-                @await Html.PartialAsync("_Breadcrumb", (List<ChildApp_BRD.Controllers.BreadcrumbItem>)ViewBag.Breadcrumbs)
+                @await Html.PartialAsync("_Breadcrumb", (List<ChildApp_BRD.Controllers.Mvc.BreadcrumbItem>)ViewBag.Breadcrumbs)
             }
             
             @if (TempData["SuccessMessage"] != null)

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     /// <summary>
     /// Complete CRUD Controller for Menu Management with Modern UI

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     public class HomeController : BaseController
     {

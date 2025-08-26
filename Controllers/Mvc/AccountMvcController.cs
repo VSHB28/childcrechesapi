@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     /// <summary>
     /// MVC Controller for Account Management (Web Interface)
@@ -106,6 +106,12 @@ namespace ChildApp_BRD.Controllers
         {
             _logger.LogInformation("Register POST action called for email: {Email}", model?.Email ?? "null");
             
+            if (model == null)
+            {
+                _logger.LogWarning("Registration model is null");
+                return View();
+            }
+            
             if (!ModelState.IsValid)
             {
                 _logger.LogWarning("Registration model validation failed");
@@ -125,8 +131,8 @@ namespace ChildApp_BRD.Controllers
                 }
                 else
                 {
-                    _logger.LogWarning("Registration initiation failed for email: {Email}, Message: {Message}", model.Email, result.Message);
-                    ModelState.AddModelError("", result.Message);
+                    _logger.LogWarning("Registration initiation failed for email: {Email}, Message: {Message}", model.Email, result.Message ?? "Unknown error");
+                    ModelState.AddModelError("", result.Message ?? "Registration failed");
                     return View(model);
                 }
             }

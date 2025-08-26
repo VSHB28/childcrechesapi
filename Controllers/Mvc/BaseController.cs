@@ -9,7 +9,7 @@ using ChildApp_BRD.Interfaces;
 using ChildApp_BRD.DTOs;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace ChildApp_BRD.Controllers
+namespace ChildApp_BRD.Controllers.Mvc
 {
     /// <summary>
     /// Enhanced Base controller with comprehensive functionality for MVC and API controllers
