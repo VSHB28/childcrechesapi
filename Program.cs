@@ -155,10 +155,10 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    // Default policy requires JWT authentication
+    // Default policy requires Cookie authentication for MVC
     options.DefaultPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
-        .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+        .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
         .Build();
         
     // Policy for MVC controllers using cookies
