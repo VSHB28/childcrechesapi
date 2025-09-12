@@ -73,6 +73,31 @@ public class MstMenuController : ControllerBase
     }
 
     /// <summary>
+    /// Get menus by user ID (based on user's assigned role)
+    /// </summary>
+    [HttpGet("by-user/{userId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByUserId(int userId)
+    {
+        var result = await _menuService.GetMenusByUserIdAsync(userId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get menus for current logged-in user (pass userId in query parameter after login)
+    /// </summary>
+    [HttpGet("my-menus")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetCurrentUserMenus([FromQuery] int userId)
+    {
+        if (userId <= 0)
+        {
+            return BadRequest(ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("Invalid user ID", 400));
+        }
+
+        var result = await _menuService.GetMenusByUserIdAsync(userId);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Create new menu
     /// </summary>
     [HttpPost]

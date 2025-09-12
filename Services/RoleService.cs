@@ -62,9 +62,16 @@ public class RoleService : IRoleService
     {
         try
         {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(createRoleDto.RoleName))
+            {
+                return ApiResponseDto<RoleDto>.ErrorResponse("Role name is required", 400);
+            }
+
             // Check if role name already exists
             var existingRole = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Rolename.ToLower() == createRoleDto.RoleName.ToLower());
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.Rolename) && 
+                                         r.Rolename.ToLower() == createRoleDto.RoleName.ToLower());
 
             if (existingRole != null)
             {
@@ -90,6 +97,12 @@ public class RoleService : IRoleService
     {
         try
         {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(updateRoleDto.RoleName))
+            {
+                return ApiResponseDto<RoleDto>.ErrorResponse("Role name is required", 400);
+            }
+
             var role = await _unitOfWork.Repository<Mstrole>()
                 .GetByConditionAsync(r => r.Roleid == id);
 
@@ -100,7 +113,9 @@ public class RoleService : IRoleService
 
             // Check if role name already exists (excluding current role)
             var existingRole = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Rolename.ToLower() == updateRoleDto.RoleName.ToLower() && r.Roleid != id);
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.Rolename) && 
+                                         r.Rolename.ToLower() == updateRoleDto.RoleName.ToLower() && 
+                                         r.Roleid != id);
 
             if (existingRole != null)
             {

@@ -62,9 +62,16 @@ public class MenuService : IMenuService
     {
         try
         {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(createMenuDto.MenuName))
+            {
+                return ApiResponseDto<MenuDto>.ErrorResponse("Menu name is required", 400);
+            }
+
             // Check if menu name already exists
             var existingMenu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Menuname.ToLower() == createMenuDto.MenuName.ToLower());
+                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.Menuname) && 
+                                         m.Menuname.ToLower() == createMenuDto.MenuName.ToLower());
 
             if (existingMenu != null)
             {
@@ -102,6 +109,12 @@ public class MenuService : IMenuService
     {
         try
         {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(updateMenuDto.MenuName))
+            {
+                return ApiResponseDto<MenuDto>.ErrorResponse("Menu name is required", 400);
+            }
+
             var menu = await _unitOfWork.Repository<Mstmenu>()
                 .GetByConditionAsync(m => m.Menuid == id);
 
@@ -112,7 +125,9 @@ public class MenuService : IMenuService
 
             // Check if menu name already exists (excluding current menu)
             var existingMenu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Menuname.ToLower() == updateMenuDto.MenuName.ToLower() && m.Menuid != id);
+                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.Menuname) && 
+                                         m.Menuname.ToLower() == updateMenuDto.MenuName.ToLower() && 
+                                         m.Menuid != id);
 
             if (existingMenu != null)
             {

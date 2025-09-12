@@ -1,12 +1,12 @@
+using Microsoft.AspNetCore.Mvc;
 using ChildApp_BRD.DTOs;
 using ChildApp_BRD.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace ChildApp_BRD.Controllers.Api;
 
 /// <summary>
-/// API Controller for Location operations (States, Districts, Blocks, GPs)
+/// Location Controller - Manages geographical hierarchy (States, Districts, Blocks, GPs) with full CRUD operations
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -14,11 +14,15 @@ namespace ChildApp_BRD.Controllers.Api;
 public class LocationController : ControllerBase
 {
     private readonly ILocationService _locationService;
+    private readonly ILogger<LocationController> _logger;
 
-    public LocationController(ILocationService locationService)
+    public LocationController(ILocationService locationService, ILogger<LocationController> logger)
     {
         _locationService = locationService;
+        _logger = logger;
     }
+
+    #region State Endpoints
 
     /// <summary>
     /// Get all states
@@ -26,37 +30,541 @@ public class LocationController : ControllerBase
     [HttpGet("states")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationStateDto>>>> GetStates()
     {
-        var result = await _locationService.GetStatesAsync();
-        return Ok(result);
+        try
+        {
+            var response = await _locationService.GetStatesAsync();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving states");
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationStateDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get state by ID
+    /// </summary>
+    [HttpGet("states/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> GetState(int id)
+    {
+        try
+        {
+            var response = await _locationService.GetStateByIdAsync(id);
+            if (!response.Success)
+            {
+                return NotFound(response);
+            }
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving state with ID {StateId}", id);
+            return StatusCode(500, ApiResponseDto<LocationStateDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Create new state
+    /// </summary>
+    [HttpPost("states")]
+    public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> CreateState([FromBody] CreateLocationStateDto createDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.CreateStateAsync(createDto);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return CreatedAtAction(nameof(GetState), new { id = response.Data!.StateId }, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating state");
+            return StatusCode(500, ApiResponseDto<LocationStateDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Update state
+    /// </summary>
+    [HttpPut("states/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> UpdateState(int id, [FromBody] UpdateLocationStateDto updateDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.UpdateStateAsync(id, updateDto);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating state with ID {StateId}", id);
+            return StatusCode(500, ApiResponseDto<LocationStateDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Delete state (soft delete)
+    /// </summary>
+    [HttpDelete("states/{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteState(int id)
+    {
+        try
+        {
+            var response = await _locationService.DeleteStateAsync(id);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting state with ID {StateId}", id);
+            return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    #endregion
+
+    #region District Endpoints
+
+    /// <summary>
+    /// Get all districts
+    /// </summary>
+    [HttpGet("districts")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationDistrictDto>>>> GetDistricts()
+    {
+        try
+        {
+            var response = await _locationService.GetDistrictsAsync();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving districts");
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationDistrictDto>>.ErrorResponse("Internal server error"));
+        }
     }
 
     /// <summary>
     /// Get districts by state ID
     /// </summary>
     [HttpGet("states/{stateId}/districts")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationDistrictDto>>>> GetDistrictsByStateId(int stateId)
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationDistrictDto>>>> GetDistrictsByState(int stateId)
     {
-        var result = await _locationService.GetDistrictsByStateIdAsync(stateId);
-        return Ok(result);
+        try
+        {
+            var response = await _locationService.GetDistrictsByStateIdAsync(stateId);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving districts for state {StateId}", stateId);
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationDistrictDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get district by ID
+    /// </summary>
+    [HttpGet("districts/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> GetDistrict(int id)
+    {
+        try
+        {
+            var response = await _locationService.GetDistrictByIdAsync(id);
+            if (!response.Success)
+            {
+                return NotFound(response);
+            }
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving district with ID {DistrictId}", id);
+            return StatusCode(500, ApiResponseDto<LocationDistrictDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Create new district
+    /// </summary>
+    [HttpPost("districts")]
+    public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> CreateDistrict([FromBody] CreateLocationDistrictDto createDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.CreateDistrictAsync(createDto);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return CreatedAtAction(nameof(GetDistrict), new { id = response.Data!.DistrictId }, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating district");
+            return StatusCode(500, ApiResponseDto<LocationDistrictDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Update district
+    /// </summary>
+    [HttpPut("districts/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> UpdateDistrict(int id, [FromBody] UpdateLocationDistrictDto updateDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.UpdateDistrictAsync(id, updateDto);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating district with ID {DistrictId}", id);
+            return StatusCode(500, ApiResponseDto<LocationDistrictDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Delete district (soft delete)
+    /// </summary>
+    [HttpDelete("districts/{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteDistrict(int id)
+    {
+        try
+        {
+            var response = await _locationService.DeleteDistrictAsync(id);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting district with ID {DistrictId}", id);
+            return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    #endregion
+
+    #region Block Endpoints
+
+    /// <summary>
+    /// Get all blocks
+    /// </summary>
+    [HttpGet("blocks")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationBlockDto>>>> GetBlocks()
+    {
+        try
+        {
+            var response = await _locationService.GetBlocksAsync();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving blocks");
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse("Internal server error"));
+        }
     }
 
     /// <summary>
     /// Get blocks by district ID
     /// </summary>
     [HttpGet("districts/{districtId}/blocks")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationBlockDto>>>> GetBlocksByDistrictId(int districtId)
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationBlockDto>>>> GetBlocksByDistrict(int districtId)
     {
-        var result = await _locationService.GetBlocksByDistrictIdAsync(districtId);
-        return Ok(result);
+        try
+        {
+            var response = await _locationService.GetBlocksByDistrictIdAsync(districtId);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving blocks for district {DistrictId}", districtId);
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get block by ID
+    /// </summary>
+    [HttpGet("blocks/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> GetBlock(int id)
+    {
+        try
+        {
+            var response = await _locationService.GetBlockByIdAsync(id);
+            if (!response.Success)
+            {
+                return NotFound(response);
+            }
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving block with ID {BlockId}", id);
+            return StatusCode(500, ApiResponseDto<LocationBlockDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Create new block
+    /// </summary>
+    [HttpPost("blocks")]
+    public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> CreateBlock([FromBody] CreateLocationBlockDto createDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.CreateBlockAsync(createDto);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return CreatedAtAction(nameof(GetBlock), new { id = response.Data!.BlockId }, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating block");
+            return StatusCode(500, ApiResponseDto<LocationBlockDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Update block
+    /// </summary>
+    [HttpPut("blocks/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> UpdateBlock(int id, [FromBody] UpdateLocationBlockDto updateDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.UpdateBlockAsync(id, updateDto);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating block with ID {BlockId}", id);
+            return StatusCode(500, ApiResponseDto<LocationBlockDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Delete block (soft delete)
+    /// </summary>
+    [HttpDelete("blocks/{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteBlock(int id)
+    {
+        try
+        {
+            var response = await _locationService.DeleteBlockAsync(id);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting block with ID {BlockId}", id);
+            return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    #endregion
+
+    #region GP Endpoints
+
+    /// <summary>
+    /// Get all GPs
+    /// </summary>
+    [HttpGet("gps")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationGpDto>>>> GetGps()
+    {
+        try
+        {
+            var response = await _locationService.GetGpsAsync();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GPs");
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("Internal server error"));
+        }
     }
 
     /// <summary>
     /// Get GPs by block ID
     /// </summary>
     [HttpGet("blocks/{blockId}/gps")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationGpDto>>>> GetGpsByBlockId(int blockId)
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationGpDto>>>> GetGpsByBlock(int blockId)
     {
-        var result = await _locationService.GetGpsByBlockIdAsync(blockId);
-        return Ok(result);
+        try
+        {
+            var response = await _locationService.GetGpsByBlockIdAsync(blockId);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GPs for block {BlockId}", blockId);
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("Internal server error"));
+        }
     }
+
+    /// <summary>
+    /// Get GP by ID
+    /// </summary>
+    [HttpGet("gps/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> GetGp(int id)
+    {
+        try
+        {
+            var response = await _locationService.GetGpByIdAsync(id);
+            if (!response.Success)
+            {
+                return NotFound(response);
+            }
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GP with ID {GpId}", id);
+            return StatusCode(500, ApiResponseDto<LocationGpDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Create new GP
+    /// </summary>
+    [HttpPost("gps")]
+    public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> CreateGp([FromBody] CreateLocationGpDto createDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.CreateGpAsync(createDto);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return CreatedAtAction(nameof(GetGp), new { id = response.Data!.GpId }, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating GP");
+            return StatusCode(500, ApiResponseDto<LocationGpDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Update GP
+    /// </summary>
+    [HttpPut("gps/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> UpdateGp(int id, [FromBody] UpdateLocationGpDto updateDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.UpdateGpAsync(id, updateDto);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating GP with ID {GpId}", id);
+            return StatusCode(500, ApiResponseDto<LocationGpDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Delete GP (soft delete)
+    /// </summary>
+    [HttpDelete("gps/{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteGp(int id)
+    {
+        try
+        {
+            var response = await _locationService.DeleteGpAsync(id);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting GP with ID {GpId}", id);
+            return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    #endregion
 }

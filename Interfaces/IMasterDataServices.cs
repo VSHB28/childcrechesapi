@@ -46,6 +46,11 @@ public interface IMstMenuService
     /// Get menu hierarchy for a specific role
     /// </summary>
     Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int roleId);
+
+    /// <summary>
+    /// Get menu hierarchy for a specific user based on their roles
+    /// </summary>
+    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int userId);
 }
 
 /// <summary>
@@ -94,10 +99,37 @@ public interface IMstRoleService
 /// </summary>
 public interface ILocationService
 {
+    // State operations
     /// <summary>
     /// Get all states
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationStateDto>>> GetStatesAsync();
+
+    /// <summary>
+    /// Get state by ID
+    /// </summary>
+    Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id);
+
+    /// <summary>
+    /// Create new state
+    /// </summary>
+    Task<ApiResponseDto<LocationStateDto>> CreateStateAsync(CreateLocationStateDto createDto);
+
+    /// <summary>
+    /// Update state
+    /// </summary>
+    Task<ApiResponseDto<LocationStateDto>> UpdateStateAsync(int id, UpdateLocationStateDto updateDto);
+
+    /// <summary>
+    /// Delete state
+    /// </summary>
+    Task<ApiResponseDto<bool>> DeleteStateAsync(int id);
+
+    // District operations
+    /// <summary>
+    /// Get all districts
+    /// </summary>
+    Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsAsync();
 
     /// <summary>
     /// Get districts by state ID
@@ -105,12 +137,84 @@ public interface ILocationService
     Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int stateId);
 
     /// <summary>
+    /// Get district by ID
+    /// </summary>
+    Task<ApiResponseDto<LocationDistrictDto>> GetDistrictByIdAsync(int id);
+
+    /// <summary>
+    /// Create new district
+    /// </summary>
+    Task<ApiResponseDto<LocationDistrictDto>> CreateDistrictAsync(CreateLocationDistrictDto createDto);
+
+    /// <summary>
+    /// Update district
+    /// </summary>
+    Task<ApiResponseDto<LocationDistrictDto>> UpdateDistrictAsync(int id, UpdateLocationDistrictDto updateDto);
+
+    /// <summary>
+    /// Delete district
+    /// </summary>
+    Task<ApiResponseDto<bool>> DeleteDistrictAsync(int id);
+
+    // Block operations
+    /// <summary>
+    /// Get all blocks
+    /// </summary>
+    Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksAsync();
+
+    /// <summary>
     /// Get blocks by district ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId);
 
     /// <summary>
+    /// Get block by ID
+    /// </summary>
+    Task<ApiResponseDto<LocationBlockDto>> GetBlockByIdAsync(int id);
+
+    /// <summary>
+    /// Create new block
+    /// </summary>
+    Task<ApiResponseDto<LocationBlockDto>> CreateBlockAsync(CreateLocationBlockDto createDto);
+
+    /// <summary>
+    /// Update block
+    /// </summary>
+    Task<ApiResponseDto<LocationBlockDto>> UpdateBlockAsync(int id, UpdateLocationBlockDto updateDto);
+
+    /// <summary>
+    /// Delete block
+    /// </summary>
+    Task<ApiResponseDto<bool>> DeleteBlockAsync(int id);
+
+    // GP operations
+    /// <summary>
+    /// Get all GPs
+    /// </summary>
+    Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsAsync();
+
+    /// <summary>
     /// Get GPs by block ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId);
+
+    /// <summary>
+    /// Get GP by ID
+    /// </summary>
+    Task<ApiResponseDto<LocationGpDto>> GetGpByIdAsync(int id);
+
+    /// <summary>
+    /// Create new GP
+    /// </summary>
+    Task<ApiResponseDto<LocationGpDto>> CreateGpAsync(CreateLocationGpDto createDto);
+
+    /// <summary>
+    /// Update GP
+    /// </summary>
+    Task<ApiResponseDto<LocationGpDto>> UpdateGpAsync(int id, UpdateLocationGpDto updateDto);
+
+    /// <summary>
+    /// Delete GP
+    /// </summary>
+    Task<ApiResponseDto<bool>> DeleteGpAsync(int id);
 }

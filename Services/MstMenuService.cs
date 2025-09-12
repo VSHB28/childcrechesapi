@@ -159,14 +159,59 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            // This would require joining with role-menu mapping table
-            // For now, return all active menus (implement role-based filtering later)
-            return await GetActiveMenuHierarchyAsync();
+            // Get menus assigned to the specific role with view permissions
+            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
+                .GetAllByConditionAsync(rm => rm.Roleid == roleId && rm.Canview == true);
+
+            if (!roleMenus.Any())
+            {
+                return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(
+                    new List<MstMenuDto>(), "No menus found for this role");
+            }
+
+            // Get the menu IDs from role-menu relationships
+            var menuIds = roleMenus.Select(rm => rm.Menuid).ToList();
+
+            // Get the actual menu details
+            var menus = await _unitOfWork.Repository<Mstmenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.Menuid) && m.Isactive == true);
+
+            // Order menus
+            var orderedMenus = menus.OrderBy(m => m.Displayorder)
+                                   .ThenBy(m => m.Menuname);
+
+            var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(orderedMenus);
+
+            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, "Menus retrieved successfully for role");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving menus by role ID {RoleId}", roleId);
             return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus for role");
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int userId)
+    {
+        try
+        {
+            // Get the user to find their role
+            var user = await _unitOfWork.Repository<Tbluser>()
+                .SingleOrDefaultAsync(u => u.Userid == userId && u.Isactive == true);
+
+            if (user == null)
+            {
+                return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("User not found or inactive", 404);
+            }
+
+            // Get menus for the user's role
+            var roleId = (int)user.Roleid;
+            return await GetMenusByRoleIdAsync(roleId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving menus by user ID {UserId}", userId);
+            return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving user menus");
         }
     }
 }

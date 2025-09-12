@@ -149,7 +149,11 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.MenuIcon, opt => opt.MapFrom(src => src.Menuicon))
             .ForMember(dest => dest.DisplayOrder, opt => opt.MapFrom(src => src.Displayorder))
             .ForMember(dest => dest.ParentMenuId, opt => opt.MapFrom(src => src.Parentmenuid))
-            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Isactive));
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Isactive))
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.Createdat.ToDateTime(TimeOnly.MinValue)))
+            .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => (int)src.Createdby))
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.Updatedat.HasValue ? src.Updatedat.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null))
+            .ForMember(dest => dest.UpdatedBy, opt => opt.MapFrom(src => src.Updatedby.HasValue ? (int)src.Updatedby.Value : (int?)null));
 
         CreateMap<CreateMstMenuDto, Mstmenu>()
             .ForMember(dest => dest.Menuname, opt => opt.MapFrom(src => src.MenuName))
@@ -158,7 +162,24 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Displayorder, opt => opt.MapFrom(src => src.DisplayOrder))
             .ForMember(dest => dest.Parentmenuid, opt => opt.MapFrom(src => src.ParentMenuId))
             .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
-            .ForMember(dest => dest.Menuid, opt => opt.Ignore());
+            .ForMember(dest => dest.Menuid, opt => opt.Ignore())
+            .ForMember(dest => dest.Createdat, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.Createdby, opt => opt.MapFrom(src => 1)) // Default to system user
+            .ForMember(dest => dest.Updatedat, opt => opt.Ignore())
+            .ForMember(dest => dest.Updatedby, opt => opt.Ignore());
+
+        CreateMap<UpdateMstMenuDto, Mstmenu>()
+            .ForMember(dest => dest.Menuname, opt => opt.MapFrom(src => src.MenuName))
+            .ForMember(dest => dest.Menuurl, opt => opt.MapFrom(src => src.MenuUrl))
+            .ForMember(dest => dest.Menuicon, opt => opt.MapFrom(src => src.MenuIcon))
+            .ForMember(dest => dest.Displayorder, opt => opt.MapFrom(src => src.DisplayOrder))
+            .ForMember(dest => dest.Parentmenuid, opt => opt.MapFrom(src => src.ParentMenuId))
+            .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
+            .ForMember(dest => dest.Menuid, opt => opt.Ignore())
+            .ForMember(dest => dest.Createdat, opt => opt.Ignore())
+            .ForMember(dest => dest.Createdby, opt => opt.Ignore())
+            .ForMember(dest => dest.Updatedat, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.Updatedby, opt => opt.MapFrom(src => 1)); // Default to system user
 
         // Master Role mappings
         CreateMap<Mstrole, MstRoleDto>()
@@ -171,12 +192,23 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
             .ForMember(dest => dest.Roleid, opt => opt.Ignore());
 
-        // Location mappings (simplified for working models)
+        // Location mappings (full CRUD operations)
         CreateMap<Locationstate, LocationStateDto>()
             .ForMember(dest => dest.StateId, opt => opt.MapFrom(src => src.Stateid))
             .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.Statenode)) // Using Statenode as name
             .ForMember(dest => dest.StateCode, opt => opt.MapFrom(src => src.Statecode))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Isactive));
+        
+        CreateMap<CreateLocationStateDto, Locationstate>()
+            .ForMember(dest => dest.Statenode, opt => opt.MapFrom(src => src.StateName))
+            .ForMember(dest => dest.Statecode, opt => opt.MapFrom(src => src.StateCode))
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore());
+        
+        CreateMap<UpdateLocationStateDto, Locationstate>()
+            .ForMember(dest => dest.Statenode, opt => opt.MapFrom(src => src.StateName))
+            .ForMember(dest => dest.Statecode, opt => opt.MapFrom(src => src.StateCode))
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore())
+            .ForMember(dest => dest.Isactive, opt => opt.Ignore());
 
         CreateMap<Locationdistrict, LocationDistrictDto>()
             .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.Districtid))
@@ -184,6 +216,19 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.DistrictCode, opt => opt.MapFrom(src => src.Districtcode))
             .ForMember(dest => dest.StateId, opt => opt.MapFrom(src => src.Stateid))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Isactive));
+        
+        CreateMap<CreateLocationDistrictDto, Locationdistrict>()
+            .ForMember(dest => dest.Districtname, opt => opt.MapFrom(src => src.DistrictName))
+            .ForMember(dest => dest.Districtcode, opt => opt.MapFrom(src => src.DistrictCode))
+            .ForMember(dest => dest.Stateid, opt => opt.MapFrom(src => src.StateId))
+            .ForMember(dest => dest.Districtid, opt => opt.Ignore());
+        
+        CreateMap<UpdateLocationDistrictDto, Locationdistrict>()
+            .ForMember(dest => dest.Districtname, opt => opt.MapFrom(src => src.DistrictName))
+            .ForMember(dest => dest.Districtcode, opt => opt.MapFrom(src => src.DistrictCode))
+            .ForMember(dest => dest.Stateid, opt => opt.MapFrom(src => src.StateId))
+            .ForMember(dest => dest.Districtid, opt => opt.Ignore())
+            .ForMember(dest => dest.Isactive, opt => opt.Ignore());
 
         CreateMap<Locationblock, LocationBlockDto>()
             .ForMember(dest => dest.BlockId, opt => opt.MapFrom(src => src.Blockid))
@@ -191,6 +236,19 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.BlockCode, opt => opt.MapFrom(src => src.Blockcode))
             .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.Districtid))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.Isactive));
+        
+        CreateMap<CreateLocationBlockDto, Locationblock>()
+            .ForMember(dest => dest.Blockname, opt => opt.MapFrom(src => src.BlockName))
+            .ForMember(dest => dest.Blockcode, opt => opt.MapFrom(src => src.BlockCode))
+            .ForMember(dest => dest.Districtid, opt => opt.MapFrom(src => src.DistrictId))
+            .ForMember(dest => dest.Blockid, opt => opt.Ignore());
+        
+        CreateMap<UpdateLocationBlockDto, Locationblock>()
+            .ForMember(dest => dest.Blockname, opt => opt.MapFrom(src => src.BlockName))
+            .ForMember(dest => dest.Blockcode, opt => opt.MapFrom(src => src.BlockCode))
+            .ForMember(dest => dest.Districtid, opt => opt.MapFrom(src => src.DistrictId))
+            .ForMember(dest => dest.Blockid, opt => opt.Ignore())
+            .ForMember(dest => dest.Isactive, opt => opt.Ignore());
 
         CreateMap<Locationgp, LocationGpDto>()
             .ForMember(dest => dest.GpId, opt => opt.MapFrom(src => src.Villageid)) // Using Villageid as GpId
@@ -198,5 +256,17 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.GpCode, opt => opt.MapFrom(src => src.Villagecode)) // Using Villagecode as GpCode
             .ForMember(dest => dest.BlockId, opt => opt.MapFrom(src => src.Blockid))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true)); // Default to active since no IsActive field
+        
+        CreateMap<CreateLocationGpDto, Locationgp>()
+            .ForMember(dest => dest.Villagename, opt => opt.MapFrom(src => src.GpName))
+            .ForMember(dest => dest.Villagecode, opt => opt.MapFrom(src => src.GpCode))
+            .ForMember(dest => dest.Blockid, opt => opt.MapFrom(src => src.BlockId))
+            .ForMember(dest => dest.Villageid, opt => opt.Ignore());
+        
+        CreateMap<UpdateLocationGpDto, Locationgp>()
+            .ForMember(dest => dest.Villagename, opt => opt.MapFrom(src => src.GpName))
+            .ForMember(dest => dest.Villagecode, opt => opt.MapFrom(src => src.GpCode))
+            .ForMember(dest => dest.Blockid, opt => opt.MapFrom(src => src.BlockId))
+            .ForMember(dest => dest.Villageid, opt => opt.Ignore());
     }
 }
