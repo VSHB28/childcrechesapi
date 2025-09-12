@@ -119,5 +119,26 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Rolemenuid, opt => opt.Ignore())
             .ForMember(dest => dest.Menuid, opt => opt.Ignore())
             .ForMember(dest => dest.Roleid, opt => opt.Ignore());
+
+        // Pending Registration mappings
+        CreateMap<Tblpendingregistrationid, RegistrationStatusDto>()
+            .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
+            .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.Username))
+            .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.Mobilenumber))
+            .ForMember(dest => dest.IsEmailValidated, opt => opt.MapFrom(src => src.Otpemail == null))
+            .ForMember(dest => dest.IsMobileValidated, opt => opt.MapFrom(src => src.Otpmobile == null))
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.Createdat.ToDateTime(TimeOnly.MinValue)))
+            .ForMember(dest => dest.ExpiresAt, opt => opt.MapFrom(src => src.Createdat.ToDateTime(TimeOnly.MinValue).AddMinutes(10)));
+
+        CreateMap<InitialRegistrationDto, Tblpendingregistrationid>()
+            .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
+            .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.Username))
+            .ForMember(dest => dest.Mobilenumber, opt => opt.MapFrom(src => src.PhoneNumber))
+            .ForMember(dest => dest.Createdat, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.Pendingregistrationid, opt => opt.Ignore())
+            .ForMember(dest => dest.Passwordhash, opt => opt.Ignore())
+            .ForMember(dest => dest.Salt, opt => opt.Ignore())
+            .ForMember(dest => dest.Otpemail, opt => opt.Ignore())
+            .ForMember(dest => dest.Otpmobile, opt => opt.Ignore());
     }
 }
