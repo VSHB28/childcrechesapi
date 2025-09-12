@@ -16,165 +16,358 @@ public partial class ApplicationDbContext : DbContext
     {
     }
 
-    public virtual DbSet<ExceptionLog> ExceptionLogs { get; set; }
+    public virtual DbSet<Locationblock> Locationblocks { get; set; }
 
-    public virtual DbSet<Gender> Genders { get; set; }
+    public virtual DbSet<Locationdistrict> Locationdistricts { get; set; }
 
-    public virtual DbSet<LocationBlock> LocationBlocks { get; set; }
+    public virtual DbSet<Locationgp> Locationgps { get; set; }
 
-    public virtual DbSet<LocationDistrict> LocationDistricts { get; set; }
+    public virtual DbSet<Locationstate> Locationstates { get; set; }
 
-    public virtual DbSet<LocationState> LocationStates { get; set; }
+    public virtual DbSet<Mstmenu> Mstmenus { get; set; }
 
-    public virtual DbSet<LocationVillage> LocationVillages { get; set; }
+    public virtual DbSet<Mstorganizationstructure> Mstorganizationstructures { get; set; }
 
-    public virtual DbSet<Menu> Menus { get; set; }
+    public virtual DbSet<Mstrole> Mstroles { get; set; }
 
-    public virtual DbSet<PendingRegistration> PendingRegistrations { get; set; }
+    public virtual DbSet<Tblpendingregistrationid> Tblpendingregistrationids { get; set; }
 
-    public virtual DbSet<Role> Roles { get; set; }
+    public virtual DbSet<Tblrolemenu> Tblrolemenus { get; set; }
 
-    public virtual DbSet<RoleMenu> RoleMenus { get; set; }
+    public virtual DbSet<Tbluser> Tblusers { get; set; }
 
-    public virtual DbSet<Setting> Settings { get; set; }
-
-    public virtual DbSet<TblComman> TblCommen { get; set; }
-
-    public virtual DbSet<User> Users { get; set; }
-
-    public virtual DbSet<UserDetail> UserDetails { get; set; }
-
-    public virtual DbSet<UserMenu> UserMenus { get; set; }
-
-    public virtual DbSet<UserRole> UserRoles { get; set; }
-
-    public virtual DbSet<VerificationCode> VerificationCodes { get; set; }
+    public virtual DbSet<Tblusersgeography> Tblusersgeographies { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         // Configuration is handled by dependency injection in Program.cs
+        // Connection string is read from appsettings.json
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<ExceptionLog>(entity =>
-        {
-            entity.HasKey(e => e.ExceptionLogId).HasName("p_k_exception_logs");
+        modelBuilder.HasPostgresExtension("pgagent", "pgagent");
 
-            entity.HasOne(d => d.User).WithMany(p => p.ExceptionLogs).HasConstraintName("f_k_exception_logs__users_user_id");
+        modelBuilder.Entity<Locationblock>(entity =>
+        {
+            entity.HasKey(e => e.Blockid).HasName("locationblocks_pkey");
+
+            entity.ToTable("locationblocks");
+
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Blockcode)
+                .HasMaxLength(50)
+                .HasColumnName("blockcode");
+            entity.Property(e => e.Blockname)
+                .HasMaxLength(50)
+                .HasColumnName("blockname");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+
+            entity.HasOne(d => d.District).WithMany(p => p.Locationblocks)
+                .HasForeignKey(d => d.Districtid)
+                .HasConstraintName("locationblocks_districtid_fkey");
         });
 
-        modelBuilder.Entity<Gender>(entity =>
+        modelBuilder.Entity<Locationdistrict>(entity =>
         {
-            entity.HasKey(e => e.GenderId).HasName("genders_pkey");
+            entity.HasKey(e => e.Districtid).HasName("locationdistricts_pkey");
+
+            entity.ToTable("locationdistricts");
+
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Districtcode)
+                .HasMaxLength(50)
+                .HasColumnName("districtcode");
+            entity.Property(e => e.Districtname)
+                .HasMaxLength(50)
+                .HasColumnName("districtname");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+
+            entity.HasOne(d => d.State).WithMany(p => p.Locationdistricts)
+                .HasForeignKey(d => d.Stateid)
+                .HasConstraintName("locationdistricts_stateid_fkey");
         });
 
-        modelBuilder.Entity<LocationBlock>(entity =>
+        modelBuilder.Entity<Locationgp>(entity =>
         {
-            entity.HasKey(e => e.BlockId).HasName("p_k_location_blocks");
+            entity.HasKey(e => e.Villageid).HasName("locationgp_pkey");
 
-            entity.HasOne(d => d.District).WithMany(p => p.LocationBlocks).HasConstraintName("f_k_location_blocks__location_districts_district_id");
+            entity.ToTable("locationgp");
+
+            entity.Property(e => e.Villageid).HasColumnName("villageid");
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Pincode)
+                .HasMaxLength(50)
+                .HasColumnName("pincode");
+            entity.Property(e => e.Villagecode)
+                .HasMaxLength(50)
+                .HasColumnName("villagecode");
+            entity.Property(e => e.Villagename)
+                .HasMaxLength(50)
+                .HasColumnName("villagename");
+
+            entity.HasOne(d => d.Block).WithMany(p => p.Locationgps)
+                .HasForeignKey(d => d.Blockid)
+                .HasConstraintName("locationgp_blockid_fkey");
         });
 
-        modelBuilder.Entity<LocationDistrict>(entity =>
+        modelBuilder.Entity<Locationstate>(entity =>
         {
-            entity.HasKey(e => e.DistrictId).HasName("p_k_location_districts");
+            entity.HasKey(e => e.Stateid).HasName("locationstates_pkey");
 
-            entity.HasOne(d => d.State).WithMany(p => p.LocationDistricts).HasConstraintName("f_k_location_districts__location_states_state_id");
+            entity.ToTable("locationstates");
+
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Statecode)
+                .HasMaxLength(50)
+                .HasColumnName("statecode");
+            entity.Property(e => e.Statename)
+                .HasMaxLength(50)
+                .HasColumnName("statename");
         });
 
-        modelBuilder.Entity<LocationState>(entity =>
+        modelBuilder.Entity<Mstmenu>(entity =>
         {
-            entity.HasKey(e => e.StateId).HasName("p_k_location_states");
+            entity.HasKey(e => e.Menuid).HasName("mstmenus_pkey");
+
+            entity.ToTable("mstmenus");
+
+            entity.Property(e => e.Menuid).HasColumnName("menuid");
+            entity.Property(e => e.Createdat)
+                .HasDefaultValueSql("CURRENT_DATE")
+                .HasColumnName("createdat");
+            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.Displayorder).HasColumnName("displayorder");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Menuicon)
+                .HasMaxLength(100)
+                .HasColumnName("menuicon");
+            entity.Property(e => e.Menuname)
+                .HasMaxLength(100)
+                .HasColumnName("menuname");
+            entity.Property(e => e.Menuurl)
+                .HasMaxLength(255)
+                .HasColumnName("menuurl");
+            entity.Property(e => e.Parentmenuid).HasColumnName("parentmenuid");
+            entity.Property(e => e.Updatedat).HasColumnName("updatedat");
+            entity.Property(e => e.Updatedby).HasColumnName("updatedby");
+
+            entity.HasOne(d => d.Parentmenu).WithMany(p => p.InverseParentmenu)
+                .HasForeignKey(d => d.Parentmenuid)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("mstmenus_parentmenuid_fkey");
         });
 
-        modelBuilder.Entity<LocationVillage>(entity =>
+        modelBuilder.Entity<Mstorganizationstructure>(entity =>
         {
-            entity.HasKey(e => e.VillageId).HasName("p_k_location_villages");
+            entity.HasKey(e => e.Centreid).HasName("mstorganizationstructure_pkey");
 
-            entity.HasOne(d => d.Block).WithMany(p => p.LocationVillages).HasConstraintName("f_k_location_villages_location_blocks_block_id");
+            entity.ToTable("mstorganizationstructure");
+
+            entity.Property(e => e.Centreid)
+                .HasMaxLength(50)
+                .HasColumnName("centreid");
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Centercapacity).HasColumnName("centercapacity");
+            entity.Property(e => e.Centrelocationtypeid)
+                .HasMaxLength(50)
+                .HasColumnName("centrelocationtypeid");
+            entity.Property(e => e.Centrename)
+                .HasMaxLength(150)
+                .HasColumnName("centrename");
+            entity.Property(e => e.Centrestatue)
+                .HasDefaultValue(true)
+                .HasColumnName("centrestatue");
+            entity.Property(e => e.Centretype)
+                .HasMaxLength(50)
+                .HasColumnName("centretype");
+            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.Createddate).HasColumnName("createddate");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Gpid).HasColumnName("gpid");
+            entity.Property(e => e.Lastupdateddate).HasColumnName("lastupdateddate");
+            entity.Property(e => e.Partnerid).HasColumnName("partnerid");
+            entity.Property(e => e.Setting)
+                .HasMaxLength(50)
+                .HasColumnName("setting");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.Subsetting)
+                .HasMaxLength(50)
+                .HasColumnName("subsetting");
+            entity.Property(e => e.Updatedby).HasColumnName("updatedby");
+            entity.Property(e => e.Villageid).HasColumnName("villageid");
         });
 
-        modelBuilder.Entity<Menu>(entity =>
+        modelBuilder.Entity<Mstrole>(entity =>
         {
-            entity.HasKey(e => e.MenuId).HasName("p_k_menus");
+            entity.HasKey(e => e.Roleid).HasName("mstroles_pkey");
 
-            entity.HasOne(d => d.ParentMenu).WithMany(p => p.InverseParentMenu).HasConstraintName("f_k_menus_menus_parent_menu_id");
+            entity.ToTable("mstroles");
+
+            entity.Property(e => e.Roleid).HasColumnName("roleid");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Rolename)
+                .HasMaxLength(50)
+                .HasColumnName("rolename");
         });
 
-        modelBuilder.Entity<PendingRegistration>(entity =>
+        modelBuilder.Entity<Tblpendingregistrationid>(entity =>
         {
-            entity.HasKey(e => e.PendingRegistrationId).HasName("p_k_pending_registrations");
+            entity.HasKey(e => e.Pendingregistrationid).HasName("tblpendingregistrationid_pkey");
+
+            entity.ToTable("tblpendingregistrationid");
+
+            entity.Property(e => e.Pendingregistrationid).HasColumnName("pendingregistrationid");
+            entity.Property(e => e.Createdat).HasColumnName("createdat");
+            entity.Property(e => e.Email)
+                .HasMaxLength(150)
+                .HasColumnName("email");
+            entity.Property(e => e.Mobilenumber)
+                .HasMaxLength(20)
+                .HasColumnName("mobilenumber");
+            entity.Property(e => e.Otpemail).HasColumnName("otpemail");
+            entity.Property(e => e.Otpmobile).HasColumnName("otpmobile");
+            entity.Property(e => e.Passwordhash)
+                .HasMaxLength(255)
+                .HasColumnName("passwordhash");
+            entity.Property(e => e.Salt)
+                .HasMaxLength(255)
+                .HasColumnName("salt");
+            entity.Property(e => e.Username)
+                .HasMaxLength(100)
+                .HasColumnName("username");
         });
 
-        modelBuilder.Entity<Role>(entity =>
+        modelBuilder.Entity<Tblrolemenu>(entity =>
         {
-            entity.HasKey(e => e.RoleId).HasName("p_k_roles");
+            entity.HasKey(e => e.Rolemenuid).HasName("tblrolemenus_pkey");
+
+            entity.ToTable("tblrolemenus");
+
+            entity.Property(e => e.Rolemenuid).HasColumnName("rolemenuid");
+            entity.Property(e => e.Cancreate)
+                .HasDefaultValue(false)
+                .HasColumnName("cancreate");
+            entity.Property(e => e.Candelete)
+                .HasDefaultValue(false)
+                .HasColumnName("candelete");
+            entity.Property(e => e.Canedit)
+                .HasDefaultValue(false)
+                .HasColumnName("canedit");
+            entity.Property(e => e.Canview)
+                .HasDefaultValue(false)
+                .HasColumnName("canview");
+            entity.Property(e => e.Createdat)
+                .HasDefaultValueSql("CURRENT_DATE")
+                .HasColumnName("createdat");
+            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.Menuid).HasColumnName("menuid");
+            entity.Property(e => e.Roleid).HasColumnName("roleid");
+            entity.Property(e => e.Updatedat).HasColumnName("updatedat");
+            entity.Property(e => e.Updatedby).HasColumnName("updatedby");
+
+            entity.HasOne(d => d.Menu).WithMany(p => p.Tblrolemenus)
+                .HasForeignKey(d => d.Menuid)
+                .HasConstraintName("tblrolemenus_menuid_fkey");
+
+            entity.HasOne(d => d.Role).WithMany(p => p.Tblrolemenus)
+                .HasForeignKey(d => d.Roleid)
+                .HasConstraintName("tblrolemenus_roleid_fkey");
         });
 
-        modelBuilder.Entity<RoleMenu>(entity =>
+        modelBuilder.Entity<Tbluser>(entity =>
         {
-            entity.HasKey(e => e.RoleMenuId).HasName("p_k_role_menus");
+            entity.HasKey(e => e.Userid).HasName("tblusers_pkey");
 
-            entity.HasOne(d => d.Menu).WithMany(p => p.RoleMenus).HasConstraintName("f_k_role_menus_menus_menu_id");
+            entity.ToTable("tblusers");
 
-            entity.HasOne(d => d.Role).WithMany(p => p.RoleMenus).HasConstraintName("f_k_role_menus_roles_role_id");
+            entity.Property(e => e.Userid).HasColumnName("userid");
+            entity.Property(e => e.Createdat).HasColumnName("createdat");
+            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.Email)
+                .HasMaxLength(150)
+                .HasColumnName("email");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Isemailverified)
+                .HasDefaultValue(false)
+                .HasColumnName("isemailverified");
+            entity.Property(e => e.Isloggedin)
+                .HasDefaultValue(false)
+                .HasColumnName("isloggedin");
+            entity.Property(e => e.Ismobileverified)
+                .HasDefaultValue(false)
+                .HasColumnName("ismobileverified");
+            entity.Property(e => e.Isotpused)
+                .HasDefaultValue(false)
+                .HasColumnName("isotpused");
+            entity.Property(e => e.Lastlogindate)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("lastlogindate");
+            entity.Property(e => e.Mobilenumber)
+                .HasMaxLength(20)
+                .HasColumnName("mobilenumber");
+            entity.Property(e => e.Numberoflogin)
+                .HasDefaultValueSql("0")
+                .HasColumnName("numberoflogin");
+            entity.Property(e => e.Otpemail).HasColumnName("otpemail");
+            entity.Property(e => e.Otpmobile).HasColumnName("otpmobile");
+            entity.Property(e => e.Partnerid).HasColumnName("partnerid");
+            entity.Property(e => e.Passwordhash)
+                .HasMaxLength(255)
+                .HasColumnName("passwordhash");
+            entity.Property(e => e.Passwordresetdate).HasColumnName("passwordresetdate");
+            entity.Property(e => e.Roleid).HasColumnName("roleid");
+            entity.Property(e => e.Salt)
+                .HasMaxLength(255)
+                .HasColumnName("salt");
+            entity.Property(e => e.Updatedat).HasColumnName("updatedat");
+            entity.Property(e => e.Updatedby).HasColumnName("updatedby");
+            entity.Property(e => e.Username)
+                .HasMaxLength(100)
+                .HasColumnName("username");
+            entity.Property(e => e.Wrongloginattempts)
+                .HasDefaultValueSql("0")
+                .HasColumnName("wrongloginattempts");
         });
 
-        modelBuilder.Entity<Setting>(entity =>
+        modelBuilder.Entity<Tblusersgeography>(entity =>
         {
-            entity.HasKey(e => e.SettingId).HasName("p_k_settings");
-        });
+            entity
+                .HasNoKey()
+                .ToTable("tblusersgeography");
 
-        modelBuilder.Entity<TblComman>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("tbl_commen_pkey");
-
-            entity.Property(e => e.CreatedOn).HasDefaultValueSql("now()");
-            entity.Property(e => e.IsActive).HasDefaultValue(true);
-        });
-
-        modelBuilder.Entity<User>(entity =>
-        {
-            entity.HasKey(e => e.UserId).HasName("p_k_users");
-
-            entity.Property(e => e.Isloggedin).HasDefaultValue(false);
-            entity.Property(e => e.Isotpused).HasDefaultValue(false);
-        });
-
-        modelBuilder.Entity<UserDetail>(entity =>
-        {
-            entity.HasKey(e => e.UserDetailId).HasName("p_k_user_details");
-
-            entity.HasOne(d => d.User).WithOne(p => p.UserDetail).HasConstraintName("f_k_user_details_users_user_id");
-        });
-
-        modelBuilder.Entity<UserMenu>(entity =>
-        {
-            entity.HasKey(e => e.UserMenuId).HasName("p_k_user_menus");
-
-            entity.HasOne(d => d.Menu).WithMany(p => p.UserMenus).HasConstraintName("f_k_user_menus_menus_menu_id");
-
-            entity.HasOne(d => d.User).WithMany(p => p.UserMenus).HasConstraintName("f_k_user_menus_users_user_id");
-        });
-
-        modelBuilder.Entity<UserRole>(entity =>
-        {
-            entity.HasKey(e => e.UserRoleId).HasName("p_k_user_roles");
-
-            entity.HasOne(d => d.Role).WithMany(p => p.UserRoles).HasConstraintName("f_k_user_roles_roles_role_id");
-
-            entity.HasOne(d => d.User).WithMany(p => p.UserRoles).HasConstraintName("f_k_user_roles_users_user_id");
-        });
-
-        modelBuilder.Entity<VerificationCode>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("verification_codes_pkey");
-
-            entity.Property(e => e.Attempts).HasDefaultValue(0);
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
-            entity.Property(e => e.IsUsed).HasDefaultValue(false);
-            entity.Property(e => e.MaxAttempts).HasDefaultValue(3);
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Centerid).HasColumnName("centerid");
+            entity.Property(e => e.Createdat).HasColumnName("createdat");
+            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Gpid).HasColumnName("gpid");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.Updatedat).HasColumnName("updatedat");
+            entity.Property(e => e.Updatedby).HasColumnName("updatedby");
+            entity.Property(e => e.Userid).HasColumnName("userid");
+            entity.Property(e => e.Villageid).HasColumnName("villageid");
         });
 
         OnModelCreatingPartial(modelBuilder);

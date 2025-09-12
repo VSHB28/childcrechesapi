@@ -1,80 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+namespace ChildApp_BRD.DTOs;
 
-namespace ChildApp_BRD.DTOs
+public class UserDto
 {
-    /// <summary>
-    /// Main DTO for User
-    /// </summary>
-    public class UserDto
-    {
-        public int Id { get; set; }
-        public int UserId { get; set; }
-        public string Username { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
-        public string Salt { get; set; } = string.Empty;
-        public bool IsActive { get; set; }
-        public string CreatedAt { get; set; } = string.Empty;
-        public string UpdatedAt { get; set; } = string.Empty;
-        public int? Otp { get; set; }
-        public string Otpexpiryat { get; set; } = string.Empty;
-        public bool Isotpused { get; set; }
-        public bool Isloggedin { get; set; }
-        public string Lastloginat { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public UserDetailDto? UserDetail { get; set; }
-        public List<int> RoleIds { get; set; } = new List<int>();
-    }
-    /// <summary>
-    /// Create DTO for User
-    /// </summary>
-    public class CreateUserDto
-    {
-        public string Username { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
-        public string Salt { get; set; } = string.Empty;
-        [Required]
-        public bool IsActive { get; set; }
-        [Required]
-        public string CreatedAt { get; set; } = string.Empty;
-        public string UpdatedAt { get; set; } = string.Empty;
-        public int? Otp { get; set; }
-        public string Otpexpiryat { get; set; } = string.Empty;
-        [Required]
-        public bool Isotpused { get; set; }
-        [Required]
-        public bool Isloggedin { get; set; }
-        public string Lastloginat { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public UserDetailDto? UserDetail { get; set; }
-        public List<int> RoleIds { get; set; } = new List<int>();
-    }
-    /// <summary>
-    /// Update DTO for User
-    /// </summary>
-    public class UpdateUserDto
-    {
-        public int UserId { get; set; }
-        public string Username { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
-        public string Salt { get; set; } = string.Empty;
-        [Required]
-        public bool IsActive { get; set; }
-        [Required]
-        public string CreatedAt { get; set; } = string.Empty;
-        public string UpdatedAt { get; set; } = string.Empty;
-        public int? Otp { get; set; }
-        public string Otpexpiryat { get; set; } = string.Empty;
-        [Required]
-        public bool Isotpused { get; set; }
-        [Required]
-        public bool Isloggedin { get; set; }
-        public string Lastloginat { get; set; } = string.Empty;
-        public UserDetailDto? UserDetail { get; set; }
-        public List<int> RoleIds { get; set; } = new List<int>();
-    }
+    public int UserId { get; set; }
+    public decimal PartnerId { get; set; }
+    public decimal RoleId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public bool IsEmailVerified { get; set; }
+    public string? MobileNumber { get; set; }
+    public bool IsMobileVerified { get; set; }
+    public bool IsActive { get; set; }
+    public DateTime CreatedOn { get; set; }
+    public DateTime? ModifiedOn { get; set; }
+}
+
+public class CreateUserDto
+{
+    public decimal PartnerId { get; set; }
+    public decimal RoleId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? MobileNumber { get; set; }
+    public string Password { get; set; } = string.Empty;
+}
+
+public class UpdateUserDto
+{
+    public decimal PartnerId { get; set; }
+    public decimal RoleId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? MobileNumber { get; set; }
+    public bool IsActive { get; set; }
+}
+
+public class UserLoginDto
+{
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
+public class UserLoginResponseDto
+{
+    public string Token { get; set; } = string.Empty;
+    public UserDto User { get; set; } = new();
+    public DateTime ExpiresAt { get; set; }
 }

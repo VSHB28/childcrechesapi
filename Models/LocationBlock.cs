@@ -1,43 +1,21 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
 
 namespace ChildApp_BRD.Models;
 
-[Table("location_blocks")]
-[Index("DistrictId", Name = "i_x_location_blocks_district_id")]
-public partial class LocationBlock
+public partial class Locationblock
 {
-    [Key]
-    [Column("block_id")]
-    public int BlockId { get; set; }
+    public int Blockid { get; set; }
 
-    [Column("district_id")]
-    public int DistrictId { get; set; }
+    public int Districtid { get; set; }
 
-    [Column("block_name")]
-    [StringLength(100)]
-    public string BlockName { get; set; } = null!;
+    public string? Blockname { get; set; }
 
-    [Column("block_code")]
-    [StringLength(10)]
-    public string? BlockCode { get; set; }
+    public string? Blockcode { get; set; }
 
-    [Column("is_active")]
-    public bool IsActive { get; set; }
+    public bool? Isactive { get; set; }
 
-    [Column("created_at")]
-    public DateTime CreatedAt { get; set; }
+    public virtual Locationdistrict District { get; set; } = null!;
 
-    [Column("updated_at")]
-    public DateTime? UpdatedAt { get; set; }
-
-    [ForeignKey("DistrictId")]
-    [InverseProperty("LocationBlocks")]
-    public virtual LocationDistrict District { get; set; } = null!;
-
-    [InverseProperty("Block")]
-    public virtual ICollection<LocationVillage> LocationVillages { get; set; } = new List<LocationVillage>();
+    public virtual ICollection<Locationgp> Locationgps { get; set; } = new List<Locationgp>();
 }
