@@ -17,5 +17,7 @@ public partial class Locationblock
 
     public virtual Locationdistrict District { get; set; } = null!;
 
+    public virtual ICollection<Locationblocksml> Locationblocksmls { get; set; } = new List<Locationblocksml>();
+
     public virtual ICollection<Locationgp> Locationgps { get; set; } = new List<Locationgp>();
 }

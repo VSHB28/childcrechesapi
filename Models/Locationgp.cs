@@ -18,4 +18,6 @@ public partial class Locationgp
     public bool? Isactive { get; set; }
 
     public virtual Locationblock Block { get; set; } = null!;
+
+    public virtual ICollection<Locationgpml> Locationgpmls { get; set; } = new List<Locationgpml>();
 }

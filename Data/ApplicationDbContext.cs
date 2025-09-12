@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ChildApp_BRD.Models;
 using Microsoft.EntityFrameworkCore;
@@ -16,13 +16,27 @@ public partial class ApplicationDbContext : DbContext
     {
     }
 
+    public virtual DbSet<Flagvalue> Flagvalues { get; set; }
+
+    public virtual DbSet<Flagvaluesml> Flagvaluesmls { get; set; }
+
     public virtual DbSet<Locationblock> Locationblocks { get; set; }
+
+    public virtual DbSet<Locationblocksml> Locationblocksmls { get; set; }
 
     public virtual DbSet<Locationdistrict> Locationdistricts { get; set; }
 
+    public virtual DbSet<Locationdistrictsml> Locationdistrictsmls { get; set; }
+
     public virtual DbSet<Locationgp> Locationgps { get; set; }
 
+    public virtual DbSet<Locationgpml> Locationgpmls { get; set; }
+
     public virtual DbSet<Locationstate> Locationstates { get; set; }
+
+    public virtual DbSet<Locationstatesml> Locationstatesmls { get; set; }
+
+    public virtual DbSet<Mstflag> Mstflags { get; set; }
 
     public virtual DbSet<Mstmenu> Mstmenus { get; set; }
 
@@ -38,15 +52,52 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<Tblusersgeography> Tblusersgeographies { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        // Configuration is handled by dependency injection in Program.cs
-        // Connection string is read from appsettings.json
-    }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("pgagent", "pgagent");
+
+        modelBuilder.Entity<Flagvalue>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("flagvalues_pkey");
+
+            entity.ToTable("flagvalues");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Flagcode).HasColumnName("flagcode");
+            entity.Property(e => e.Isdeleted)
+                .HasDefaultValue(false)
+                .HasColumnName("isdeleted");
+            entity.Property(e => e.Sequence).HasColumnName("sequence");
+            entity.Property(e => e.Value)
+                .HasMaxLength(200)
+                .HasColumnName("value");
+            entity.Property(e => e.Valueid).HasColumnName("valueid");
+
+            entity.HasOne(d => d.FlagcodeNavigation).WithMany(p => p.Flagvalues)
+                .HasPrincipalKey(p => p.Flagcode)
+                .HasForeignKey(d => d.Flagcode)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_flagvalues_flag");
+        });
+
+        modelBuilder.Entity<Flagvaluesml>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("flagvaluesml_pkey");
+
+            entity.ToTable("flagvaluesml");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Flagvalueid).HasColumnName("flagvalueid");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+            entity.Property(e => e.Translatedvalue)
+                .HasMaxLength(200)
+                .HasColumnName("translatedvalue");
+
+            entity.HasOne(d => d.Flagvalue).WithMany(p => p.Flagvaluesmls)
+                .HasForeignKey(d => d.Flagvalueid)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_flagvaluesml_flag");
+        });
 
         modelBuilder.Entity<Locationblock>(entity =>
         {
@@ -68,7 +119,27 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasOne(d => d.District).WithMany(p => p.Locationblocks)
                 .HasForeignKey(d => d.Districtid)
-                .HasConstraintName("locationblocks_districtid_fkey");
+                .HasConstraintName("fk_locationblocks_district");
+        });
+
+        modelBuilder.Entity<Locationblocksml>(entity =>
+        {
+            entity.HasKey(e => e.Blocktranslationid).HasName("locationblocks_ml_pkey");
+
+            entity.ToTable("locationblocksml");
+
+            entity.HasIndex(e => new { e.Blockid, e.Languagecode }, "uq_locationblocks_ml").IsUnique();
+
+            entity.Property(e => e.Blocktranslationid).HasColumnName("blocktranslationid");
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Blockname)
+                .HasMaxLength(100)
+                .HasColumnName("blockname");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+
+            entity.HasOne(d => d.Block).WithMany(p => p.Locationblocksmls)
+                .HasForeignKey(d => d.Blockid)
+                .HasConstraintName("fk_locationblocks_ml");
         });
 
         modelBuilder.Entity<Locationdistrict>(entity =>
@@ -91,7 +162,27 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasOne(d => d.State).WithMany(p => p.Locationdistricts)
                 .HasForeignKey(d => d.Stateid)
-                .HasConstraintName("locationdistricts_stateid_fkey");
+                .HasConstraintName("locationdistricts_locationstates_fk");
+        });
+
+        modelBuilder.Entity<Locationdistrictsml>(entity =>
+        {
+            entity.HasKey(e => e.Districttranslationid).HasName("locationdistricts_ml_pkey");
+
+            entity.ToTable("locationdistrictsml");
+
+            entity.HasIndex(e => new { e.Districtid, e.Languagecode }, "uq_locationdistricts_ml").IsUnique();
+
+            entity.Property(e => e.Districttranslationid).HasColumnName("districttranslationid");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Districtname)
+                .HasMaxLength(100)
+                .HasColumnName("districtname");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+
+            entity.HasOne(d => d.District).WithMany(p => p.Locationdistrictsmls)
+                .HasForeignKey(d => d.Districtid)
+                .HasConstraintName("fk_locationdistricts_ml_district");
         });
 
         modelBuilder.Entity<Locationgp>(entity =>
@@ -117,7 +208,27 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasOne(d => d.Block).WithMany(p => p.Locationgps)
                 .HasForeignKey(d => d.Blockid)
-                .HasConstraintName("locationgp_blockid_fkey");
+                .HasConstraintName("fk_locationgp_block");
+        });
+
+        modelBuilder.Entity<Locationgpml>(entity =>
+        {
+            entity.HasKey(e => e.Villagetranslationid).HasName("locationgp_ml_pkey");
+
+            entity.ToTable("locationgpml");
+
+            entity.HasIndex(e => new { e.Villageid, e.Languagecode }, "uq_locationgp_ml").IsUnique();
+
+            entity.Property(e => e.Villagetranslationid).HasColumnName("villagetranslationid");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+            entity.Property(e => e.Villageid).HasColumnName("villageid");
+            entity.Property(e => e.Villagename)
+                .HasMaxLength(100)
+                .HasColumnName("villagename");
+
+            entity.HasOne(d => d.Village).WithMany(p => p.Locationgpmls)
+                .HasForeignKey(d => d.Villageid)
+                .HasConstraintName("fk_locationgp_ml");
         });
 
         modelBuilder.Entity<Locationstate>(entity =>
@@ -133,9 +244,44 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.Statecode)
                 .HasMaxLength(50)
                 .HasColumnName("statecode");
-            entity.Property(e => e.Statename)
+            entity.Property(e => e.Statenode)
                 .HasMaxLength(50)
+                .HasColumnName("statenode");
+        });
+
+        modelBuilder.Entity<Locationstatesml>(entity =>
+        {
+            entity.HasKey(e => e.Statetranslationid).HasName("locationstatesml_pkey");
+
+            entity.ToTable("locationstatesml");
+
+            entity.HasIndex(e => new { e.Stateid, e.Languagecode }, "uq_locationstatesml").IsUnique();
+
+            entity.Property(e => e.Statetranslationid).HasColumnName("statetranslationid");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.Statename)
+                .HasMaxLength(100)
                 .HasColumnName("statename");
+
+            entity.HasOne(d => d.State).WithMany(p => p.Locationstatesmls)
+                .HasForeignKey(d => d.Stateid)
+                .HasConstraintName("fk_locationstatesml_state");
+        });
+
+        modelBuilder.Entity<Mstflag>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("mstflag_pkey");
+
+            entity.ToTable("mstflag");
+
+            entity.HasIndex(e => e.Flagcode, "uq_mstflag_flagcode").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Flagcode).HasColumnName("flagcode");
+            entity.Property(e => e.Flagname)
+                .HasMaxLength(100)
+                .HasColumnName("flagname");
         });
 
         modelBuilder.Entity<Mstmenu>(entity =>

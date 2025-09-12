@@ -1,0 +1,119 @@
+using ChildApp_BRD.DTOs;
+using ChildApp_BRD.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ChildApp_BRD.Controllers.Api;
+
+/// <summary>
+/// API Controller for Master Menu operations
+/// </summary>
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class MstMenuController : ControllerBase
+{
+    private readonly IMstMenuService _menuService;
+
+    public MstMenuController(IMstMenuService menuService)
+    {
+        _menuService = menuService;
+    }
+
+    /// <summary>
+    /// Get all menus
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetAllMenus()
+    {
+        var result = await _menuService.GetAllAsync();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get menu by ID
+    /// </summary>
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> GetMenuById(int id)
+    {
+        var result = await _menuService.GetByIdAsync(id);
+        if (!result.Success)
+            return NotFound(result);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get active menu hierarchy
+    /// </summary>
+    [HttpGet("active-hierarchy")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetActiveMenuHierarchy()
+    {
+        var result = await _menuService.GetActiveMenuHierarchyAsync();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get menus by parent menu ID
+    /// </summary>
+    [HttpGet("by-parent/{parentMenuId?}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByParentId(int? parentMenuId)
+    {
+        var result = await _menuService.GetMenusByParentIdAsync(parentMenuId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get menus by role ID
+    /// </summary>
+    [HttpGet("by-role/{roleId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByRoleId(int roleId)
+    {
+        var result = await _menuService.GetMenusByRoleIdAsync(roleId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Create new menu
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> CreateMenu([FromBody] CreateMstMenuDto createDto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var result = await _menuService.CreateAsync(createDto);
+        if (!result.Success)
+            return BadRequest(result);
+        
+        return CreatedAtAction(nameof(GetMenuById), new { id = result.Data?.MenuId }, result);
+    }
+
+    /// <summary>
+    /// Update menu
+    /// </summary>
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> UpdateMenu(int id, [FromBody] UpdateMstMenuDto updateDto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var result = await _menuService.UpdateAsync(id, updateDto);
+        if (!result.Success)
+            return BadRequest(result);
+        
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Delete menu
+    /// </summary>
+    [HttpDelete("{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteMenu(int id)
+    {
+        var result = await _menuService.DeleteAsync(id);
+        if (!result.Success)
+            return BadRequest(result);
+        
+        return Ok(result);
+    }
+}

@@ -17,5 +17,7 @@ public partial class Locationdistrict
 
     public virtual ICollection<Locationblock> Locationblocks { get; set; } = new List<Locationblock>();
 
+    public virtual ICollection<Locationdistrictsml> Locationdistrictsmls { get; set; } = new List<Locationdistrictsml>();
+
     public virtual Locationstate State { get; set; } = null!;
 }

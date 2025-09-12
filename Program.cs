@@ -41,6 +41,11 @@ builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
 
+// Register new entity services
+builder.Services.AddScoped<IMstMenuService, MstMenuService>();
+builder.Services.AddScoped<IMstRoleService, MstRoleService>();
+builder.Services.AddScoped<ILocationService, LocationService>();
+
 // Configure Authentication with JWT only
 builder.Services.AddAuthentication(options =>
 {
