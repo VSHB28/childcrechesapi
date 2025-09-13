@@ -9,7 +9,8 @@ pipelines:
   branches:
     main:
       - step:
-          name: Deploy on Local
+          name: Deploy to IIS Server
+          deployment: Production
           runs-on: 
           - self.hosted
           - windows
