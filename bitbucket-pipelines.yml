@@ -15,7 +15,6 @@ pipelines:
           runs-on: 
             - self.hosted
             - windows
-            - local
           script:
             - echo "Attempting to stop IIS..."
             - powershell -Command "try { Stop-Service -Name 'W3SVC' -Force -ErrorAction Stop } catch { Write-Host 'Failed to stop W3SVC. Make sure the runner has Admin rights.' }"
