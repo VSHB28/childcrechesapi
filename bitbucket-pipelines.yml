@@ -1,5 +1,4 @@
 image: mcr.microsoft.com/dotnet/sdk:6.0
-
 pipelines:
   default:
     - step:
@@ -12,16 +11,14 @@ pipelines:
       - step:
           name: Deploy to IIS Server
           deployment: Production
-          runs-on:
-            - self.hosted
-            - windows   # runner ke label yahi hone chahiye jo aapne register kiya tha
+          runs-on: 
+          - self.hosted
+          - windows
+          - local
           script:
-            - echo "Stopping IIS..."
-            - powershell Stop-Service -Name 'W3SVC' -Force
-            - powershell Start-Sleep -Seconds 2
-            - echo "Publishing app..."
-            - dotnet publish --configuration Release --output ./publish
-            - echo "Copying files to IIS..."
-            - powershell Copy-Item -Path ./publish/* -Destination 'C:\inetpub\wwwroot' -Recurse -Force
-            - echo "Starting IIS..."
-            - powershell Start-Service -Name 'W3SVC'
+            - Stop-Service -Name "W3SVC" -Force
+            - Start-Sleep -Seconds 2
+            - dotnet publish --configuration Release --output "C:\inetpub\wwwroot"
+            - Start-Service -Name "W3SVC"
+
+ 
