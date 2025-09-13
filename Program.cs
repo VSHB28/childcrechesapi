@@ -162,9 +162,11 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// Always enable Swagger JSON endpoint
+app.UseSwagger();
+
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "ChildApp BRD API v1");
@@ -188,20 +190,20 @@ if (app.Environment.IsDevelopment())
             Swashbuckle.AspNetCore.SwaggerUI.SubmitMethod.Patch
         });
     });
-
-    // Add Scalar API Documentation with Mars theme
-    app.MapScalarApiReference("/", options =>
-    {
-        options
-            .WithTitle("ChildApp BRD API - Enhanced Search & Navigation")
-            .WithTheme(ScalarTheme.Moon)
-            .WithModels(true)
-            .WithSidebar(true)
-            .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient)
-            .WithOpenApiRoutePattern("/swagger/v1/swagger.json")
-            .WithDarkMode(true);
-    });
 }
+
+// Add Scalar API Documentation with Mars theme (available in all environments)
+app.MapScalarApiReference("/", options =>
+{
+    options
+        .WithTitle("ChildApp BRD API - Enhanced Search & Navigation")
+        .WithTheme(ScalarTheme.Moon)
+        .WithModels(true)
+        .WithSidebar(true)
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient)
+        .WithOpenApiRoutePattern("/swagger/v1/swagger.json")
+        .WithDarkMode(true);
+});
 
 // Use custom middleware (order matters!)
 app.UseMiddleware<LoggingMiddleware>();
@@ -225,5 +227,8 @@ app.MapGet("/swagger", () => Results.Redirect("/swagger-ui"));
 app.MapGet("/favicon.ico", () => Results.File(
     Convert.FromBase64String("AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAA=="),
     "image/x-icon"));
+
+// Redirect root URL to /scalar
+app.MapGet("/", () => Results.Redirect("/scalar"));
 
 app.Run();
