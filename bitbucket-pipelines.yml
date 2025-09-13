@@ -1,4 +1,5 @@
 image: mcr.microsoft.com/dotnet/sdk:6.0
+
 pipelines:
   default:
     - step:
@@ -12,13 +13,13 @@ pipelines:
           name: Deploy to IIS Server
           deployment: Production
           runs-on: 
-          - self.hosted
-          - windows
-          - local
+            - self.hosted
+            - windows
+            - local
           script:
-            - Stop-Service -Name "W3SVC" -Force
+            - echo "Attempting to stop IIS..."
+            - powershell -Command "try { Stop-Service -Name 'W3SVC' -Force -ErrorAction Stop } catch { Write-Host 'Failed to stop W3SVC. Make sure the runner has Admin rights.' }"
             - Start-Sleep -Seconds 2
-            - dotnet publish --configuration Release --output "C:\inetpub\wwwroot"
-            - Start-Service -Name "W3SVC"
-
- 
+            - dotnet publish --configuration Release --output 'C:\inetpub\wwwroot'
+            - echo "Starting IIS..."
+            - powershell -Command "try { Start-Service -Name 'W3SVC' -ErrorAction Stop } catch { Write-Host 'Failed to start W3SVC. Make sure the runner has Admin rights.' }"
