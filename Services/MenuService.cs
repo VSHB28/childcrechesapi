@@ -265,4 +265,52 @@ public class MenuService : IMenuService
             return ApiResponseDto<IEnumerable<MenuDto>>.ErrorResponse("An error occurred while retrieving menu hierarchy");
         }
     }
+
+    public async Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetMenusByRoleIdAsync(int roleId)
+    {
+        try
+        {
+            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
+                .GetAllByConditionAsync(rm => rm.Roleid == roleId);
+
+            if (!roleMenus.Any())
+            {
+                return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(
+                    new List<RoleMenuDto>(), 
+                    "No menus found for this role");
+            }
+
+            var menuIds = roleMenus.Select(rm => rm.Menuid).ToList();
+            var menus = await _unitOfWork.Repository<Mstmenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.Menuid) && m.Isactive == true);
+
+            var roleMenuDtos = (from rm in roleMenus
+                               join m in menus on rm.Menuid equals m.Menuid
+                               select new RoleMenuDto
+                               {
+                                   MenuId = m.Menuid,
+                                   MenuName = m.Menuname,
+                                   MenuUrl = m.Menuurl,
+                                   MenuIcon = m.Menuicon,
+                                   DisplayOrder = m.Displayorder,
+                                   ParentMenuId = m.Parentmenuid,
+                                   IsActive = m.Isactive,
+                                   CanView = rm.Canview ?? false,
+                                   CanCreate = rm.Cancreate ?? false,
+                                   CanEdit = rm.Canedit ?? false,
+                                   CanDelete = rm.Candelete ?? false
+                               })
+                               .OrderBy(rm => rm.DisplayOrder)
+                               .ToList();
+
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(
+                roleMenuDtos, 
+                "Role-based menus retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving menus for role ID {RoleId}", roleId);
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving role-based menus");
+        }
+    }
 }

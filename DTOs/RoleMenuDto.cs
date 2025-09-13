@@ -4,6 +4,11 @@ public class RoleMenuDto
 {
     public int RoleMenuId { get; set; }
     public int? MenuId { get; set; }
+    public string? MenuName { get; set; }
+    public string? MenuUrl { get; set; }
+    public string? MenuIcon { get; set; }
+    public int? DisplayOrder { get; set; }
+    public int? ParentMenuId { get; set; }
     public int? RoleId { get; set; }
     public bool? CanView { get; set; }
     public bool? CanCreate { get; set; }

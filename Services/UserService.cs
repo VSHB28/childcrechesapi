@@ -14,13 +14,15 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly ILogger<UserService> _logger;
     private readonly JwtHelper _jwtHelper;
+    private readonly IMenuService _menuService;
 
-    public UserService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UserService> logger, JwtHelper jwtHelper)
+    public UserService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UserService> logger, JwtHelper jwtHelper, IMenuService menuService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
         _jwtHelper = jwtHelper;
+        _menuService = menuService;
     }
 
     public async Task<ApiResponseDto<UserDto>> GetByIdAsync(int id)
@@ -171,10 +173,15 @@ public class UserService : IUserService
             var token = _jwtHelper.GenerateToken(user);
             var userDto = _mapper.Map<UserDto>(user);
 
+            // Get role-based menus
+            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.Roleid);
+            var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
+
             var response = new LoginResponseDto
             {
                 Token = token,
-                User = userDto
+                User = userDto,
+                Menus = menus
             };
 
             return ApiResponseDto<LoginResponseDto>.SuccessResponse(response, "Login successful");
