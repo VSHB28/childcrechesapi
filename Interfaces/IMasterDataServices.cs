@@ -51,6 +51,11 @@ public interface IMstMenuService
     /// Get menu hierarchy for a specific user based on their roles
     /// </summary>
     Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int userId);
+
+    /// <summary>
+    /// Assign menus to a role
+    /// </summary>
+    Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int roleId, decimal userId);
 }
 
 /// <summary>

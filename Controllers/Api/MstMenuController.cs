@@ -10,7 +10,6 @@ namespace ChildApp_BRD.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class MstMenuController : ControllerBase
 {
     private readonly IMstMenuService _menuService;
@@ -18,6 +17,26 @@ public class MstMenuController : ControllerBase
     public MstMenuController(IMstMenuService menuService)
     {
         _menuService = menuService;
+    }
+
+    /// <summary>
+    /// Assign menus to a role
+    /// </summary>
+    [HttpPost("assign-role-menus")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> AssignMenusToRole([FromBody] List<CreateRoleMenuDto> assignments, [FromQuery] int roleId, [FromQuery] decimal userId)
+    {
+        if (roleId <= 0 || userId <= 0)
+        {
+            return BadRequest(ApiResponseDto<bool>.ErrorResponse("Invalid roleId or userId", 400));
+        }
+        if (assignments == null || assignments.Count == 0)
+        {
+            return BadRequest(ApiResponseDto<bool>.ErrorResponse("No menu assignments provided", 400));
+        }
+        var result = await _menuService.AssignMenusToRoleAsync(assignments, roleId, userId);
+        if (!result.Success)
+            return BadRequest(result);
+        return Ok(result);
     }
 
     /// <summary>

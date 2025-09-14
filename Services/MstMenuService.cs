@@ -214,4 +214,47 @@ public class MstMenuService : IMstMenuService
             return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving user menus");
         }
     }
+
+    /// <summary>
+    /// Assign menus to a role (create/update Tblrolemenu entries)
+    /// </summary>
+    public async Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int roleId, decimal userId)
+    {
+        try
+        {
+            // Remove existing assignments for the role
+            var existingRoleMenus = await _unitOfWork.Repository<Tblrolemenu>()
+                .GetAllByConditionAsync(rm => rm.Roleid == roleId);
+
+            foreach (var rm in existingRoleMenus)
+            {
+                _unitOfWork.Repository<Tblrolemenu>().Delete(rm);
+            }
+
+            // Add new assignments
+            foreach (var assignment in assignments)
+            {
+                var newRoleMenu = new Tblrolemenu
+                {
+                    Roleid = roleId,
+                    Menuid = assignment.MenuId,
+                    Canview = assignment.CanView,
+                    Cancreate = assignment.CanCreate,
+                    Canedit = assignment.CanEdit,
+                    Candelete = assignment.CanDelete,
+                    Createdat = DateOnly.FromDateTime(DateTime.UtcNow),
+                    Createdby = userId
+                };
+                await _unitOfWork.Repository<Tblrolemenu>().AddAsync(newRoleMenu);
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            return ApiResponseDto<bool>.SuccessResponse(true, "Menus assigned to role successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error assigning menus to role {RoleId}", roleId);
+            return ApiResponseDto<bool>.ErrorResponse("An error occurred while assigning menus to the role");
+        }
+    }
 }
