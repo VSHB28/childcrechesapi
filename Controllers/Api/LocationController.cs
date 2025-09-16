@@ -10,7 +10,7 @@ namespace ChildApp_BRD.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+//[Authorize]
 public class LocationController : ControllerBase
 {
     private readonly ILocationService _locationService;

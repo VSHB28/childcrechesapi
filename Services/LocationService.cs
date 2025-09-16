@@ -22,14 +22,57 @@ public class LocationService : ILocationService
         _logger = logger;
     }
 
-    public Task<ApiResponseDto<IEnumerable<LocationStateDto>>> GetStatesAsync()
+    public async Task<ApiResponseDto<IEnumerable<LocationStateDto>>> GetStatesAsync()
     {
-        throw new NotImplementedException();
+        try
+        {
+            var states = await _unitOfWork.Repository<Locationstate>()
+                .GetAllAsync();
+
+            var stateDtos = _mapper.Map<IEnumerable<LocationStateDto>>(states);
+            return ApiResponseDto<IEnumerable<LocationStateDto>>.SuccessResponse(stateDtos, "States retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving states");
+            return ApiResponseDto<IEnumerable<LocationStateDto>>.ErrorResponse("An error occurred while retrieving states", 500);
+        }
     }
 
-    public Task<ApiResponseDto<PaginatedResponseDto<LocationStateDto>>> GetStatesAsync(PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationStateDto>>> GetStatesAsync(PaginationDto pagination)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var states = await _unitOfWork.Repository<Locationstate>()
+                .GetAllAsync();
+
+            var totalRecords = states.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedStates = states
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            var stateDtos = _mapper.Map<IEnumerable<LocationStateDto>>(paginatedStates);
+
+            var paginatedResponse = new PaginatedResponseDto<LocationStateDto>
+            {
+                Data = stateDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationStateDto>>.SuccessResponse(paginatedResponse, "States retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving states with pagination");
+            return ApiResponseDto<PaginatedResponseDto<LocationStateDto>>.ErrorResponse("An error occurred while retrieving states", 500);
+        }
     }
 
     public Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id)
@@ -266,8 +309,49 @@ public class LocationService : ILocationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving districts for state {StateId}", stateId);
-            return ApiResponseDto<IEnumerable<LocationDistrictDto>>.ErrorResponse("An error occurred while retrieving districts", 500);
+            _logger.LogError(ex, "Error retrieving districts for state ID {StateId}", stateId);
+            return ApiResponseDto<IEnumerable<LocationDistrictDto>>.ErrorResponse($"An error occurred while retrieving districts for state ID {stateId}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int stateId, PaginationDto pagination)
+    {
+        try
+        {
+            if (stateId <= 0)
+            {
+                return ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>.ErrorResponse("Valid State ID is required", 400);
+            }
+
+            var districts = await _unitOfWork.Repository<Locationdistrict>()
+                .GetAllByConditionAsync(d => d.Stateid == stateId);
+
+            var totalRecords = districts.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedDistricts = districts
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            var districtDtos = _mapper.Map<IEnumerable<LocationDistrictDto>>(paginatedDistricts);
+
+            var paginatedResponse = new PaginatedResponseDto<LocationDistrictDto>
+            {
+                Data = districtDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>.SuccessResponse(paginatedResponse, "Districts retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving districts for state ID {StateId} with pagination", stateId);
+            return ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>.ErrorResponse($"An error occurred while retrieving districts for state ID {stateId}", 500);
         }
     }
 
@@ -482,9 +566,67 @@ public class LocationService : ILocationService
         throw new NotImplementedException();
     }
 
-    public Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId)
+    public async Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (districtId <= 0)
+            {
+                return ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse("Valid District ID is required", 400);
+            }
+
+            var blocks = await _unitOfWork.Repository<Locationblock>()
+                .GetAllByConditionAsync(b => b.Districtid == districtId);
+
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(blocks);
+            return ApiResponseDto<IEnumerable<LocationBlockDto>>.SuccessResponse(blockDtos, "Blocks retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving blocks for district ID {DistrictId}", districtId);
+            return ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse($"An error occurred while retrieving blocks for district ID {districtId}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId, PaginationDto pagination)
+    {
+        try
+        {
+            if (districtId <= 0)
+            {
+                return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.ErrorResponse("Valid District ID is required", 400);
+            }
+
+            var blocks = await _unitOfWork.Repository<Locationblock>()
+                .GetAllByConditionAsync(b => b.Districtid == districtId);
+
+            var totalRecords = blocks.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedBlocks = blocks
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(paginatedBlocks);
+
+            var paginatedResponse = new PaginatedResponseDto<LocationBlockDto>
+            {
+                Data = blockDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.SuccessResponse(paginatedResponse, "Blocks retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving blocks for district ID {DistrictId} with pagination", districtId);
+            return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.ErrorResponse($"An error occurred while retrieving blocks for district ID {districtId}", 500);
+        }
     }
 
     public Task<ApiResponseDto<LocationBlockDto>> GetBlockByIdAsync(int id)
@@ -676,9 +818,67 @@ public class LocationService : ILocationService
         throw new NotImplementedException();
     }
 
-    public Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId)
+    public async Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (blockId <= 0)
+            {
+                return ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            var gps = await _unitOfWork.Repository<Locationgp>()
+                .GetAllByConditionAsync(g => g.Blockid == blockId);
+
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(gps);
+            return ApiResponseDto<IEnumerable<LocationGpDto>>.SuccessResponse(gpDtos, "GPs retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GPs for block ID {BlockId}", blockId);
+            return ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse($"An error occurred while retrieving GPs for block ID {blockId}", 500);
+        }
+    }
+    
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId, PaginationDto pagination)
+    {
+        try
+        {
+            if (blockId <= 0)
+            {
+                return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            var gps = await _unitOfWork.Repository<Locationgp>()
+                .GetAllByConditionAsync(g => g.Blockid == blockId);
+
+            var totalRecords = gps.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedGps = gps
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(paginatedGps);
+
+            var paginatedResponse = new PaginatedResponseDto<LocationGpDto>
+            {
+                Data = gpDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.SuccessResponse(paginatedResponse, "GPs retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GPs for block ID {BlockId} with pagination", blockId);
+            return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.ErrorResponse($"An error occurred while retrieving GPs for block ID {blockId}", 500);
+        }
     }
 
     public Task<ApiResponseDto<LocationGpDto>> GetGpByIdAsync(int id)
