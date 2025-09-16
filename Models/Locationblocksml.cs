@@ -9,6 +9,10 @@ public partial class Locationblocksml
 
     public int Blockid { get; set; }
 
+    public int? Districtid { get; set; }
+
+    public int? Stateid { get; set; }
+
     public int Languagecode { get; set; }
 
     public string Blockname { get; set; } = null!;

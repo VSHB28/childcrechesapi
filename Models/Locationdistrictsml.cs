@@ -9,6 +9,8 @@ public partial class Locationdistrictsml
 
     public int Districtid { get; set; }
 
+    public int? Stateid { get; set; }
+
     public int Languagecode { get; set; }
 
     public string Districtname { get; set; } = null!;

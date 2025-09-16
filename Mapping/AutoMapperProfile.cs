@@ -202,6 +202,7 @@ public class AutoMapperProfile : Profile
         CreateMap<CreateLocationStateDto, Locationstate>()
             .ForMember(dest => dest.Statenode, opt => opt.MapFrom(src => src.StateName))
             .ForMember(dest => dest.Statecode, opt => opt.MapFrom(src => src.StateCode))
+            .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
             .ForMember(dest => dest.Stateid, opt => opt.Ignore());
         
         CreateMap<UpdateLocationStateDto, Locationstate>()
@@ -221,6 +222,7 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Districtname, opt => opt.MapFrom(src => src.DistrictName))
             .ForMember(dest => dest.Districtcode, opt => opt.MapFrom(src => src.DistrictCode))
             .ForMember(dest => dest.Stateid, opt => opt.MapFrom(src => src.StateId))
+            .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
             .ForMember(dest => dest.Districtid, opt => opt.Ignore());
         
         CreateMap<UpdateLocationDistrictDto, Locationdistrict>()
@@ -241,6 +243,7 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Blockname, opt => opt.MapFrom(src => src.BlockName))
             .ForMember(dest => dest.Blockcode, opt => opt.MapFrom(src => src.BlockCode))
             .ForMember(dest => dest.Districtid, opt => opt.MapFrom(src => src.DistrictId))
+            .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
             .ForMember(dest => dest.Blockid, opt => opt.Ignore());
         
         CreateMap<UpdateLocationBlockDto, Locationblock>()
@@ -261,6 +264,7 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Villagename, opt => opt.MapFrom(src => src.GpName))
             .ForMember(dest => dest.Villagecode, opt => opt.MapFrom(src => src.GpCode))
             .ForMember(dest => dest.Blockid, opt => opt.MapFrom(src => src.BlockId))
+            .ForMember(dest => dest.Isactive, opt => opt.MapFrom(src => src.IsActive))
             .ForMember(dest => dest.Villageid, opt => opt.Ignore());
         
         CreateMap<UpdateLocationGpDto, Locationgp>()
@@ -268,5 +272,56 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Villagecode, opt => opt.MapFrom(src => src.GpCode))
             .ForMember(dest => dest.Blockid, opt => opt.MapFrom(src => src.BlockId))
             .ForMember(dest => dest.Villageid, opt => opt.Ignore());
+
+        // ML Table mappings for translations
+        CreateMap<LocationStateTranslationDto, Locationstatesml>()
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Statename, opt => opt.MapFrom(src => src.StateName))
+            .ForMember(dest => dest.Statetranslationid, opt => opt.Ignore())
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore())
+            .ForMember(dest => dest.State, opt => opt.Ignore());
+
+        CreateMap<Locationstatesml, LocationStateTranslationDto>()
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.Statename));
+
+        CreateMap<LocationDistrictTranslationDto, Locationdistrictsml>()
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Districtname, opt => opt.MapFrom(src => src.DistrictName))
+            .ForMember(dest => dest.Districttranslationid, opt => opt.Ignore())
+            .ForMember(dest => dest.Districtid, opt => opt.Ignore())
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore())
+            .ForMember(dest => dest.District, opt => opt.Ignore());
+
+        CreateMap<Locationdistrictsml, LocationDistrictTranslationDto>()
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.Districtname));
+
+        CreateMap<LocationBlockTranslationDto, Locationblocksml>()
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Blockname, opt => opt.MapFrom(src => src.BlockName))
+            .ForMember(dest => dest.Blocktranslationid, opt => opt.Ignore())
+            .ForMember(dest => dest.Blockid, opt => opt.Ignore())
+            .ForMember(dest => dest.Districtid, opt => opt.Ignore())
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore())
+            .ForMember(dest => dest.Block, opt => opt.Ignore());
+
+        CreateMap<Locationblocksml, LocationBlockTranslationDto>()
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.BlockName, opt => opt.MapFrom(src => src.Blockname));
+
+        CreateMap<LocationGpTranslationDto, Locationgpml>()
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Villagename, opt => opt.MapFrom(src => src.GpName))
+            .ForMember(dest => dest.Villagetranslationid, opt => opt.Ignore())
+            .ForMember(dest => dest.Villageid, opt => opt.Ignore())
+            .ForMember(dest => dest.Blockid, opt => opt.Ignore())
+            .ForMember(dest => dest.Districtid, opt => opt.Ignore())
+            .ForMember(dest => dest.Stateid, opt => opt.Ignore())
+            .ForMember(dest => dest.Village, opt => opt.Ignore());
+
+        CreateMap<Locationgpml, LocationGpTranslationDto>()
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.GpName, opt => opt.MapFrom(src => src.Villagename));
     }
 }

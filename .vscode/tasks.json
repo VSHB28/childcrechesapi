@@ -1,0 +1,149 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Test State POST API",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-state.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/states' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: State created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; $_.Exception.Message; if ($_.Exception.Response.StatusCode) { Write-Host 'Status:' $_.Exception.Response.StatusCode } }"
+			]
+		},
+		{
+			"label": "Test State POST API with detailed error",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-state.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/states' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: State created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test Simple State POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-state-simple.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/states' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: State created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test District POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-district.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: District created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test District Simple POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-district-simple.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: District created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test District No Translation POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-district-no-translation.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: District created without translations'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test Block No Translation POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-block-no-translation.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/blocks' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: Block created without translations'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test GP No Translation POST",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-post-gp-no-translation.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/gps' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: GP created without translations'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test District With Translations",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-district-with-translations.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: District with translations created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test Block With Translations",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-block-with-translations.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/blocks' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: Block with translations created'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test Block with Translations",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/blocks' -Method POST -ContentType 'application/json' -Body (Get-Content 'test-block-with-translations.json' -Raw)",
+			"group": "test"
+		},
+		{
+			"label": "Test GP with Translations",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/gps' -Method POST -ContentType 'application/json' -Body (Get-Content 'test-gp-with-translations.json' -Raw)",
+			"group": "test"
+		},
+		{
+			"label": "Test District Update with Translations",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts/1' -Method PUT -ContentType 'application/json' -Body (Get-Content 'test-update-district.json' -Raw)",
+			"group": "test"
+		},
+		{
+			"label": "Get All Districts",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method GET",
+			"group": "test"
+		},
+		{
+			"label": "Test District Update Simple",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts/1' -Method PUT -ContentType 'application/json' -Body (Get-Content 'test-update-district-simple.json' -Raw)",
+			"group": "test"
+		},
+		{
+			"label": "Get All Districts to Identify Test Data",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/districts' -Method GET",
+			"group": "cleanup"
+		},
+		{
+			"label": "Get All Blocks",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/blocks' -Method GET",
+			"group": "cleanup"
+		},
+		{
+			"label": "Get All GPs",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/gps' -Method GET",
+			"group": "cleanup"
+		},
+		{
+			"label": "Delete GP ID 1",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/gps/1' -Method DELETE",
+			"group": "cleanup"
+		}
+	]
+}

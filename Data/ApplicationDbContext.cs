@@ -132,6 +132,8 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.Blocktranslationid).HasColumnName("blocktranslationid");
             entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
             entity.Property(e => e.Blockname)
                 .HasMaxLength(100)
                 .HasColumnName("blockname");
@@ -175,6 +177,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.Districttranslationid).HasColumnName("districttranslationid");
             entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
             entity.Property(e => e.Districtname)
                 .HasMaxLength(100)
                 .HasColumnName("districtname");
@@ -220,8 +223,11 @@ public partial class ApplicationDbContext : DbContext
             entity.HasIndex(e => new { e.Villageid, e.Languagecode }, "uq_locationgp_ml").IsUnique();
 
             entity.Property(e => e.Villagetranslationid).HasColumnName("villagetranslationid");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
             entity.Property(e => e.Villageid).HasColumnName("villageid");
+            entity.Property(e => e.Blockid).HasColumnName("blockid");
+            entity.Property(e => e.Districtid).HasColumnName("districtid");
+            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
             entity.Property(e => e.Villagename)
                 .HasMaxLength(100)
                 .HasColumnName("villagename");

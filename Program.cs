@@ -161,6 +161,23 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// Fix database schema in development environment
+if (app.Environment.IsDevelopment())
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        try
+        {
+            await DatabaseFixer.AddMissingColumnsAsync(context);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Database fix failed: {ex.Message}");
+        }
+    }
+}
+
 // Configure the HTTP request pipeline.
 // Always enable Swagger JSON endpoint
 app.UseSwagger();

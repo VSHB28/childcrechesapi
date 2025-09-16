@@ -111,6 +111,11 @@ public interface ILocationService
     Task<ApiResponseDto<IEnumerable<LocationStateDto>>> GetStatesAsync();
 
     /// <summary>
+    /// Get all states with pagination
+    /// </summary>
+    Task<ApiResponseDto<PaginatedResponseDto<LocationStateDto>>> GetStatesAsync(PaginationDto pagination);
+
+    /// <summary>
     /// Get state by ID
     /// </summary>
     Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id);
@@ -135,6 +140,11 @@ public interface ILocationService
     /// Get all districts
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsAsync();
+
+    /// <summary>
+    /// Get all districts with pagination
+    /// </summary>
+    Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsAsync(PaginationDto pagination);
 
     /// <summary>
     /// Get districts by state ID
@@ -168,6 +178,11 @@ public interface ILocationService
     Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksAsync();
 
     /// <summary>
+    /// Get all blocks with pagination
+    /// </summary>
+    Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksAsync(PaginationDto pagination);
+
+    /// <summary>
     /// Get blocks by district ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId);
@@ -197,6 +212,11 @@ public interface ILocationService
     /// Get all GPs
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsAsync();
+
+    /// <summary>
+    /// Get all GPs with pagination
+    /// </summary>
+    Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsAsync(PaginationDto pagination);
 
     /// <summary>
     /// Get GPs by block ID
