@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
 using ChildApp_BRD.DTOs;
 using ChildApp_BRD.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChildApp_BRD.Controllers.Api;
 
@@ -10,7 +10,7 @@ namespace ChildApp_BRD.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-//c[Authorize]
+[Authorize]
 public class LocationController : ControllerBase
 {
     private readonly ILocationService _locationService;
