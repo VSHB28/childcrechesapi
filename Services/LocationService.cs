@@ -2,7 +2,6 @@
 using ChildApp_BRD.DTOs;
 using ChildApp_BRD.Interfaces;
 using ChildApp_BRD.Models;
-using Microsoft.Extensions.Logging;
 
 namespace ChildApp_BRD.Services;
 
@@ -11,7 +10,7 @@ public class LocationService : ILocationService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<LocationService> _logger;
-    
+
     // Default language code - you can make this configurable
     private const int DefaultLanguageCode = 1; // English
 
@@ -75,9 +74,31 @@ public class LocationService : ILocationService
         }
     }
 
-    public Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id)
+    public async Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationStateDto>.ErrorResponse("Valid State ID is required", 400);
+            }
+
+            var state = await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == id);
+
+            if (state == null)
+            {
+                return ApiResponseDto<LocationStateDto>.ErrorResponse("State not found", 404);
+            }
+
+            var stateDto = _mapper.Map<LocationStateDto>(state);
+            return ApiResponseDto<LocationStateDto>.SuccessResponse(stateDto, "State retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving state with ID {StateId}", id);
+            return ApiResponseDto<LocationStateDto>.ErrorResponse("An error occurred while retrieving the state", 500);
+        }
     }
 
     public async Task<ApiResponseDto<LocationStateDto>> CreateStateAsync(CreateLocationStateDto createDto)
@@ -218,7 +239,7 @@ public class LocationService : ILocationService
             // Delete related translations first
             var translations = await _unitOfWork.Repository<Locationstatesml>()
                 .GetAllByConditionAsync(t => t.Stateid == id);
-            
+
             if (translations.Any())
             {
                 _unitOfWork.Repository<Locationstatesml>().DeleteRange(translations);
@@ -299,11 +320,31 @@ public class LocationService : ILocationService
                 return ApiResponseDto<IEnumerable<LocationDistrictDto>>.ErrorResponse("Valid State ID is required", 400);
             }
 
+            // Get districts for the state
             var districts = await _unitOfWork.Repository<Locationdistrict>()
-                .GetAllAsync();
+                .GetAllByConditionAsync(d => d.Stateid == stateId);
 
-            var filteredDistricts = districts.Where(d => d.Stateid == stateId);
-            var districtDtos = _mapper.Map<IEnumerable<LocationDistrictDto>>(filteredDistricts);
+            if (!districts.Any())
+            {
+                var emptyDistrictDtos = new List<LocationDistrictDto>();
+                return ApiResponseDto<IEnumerable<LocationDistrictDto>>.SuccessResponse(emptyDistrictDtos, "No districts found for this state");
+            }
+
+            // Get state information
+            var state = await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == stateId);
+
+            // Map districts to DTOs
+            var districtDtos = _mapper.Map<IEnumerable<LocationDistrictDto>>(districts).ToList();
+
+            // Populate state information for each district
+            foreach (var districtDto in districtDtos)
+            {
+                if (state != null)
+                {
+                    districtDto.StateName = state.Statenode;
+                }
+            }
 
             return ApiResponseDto<IEnumerable<LocationDistrictDto>>.SuccessResponse(districtDtos, "Districts retrieved successfully");
         }
@@ -323,8 +364,13 @@ public class LocationService : ILocationService
                 return ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>.ErrorResponse("Valid State ID is required", 400);
             }
 
+            // Get districts for the state
             var districts = await _unitOfWork.Repository<Locationdistrict>()
                 .GetAllByConditionAsync(d => d.Stateid == stateId);
+
+            // Get state information
+            var state = await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == stateId);
 
             var totalRecords = districts.Count();
             var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
@@ -333,7 +379,17 @@ public class LocationService : ILocationService
                 .Skip((pagination.PageNumber - 1) * pagination.PageSize)
                 .Take(pagination.PageSize);
 
-            var districtDtos = _mapper.Map<IEnumerable<LocationDistrictDto>>(paginatedDistricts);
+            // Map districts to DTOs
+            var districtDtos = _mapper.Map<IEnumerable<LocationDistrictDto>>(paginatedDistricts).ToList();
+
+            // Populate state information for each district
+            foreach (var districtDto in districtDtos)
+            {
+                if (state != null)
+                {
+                    districtDto.StateName = state.Statenode;
+                }
+            }
 
             var paginatedResponse = new PaginatedResponseDto<LocationDistrictDto>
             {
@@ -537,7 +593,7 @@ public class LocationService : ILocationService
             // Delete related translations first
             var translations = await _unitOfWork.Repository<Locationdistrictsml>()
                 .GetAllByConditionAsync(t => t.Districtid == id);
-            
+
             if (translations.Any())
             {
                 _unitOfWork.Repository<Locationdistrictsml>().DeleteRange(translations);
@@ -575,10 +631,42 @@ public class LocationService : ILocationService
                 return ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse("Valid District ID is required", 400);
             }
 
+            // Get blocks for the district
             var blocks = await _unitOfWork.Repository<Locationblock>()
                 .GetAllByConditionAsync(b => b.Districtid == districtId);
 
-            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(blocks);
+            if (!blocks.Any())
+            {
+                var emptyBlockDtos = new List<LocationBlockDto>();
+                return ApiResponseDto<IEnumerable<LocationBlockDto>>.SuccessResponse(emptyBlockDtos, "No blocks found for this district");
+            }
+
+            // Get district information to get state details
+            var district = await _unitOfWork.Repository<Locationdistrict>()
+                .GetByConditionAsync(d => d.Districtid == districtId);
+
+            // Get state information
+            var state = district != null ? await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == district.Stateid) : null;
+
+            // Map blocks to DTOs
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(blocks).ToList();
+
+            // Populate district and state information for each block
+            foreach (var blockDto in blockDtos)
+            {
+                if (district != null)
+                {
+                    blockDto.DistrictName = district.Districtname;
+                    blockDto.StateId = district.Stateid;
+                }
+
+                if (state != null)
+                {
+                    blockDto.StateName = state.Statenode;
+                }
+            }
+
             return ApiResponseDto<IEnumerable<LocationBlockDto>>.SuccessResponse(blockDtos, "Blocks retrieved successfully");
         }
         catch (Exception ex)
@@ -597,8 +685,17 @@ public class LocationService : ILocationService
                 return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.ErrorResponse("Valid District ID is required", 400);
             }
 
+            // Get blocks for the district
             var blocks = await _unitOfWork.Repository<Locationblock>()
                 .GetAllByConditionAsync(b => b.Districtid == districtId);
+
+            // Get district information to get state details
+            var district = await _unitOfWork.Repository<Locationdistrict>()
+                .GetByConditionAsync(d => d.Districtid == districtId);
+
+            // Get state information
+            var state = district != null ? await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == district.Stateid) : null;
 
             var totalRecords = blocks.Count();
             var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
@@ -607,7 +704,23 @@ public class LocationService : ILocationService
                 .Skip((pagination.PageNumber - 1) * pagination.PageSize)
                 .Take(pagination.PageSize);
 
-            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(paginatedBlocks);
+            // Map blocks to DTOs
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(paginatedBlocks).ToList();
+
+            // Populate district and state information for each block
+            foreach (var blockDto in blockDtos)
+            {
+                if (district != null)
+                {
+                    blockDto.DistrictName = district.Districtname;
+                    blockDto.StateId = district.Stateid;
+                }
+
+                if (state != null)
+                {
+                    blockDto.StateName = state.Statenode;
+                }
+            }
 
             var paginatedResponse = new PaginatedResponseDto<LocationBlockDto>
             {
@@ -789,7 +902,7 @@ public class LocationService : ILocationService
             // Delete related translations first
             var translations = await _unitOfWork.Repository<Locationblocksml>()
                 .GetAllByConditionAsync(t => t.Blockid == id);
-            
+
             if (translations.Any())
             {
                 _unitOfWork.Repository<Locationblocksml>().DeleteRange(translations);
@@ -827,10 +940,52 @@ public class LocationService : ILocationService
                 return ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("Valid Block ID is required", 400);
             }
 
+            // Get GPs for the block
             var gps = await _unitOfWork.Repository<Locationgp>()
                 .GetAllByConditionAsync(g => g.Blockid == blockId);
 
-            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(gps);
+            if (!gps.Any())
+            {
+                var emptyGpDtos = new List<LocationGpDto>();
+                return ApiResponseDto<IEnumerable<LocationGpDto>>.SuccessResponse(emptyGpDtos, "No GPs found for this block");
+            }
+
+            // Get block information to get district details
+            var block = await _unitOfWork.Repository<Locationblock>()
+                .GetByConditionAsync(b => b.Blockid == blockId);
+
+            // Get district information to get state details
+            var district = block != null ? await _unitOfWork.Repository<Locationdistrict>()
+                .GetByConditionAsync(d => d.Districtid == block.Districtid) : null;
+
+            // Get state information
+            var state = district != null ? await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == district.Stateid) : null;
+
+            // Map GPs to DTOs
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(gps).ToList();
+
+            // Populate block, district and state information for each GP
+            foreach (var gpDto in gpDtos)
+            {
+                if (block != null)
+                {
+                    gpDto.BlockName = block.Blockname;
+                    gpDto.DistrictId = block.Districtid;
+                }
+
+                if (district != null)
+                {
+                    gpDto.DistrictName = district.Districtname;
+                    gpDto.StateId = district.Stateid;
+                }
+
+                if (state != null)
+                {
+                    gpDto.StateName = state.Statenode;
+                }
+            }
+
             return ApiResponseDto<IEnumerable<LocationGpDto>>.SuccessResponse(gpDtos, "GPs retrieved successfully");
         }
         catch (Exception ex)
@@ -839,7 +994,7 @@ public class LocationService : ILocationService
             return ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse($"An error occurred while retrieving GPs for block ID {blockId}", 500);
         }
     }
-    
+
     public async Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId, PaginationDto pagination)
     {
         try
@@ -849,8 +1004,21 @@ public class LocationService : ILocationService
                 return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.ErrorResponse("Valid Block ID is required", 400);
             }
 
+            // Get GPs for the block
             var gps = await _unitOfWork.Repository<Locationgp>()
                 .GetAllByConditionAsync(g => g.Blockid == blockId);
+
+            // Get block information to get district details
+            var block = await _unitOfWork.Repository<Locationblock>()
+                .GetByConditionAsync(b => b.Blockid == blockId);
+
+            // Get district information to get state details
+            var district = block != null ? await _unitOfWork.Repository<Locationdistrict>()
+                .GetByConditionAsync(d => d.Districtid == block.Districtid) : null;
+
+            // Get state information
+            var state = district != null ? await _unitOfWork.Repository<Locationstate>()
+                .GetByConditionAsync(s => s.Stateid == district.Stateid) : null;
 
             var totalRecords = gps.Count();
             var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
@@ -859,7 +1027,29 @@ public class LocationService : ILocationService
                 .Skip((pagination.PageNumber - 1) * pagination.PageSize)
                 .Take(pagination.PageSize);
 
-            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(paginatedGps);
+            // Map GPs to DTOs
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(paginatedGps).ToList();
+
+            // Populate block, district and state information for each GP
+            foreach (var gpDto in gpDtos)
+            {
+                if (block != null)
+                {
+                    gpDto.BlockName = block.Blockname;
+                    gpDto.DistrictId = block.Districtid;
+                }
+
+                if (district != null)
+                {
+                    gpDto.DistrictName = district.Districtname;
+                    gpDto.StateId = district.Stateid;
+                }
+
+                if (state != null)
+                {
+                    gpDto.StateName = state.Statenode;
+                }
+            }
 
             var paginatedResponse = new PaginatedResponseDto<LocationGpDto>
             {
@@ -1050,7 +1240,7 @@ public class LocationService : ILocationService
             // Delete related translations first
             var translations = await _unitOfWork.Repository<Locationgpml>()
                 .GetAllByConditionAsync(t => t.Villageid == id);
-            
+
             if (translations.Any())
             {
                 _unitOfWork.Repository<Locationgpml>().DeleteRange(translations);
@@ -1075,7 +1265,7 @@ public class LocationService : ILocationService
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<Locationstatesml>()
             .GetAllByConditionAsync(t => t.Stateid == stateId);
-        
+
         if (existingTranslations.Any())
         {
             _unitOfWork.Repository<Locationstatesml>().DeleteRange(existingTranslations);
@@ -1110,7 +1300,7 @@ public class LocationService : ILocationService
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<Locationdistrictsml>()
             .GetAllByConditionAsync(t => t.Districtid == districtId);
-        
+
         if (existingTranslations.Any())
         {
             _unitOfWork.Repository<Locationdistrictsml>().DeleteRange(existingTranslations);
@@ -1147,7 +1337,7 @@ public class LocationService : ILocationService
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<Locationblocksml>()
             .GetAllByConditionAsync(t => t.Blockid == blockId);
-        
+
         if (existingTranslations.Any())
         {
             _unitOfWork.Repository<Locationblocksml>().DeleteRange(existingTranslations);
@@ -1186,7 +1376,7 @@ public class LocationService : ILocationService
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<Locationgpml>()
             .GetAllByConditionAsync(t => t.Villageid == gpId);
-        
+
         if (existingTranslations.Any())
         {
             _unitOfWork.Repository<Locationgpml>().DeleteRange(existingTranslations);

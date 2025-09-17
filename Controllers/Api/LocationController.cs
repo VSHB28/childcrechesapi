@@ -222,6 +222,25 @@ public class LocationController : ControllerBase
     }
 
     /// <summary>
+    /// Get districts by state ID with pagination
+    /// </summary>
+    [HttpGet("states/{stateId}/districts/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>>> GetDistrictsByStatePaginated(int stateId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        try
+        {
+            var pagination = new PaginationDto { PageNumber = pageNumber, PageSize = pageSize };
+            var response = await _locationService.GetDistrictsByStateIdAsync(stateId, pagination);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated districts for state {StateId}", stateId);
+            return StatusCode(500, ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
     /// Get district by ID
     /// </summary>
     [HttpGet("districts/{id}")]
@@ -382,6 +401,25 @@ public class LocationController : ControllerBase
     }
 
     /// <summary>
+    /// Get blocks by district ID with pagination
+    /// </summary>
+    [HttpGet("districts/{districtId}/blocks/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>>> GetBlocksByDistrictPaginated(int districtId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        try
+        {
+            var pagination = new PaginationDto { PageNumber = pageNumber, PageSize = pageSize };
+            var response = await _locationService.GetBlocksByDistrictIdAsync(districtId, pagination);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated blocks for district {DistrictId}", districtId);
+            return StatusCode(500, ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
     /// Get block by ID
     /// </summary>
     [HttpGet("blocks/{id}")]
@@ -538,6 +576,25 @@ public class LocationController : ControllerBase
         {
             _logger.LogError(ex, "Error retrieving GPs for block {BlockId}", blockId);
             return StatusCode(500, ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get GPs by block ID with pagination
+    /// </summary>
+    [HttpGet("blocks/{blockId}/gps/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>>> GetGpsByBlockPaginated(int blockId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        try
+        {
+            var pagination = new PaginationDto { PageNumber = pageNumber, PageSize = pageSize };
+            var response = await _locationService.GetGpsByBlockIdAsync(blockId, pagination);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated GPs for block {BlockId}", blockId);
+            return StatusCode(500, ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.ErrorResponse("Internal server error"));
         }
     }
 

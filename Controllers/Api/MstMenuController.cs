@@ -1,6 +1,5 @@
 using ChildApp_BRD.DTOs;
 using ChildApp_BRD.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChildApp_BRD.Controllers.Api;
@@ -128,7 +127,7 @@ public class MstMenuController : ControllerBase
         var result = await _menuService.CreateAsync(createDto);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return CreatedAtAction(nameof(GetMenuById), new { id = result.Data?.MenuId }, result);
     }
 
@@ -144,7 +143,7 @@ public class MstMenuController : ControllerBase
         var result = await _menuService.UpdateAsync(id, updateDto);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return Ok(result);
     }
 
@@ -157,7 +156,39 @@ public class MstMenuController : ControllerBase
         var result = await _menuService.DeleteAsync(id);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return Ok(result);
     }
+
+    // TODO: These methods should be removed and use the RolesController endpoints instead
+    /*
+    // Interface methods
+    [HttpGet("role-menu-assignments")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<RoleMenuDto>>>> GetRoleMenuAssignments([FromQuery] int roleId)
+    {
+        var result = await _menuService.GetRoleMenuAssignmentsAsync(roleId);
+        return Ok(result);
+    }
+
+    [HttpGet("role-menu-assignments-paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>>> GetRoleMenuAssignmentsPaginated([FromQuery] int roleId, [FromQuery] PaginationDto pagination)
+    {
+        var result = await _menuService.GetRoleMenuAssignmentsPaginatedAsync(roleId, pagination);
+        return Ok(result);
+    }
+
+    [HttpGet("all-role-menu-assignments")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<RoleMenuDto>>>> GetAllRoleMenuAssignments()
+    {
+        var result = await _menuService.GetAllRoleMenuAssignmentsAsync();
+        return Ok(result);
+    }
+
+    [HttpGet("all-role-menu-assignments-paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>>> GetAllRoleMenuAssignmentsPaginated([FromQuery] PaginationDto pagination)
+    {
+        var result = await _menuService.GetAllRoleMenuAssignmentsPaginatedAsync(pagination);
+        return Ok(result);
+    }
+    */
 }
