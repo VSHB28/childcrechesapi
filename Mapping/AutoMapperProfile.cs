@@ -120,6 +120,34 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.Menuid, opt => opt.Ignore())
             .ForMember(dest => dest.Roleid, opt => opt.Ignore());
 
+        // Flag Value mappings
+        CreateMap<Flagvalue, FlagValueDto>()
+            .ForMember(dest => dest.ValueId, opt => opt.MapFrom(src => src.Valueid))
+            .ForMember(dest => dest.FlagCode, opt => opt.MapFrom(src => src.Flagcode))
+            .ForMember(dest => dest.FlagName, opt => opt.MapFrom(src => src.FlagcodeNavigation.Flagname))
+            .ForMember(dest => dest.IsDeleted, opt => opt.MapFrom(src => src.Isdeleted))
+            .ForMember(dest => dest.Translations, opt => opt.MapFrom(src => src.Flagvaluesmls));
+
+        CreateMap<Flagvaluesml, FlagValueTranslationDto>()
+            .ForMember(dest => dest.FlagValueId, opt => opt.MapFrom(src => src.Flagvalueid))
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.TranslatedValue, opt => opt.MapFrom(src => src.Translatedvalue));
+
+        CreateMap<CreateFlagValueDto, Flagvalue>()
+            .ForMember(dest => dest.Valueid, opt => opt.MapFrom(src => src.ValueId))
+            .ForMember(dest => dest.Flagcode, opt => opt.MapFrom(src => src.FlagCode))
+            .ForMember(dest => dest.Isdeleted, opt => opt.MapFrom(src => false))
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.FlagcodeNavigation, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvaluesmls, opt => opt.Ignore());
+
+        CreateMap<CreateFlagValueTranslationDto, Flagvaluesml>()
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Translatedvalue, opt => opt.MapFrom(src => src.TranslatedValue))
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvalueid, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvalue, opt => opt.Ignore());
+
         // Pending Registration mappings
         CreateMap<Tblpendingregistrationid, RegistrationStatusDto>()
             .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
@@ -323,5 +351,28 @@ public class AutoMapperProfile : Profile
         CreateMap<Locationgpml, LocationGpTranslationDto>()
             .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
             .ForMember(dest => dest.GpName, opt => opt.MapFrom(src => src.Villagename));
+
+        // Flag Value ML mappings
+        CreateMap<Flagvaluesml, FlagValueMlDto>()
+            .ForMember(dest => dest.FlagValueId, opt => opt.MapFrom(src => src.Flagvalueid))
+            .ForMember(dest => dest.LanguageCode, opt => opt.MapFrom(src => src.Languagecode))
+            .ForMember(dest => dest.TranslatedValue, opt => opt.MapFrom(src => src.Translatedvalue))
+            .ForMember(dest => dest.FlagValueOriginal, opt => opt.MapFrom(src => src.Flagvalue != null ? src.Flagvalue.Value : string.Empty))
+            .ForMember(dest => dest.FlagCode, opt => opt.MapFrom(src => src.Flagvalue != null ? (int?)src.Flagvalue.Flagcode : null))
+            .ForMember(dest => dest.ValueId, opt => opt.MapFrom(src => src.Flagvalue != null ? (int?)src.Flagvalue.Valueid : null));
+
+        CreateMap<CreateFlagValueMlDto, Flagvaluesml>()
+            .ForMember(dest => dest.Flagvalueid, opt => opt.MapFrom(src => src.FlagValueId))
+            .ForMember(dest => dest.Languagecode, opt => opt.MapFrom(src => src.LanguageCode))
+            .ForMember(dest => dest.Translatedvalue, opt => opt.MapFrom(src => src.TranslatedValue))
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvalue, opt => opt.Ignore());
+
+        CreateMap<UpdateFlagValueMlDto, Flagvaluesml>()
+            .ForMember(dest => dest.Translatedvalue, opt => opt.MapFrom(src => src.TranslatedValue))
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvalueid, opt => opt.Ignore())
+            .ForMember(dest => dest.Languagecode, opt => opt.Ignore())
+            .ForMember(dest => dest.Flagvalue, opt => opt.Ignore());
     }
 }

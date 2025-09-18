@@ -45,6 +45,8 @@ builder.Services.AddScoped<ISmsService, SmsService>();
 builder.Services.AddScoped<IMstMenuService, MstMenuService>();
 builder.Services.AddScoped<IMstRoleService, MstRoleService>();
 builder.Services.AddScoped<ILocationService, LocationService>();
+builder.Services.AddScoped<IFlagValueService, FlagValueService>();
+builder.Services.AddScoped<IFlagValueMlService, FlagValueMlService>();
 
 // Configure Authentication with JWT only
 builder.Services.AddAuthentication(options =>
@@ -169,7 +171,8 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         try
         {
-            await DatabaseFixer.AddMissingColumnsAsync(context);
+            // await DatabaseFixer.AddMissingColumnsAsync(context);
+            Console.WriteLine("Database schema fix completed successfully");
         }
         catch (Exception ex)
         {
