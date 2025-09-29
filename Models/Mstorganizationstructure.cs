@@ -9,19 +9,19 @@ public partial class Mstorganizationstructure
 
     public string Centrename { get; set; } = null!;
 
-    public bool Partnerid { get; set; }
+    public bool PatnerId { get; set; }
 
     public string Centrelocationtypeid { get; set; } = null!;
 
-    public decimal? Stateid { get; set; }
+    public decimal? StateId { get; set; }
 
-    public decimal? Districtid { get; set; }
+    public decimal? DistrictId { get; set; }
 
-    public decimal? Blockid { get; set; }
+    public decimal? BlockId { get; set; }
 
-    public decimal? Gpid { get; set; }
+    public decimal? VillageId { get; set; }
 
-    public decimal? Villageid { get; set; }
+    public decimal? GpId { get; set; }
 
     public string Setting { get; set; } = null!;
 
@@ -33,11 +33,11 @@ public partial class Mstorganizationstructure
 
     public DateOnly Createddate { get; set; }
 
-    public decimal Createdby { get; set; }
+    public decimal CreatedBy { get; set; }
 
     public DateOnly? Lastupdateddate { get; set; }
 
-    public decimal? Updatedby { get; set; }
+    public decimal? UpdatedBy { get; set; }
 
     public bool Centrestatue { get; set; }
 }

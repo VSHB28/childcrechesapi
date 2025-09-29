@@ -3,51 +3,55 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Tbluser
+public partial class TblUser
 {
-    public int Userid { get; set; }
+    public int UserId { get; set; }
 
-    public decimal Partnerid { get; set; }
+    public int? PatnerId { get; set; }
 
-    public decimal Roleid { get; set; }
+    public int? RoleId { get; set; }
 
-    public string Username { get; set; } = null!;
+    public string? UserName { get; set; }
 
-    public string Email { get; set; } = null!;
+    public string? Email { get; set; }
 
-    public bool Isemailverified { get; set; }
+    public bool? IsEmailVerified { get; set; }
 
-    public string? Mobilenumber { get; set; }
+    public string? MobileNumber { get; set; }
 
-    public bool Ismobileverified { get; set; }
+    public bool? IsMobileVerfied { get; set; }
 
-    public decimal? Otpemail { get; set; }
+    public int? OtpEmail { get; set; }
 
-    public decimal? Otpmobile { get; set; }
+    public int? OtpMobile { get; set; }
 
-    public string Passwordhash { get; set; } = null!;
+    public string? PasswordHash { get; set; }
 
-    public string Salt { get; set; } = null!;
+    public string? Salt { get; set; }
 
-    public bool Isactive { get; set; }
+    public bool? IsActive { get; set; }
 
-    public bool Isotpused { get; set; }
+    public bool? IsOtpUsed { get; set; }
 
     public bool? Isloggedin { get; set; }
 
-    public DateOnly? Passwordresetdate { get; set; }
+    public DateOnly? PasswordResetDate { get; set; }
 
-    public DateTime? Lastlogindate { get; set; }
+    public DateTime? LastLogInDate { get; set; }
 
-    public decimal? Numberoflogin { get; set; }
+    public int? NumberOflogin { get; set; }
 
-    public decimal? Wrongloginattempts { get; set; }
+    public int? WrongloginAttempts { get; set; }
 
-    public DateOnly Createdat { get; set; }
+    public DateOnly? CreatedAt { get; set; }
 
-    public decimal Createdby { get; set; }
+    public int? CreatedBy { get; set; }
 
-    public DateOnly? Updatedat { get; set; }
+    public DateOnly? UpdatedAt { get; set; }
 
-    public decimal? Updatedby { get; set; }
+    public int? UpdatedBy { get; set; }
+
+    public virtual TblPatnerOrganitation? Patner { get; set; }
+
+    public virtual MstRole? Role { get; set; }
 }

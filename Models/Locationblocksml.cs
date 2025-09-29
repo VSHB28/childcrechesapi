@@ -3,19 +3,19 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Locationblocksml
+public partial class LocationBlocksMl
 {
     public int Blocktranslationid { get; set; }
 
-    public int Blockid { get; set; }
+    public string? BlockName { get; set; }
 
-    public int? Districtid { get; set; }
+    public int? LanguageCode { get; set; }
 
-    public int? Stateid { get; set; }
+    public int? BlockId { get; set; }
 
-    public int Languagecode { get; set; }
+    public int? DistrictId { get; set; }
 
-    public string Blockname { get; set; } = null!;
+    public virtual LocationBlock? Block { get; set; }
 
-    public virtual Locationblock Block { get; set; } = null!;
+    public virtual LocationDistrict? District { get; set; }
 }

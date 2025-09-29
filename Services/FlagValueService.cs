@@ -127,7 +127,7 @@ public class FlagValueService : IFlagValueService
                 var flagValueMl = new Flagvaluesml
                 {
                     Flagvalueid = flagValue.Id,
-                    Languagecode = translation.LanguageCode,
+                    LanguageCode = translation.LanguageCode,
                     Translatedvalue = translation.TranslatedValue
                 };
 
@@ -199,7 +199,7 @@ public class FlagValueService : IFlagValueService
                         var newTranslation = new Flagvaluesml
                         {
                             Flagvalueid = id,
-                            Languagecode = translation.LanguageCode,
+                            LanguageCode = translation.LanguageCode,
                             Translatedvalue = translation.TranslatedValue
                         };
 

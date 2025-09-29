@@ -42,8 +42,8 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
 
 // Register new entity services
-builder.Services.AddScoped<IMstMenuService, MstMenuService>();
-builder.Services.AddScoped<IMstRoleService, MstRoleService>();
+builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
+builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<IFlagValueService, FlagValueService>();
 builder.Services.AddScoped<IFlagValueMlService, FlagValueMlService>();

@@ -1,0 +1,29 @@
+using System;
+using System.Collections.Generic;
+
+namespace ChildApp_BRD.Models;
+
+public partial class LocationVillage
+{
+    public int VillageId { get; set; }
+
+    public int? GpId { get; set; }
+
+    public string? GpName { get; set; }
+
+    public string? GpCode { get; set; }
+
+    public string? PinCode { get; set; }
+
+    public bool? IsActive { get; set; }
+
+    public int? RegionId { get; set; }
+
+    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
+
+    public virtual LocationGp? Gp { get; set; }
+
+    public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+}

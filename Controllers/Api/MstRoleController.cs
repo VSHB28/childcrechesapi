@@ -13,9 +13,9 @@ namespace ChildApp_BRD.Controllers.Api;
 [Authorize]
 public class MstRoleController : ControllerBase
 {
-    private readonly IMstRoleService _roleService;
+    private readonly IMstRoleservice _roleService;
 
-    public MstRoleController(IMstRoleService roleService)
+    public MstRoleController(IMstRoleservice roleService)
     {
         _roleService = roleService;
     }

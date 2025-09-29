@@ -29,8 +29,8 @@ public class UserService : IUserService
     {
         try
         {
-            var user = await _unitOfWork.Repository<Tbluser>()
-                .GetByConditionAsync(u => u.Userid == id);
+            var user = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.UserId == id);
 
             if (user == null)
             {
@@ -51,7 +51,7 @@ public class UserService : IUserService
     {
         try
         {
-            var users = await _unitOfWork.Repository<Tbluser>()
+            var users = await _unitOfWork.Repository<TblUser>()
                 .GetAllAsync();
 
             var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
@@ -69,7 +69,7 @@ public class UserService : IUserService
         try
         {
             // Check if email already exists
-            var existingUser = await _unitOfWork.Repository<Tbluser>()
+            var existingUser = await _unitOfWork.Repository<TblUser>()
                 .GetByConditionAsync(u => u.Email == createUserDto.Email);
 
             if (existingUser != null)
@@ -77,14 +77,14 @@ public class UserService : IUserService
                 return ApiResponseDto<UserDto>.ErrorResponse("Email already exists", 400);
             }
 
-            var user = _mapper.Map<Tbluser>(createUserDto);
+            var user = _mapper.Map<TblUser>(createUserDto);
             
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(createUserDto.Password);
-            user.Passwordhash = hash;
+            user.PasswordHash = hash;
             user.Salt = salt;
 
-            await _unitOfWork.Repository<Tbluser>().AddAsync(user);
+            await _unitOfWork.Repository<TblUser>().AddAsync(user);
             await _unitOfWork.SaveChangesAsync();
 
             var userDto = _mapper.Map<UserDto>(user);
@@ -101,8 +101,8 @@ public class UserService : IUserService
     {
         try
         {
-            var user = await _unitOfWork.Repository<Tbluser>()
-                .GetByConditionAsync(u => u.Userid == id);
+            var user = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.UserId == id);
 
             if (user == null)
             {
@@ -111,7 +111,7 @@ public class UserService : IUserService
 
             _mapper.Map(updateUserDto, user);
             
-            _unitOfWork.Repository<Tbluser>().Update(user);
+            _unitOfWork.Repository<TblUser>().Update(user);
             await _unitOfWork.SaveChangesAsync();
 
             var userDto = _mapper.Map<UserDto>(user);
@@ -128,15 +128,15 @@ public class UserService : IUserService
     {
         try
         {
-            var user = await _unitOfWork.Repository<Tbluser>()
-                .GetByConditionAsync(u => u.Userid == id);
+            var user = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.UserId == id);
 
             if (user == null)
             {
                 return ApiResponseDto<bool>.ErrorResponse("User not found", 404);
             }
 
-            _unitOfWork.Repository<Tbluser>().Delete(user);
+            _unitOfWork.Repository<TblUser>().Delete(user);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "User deleted successfully");
@@ -152,7 +152,7 @@ public class UserService : IUserService
     {
         try
         {
-            var user = await _unitOfWork.Repository<Tbluser>()
+            var user = await _unitOfWork.Repository<TblUser>()
                 .GetByConditionAsync(u => u.Email == loginDto.Email);
 
             if (user == null)
@@ -160,12 +160,12 @@ public class UserService : IUserService
                 return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
             }
 
-            if (!PasswordHelper.VerifyPassword(loginDto.Password, user.Passwordhash, user.Salt))
+            if (!PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash, user.Salt))
             {
                 return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
             }
 
-            if (!user.Isactive)
+            if (user.IsActive != true)
             {
                 return ApiResponseDto<LoginResponseDto>.ErrorResponse("Account is inactive", 401);
             }
@@ -174,7 +174,7 @@ public class UserService : IUserService
             var userDto = _mapper.Map<UserDto>(user);
 
             // Get role-based menus
-            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.Roleid);
+            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.RoleId);
             var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
 
             var response = new LoginResponseDto
@@ -197,8 +197,8 @@ public class UserService : IUserService
     {
         try
         {
-            var users = await _unitOfWork.Repository<Tbluser>()
-                .GetAllByConditionAsync(u => u.Isactive);
+            var users = await _unitOfWork.Repository<TblUser>()
+                .GetAllByConditionAsync(u => u.IsActive == true);
 
             var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
             return ApiResponseDto<IEnumerable<UserDto>>.SuccessResponse(userDtos, "Active users retrieved successfully");
@@ -210,53 +210,53 @@ public class UserService : IUserService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int roleId)
+    public async Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId)
     {
         try
         {
-            var users = await _unitOfWork.Repository<Tbluser>()
-                .GetAllByConditionAsync(u => u.Roleid == roleId);
+            var users = await _unitOfWork.Repository<TblUser>()
+                .GetAllByConditionAsync(u => u.RoleId == RoleId);
 
             var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
             return ApiResponseDto<IEnumerable<UserDto>>.SuccessResponse(userDtos, "Users by role retrieved successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving users by role {RoleId}", roleId);
+            _logger.LogError(ex, "Error retrieving users by role {RoleId}", RoleId);
             return ApiResponseDto<IEnumerable<UserDto>>.ErrorResponse("An error occurred while retrieving users by role");
         }
     }
 
-    public async Task<ApiResponseDto<bool>> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto)
+    public async Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto)
     {
         try
         {
-            var user = await _unitOfWork.Repository<Tbluser>()
-                .GetByConditionAsync(u => u.Userid == userId);
+            var user = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.UserId == UserId);
 
             if (user == null)
             {
                 return ApiResponseDto<bool>.ErrorResponse("User not found", 404);
             }
 
-            if (!PasswordHelper.VerifyPassword(changePasswordDto.CurrentPassword, user.Passwordhash, user.Salt))
+            if (!PasswordHelper.VerifyPassword(changePasswordDto.CurrentPassword, user.PasswordHash, user.Salt))
             {
                 return ApiResponseDto<bool>.ErrorResponse("Current password is incorrect", 400);
             }
 
             var (hash, salt) = PasswordHelper.HashPassword(changePasswordDto.NewPassword);
-            user.Passwordhash = hash;
+            user.PasswordHash = hash;
             user.Salt = salt;
-            user.Updatedat = DateOnly.FromDateTime(DateTime.UtcNow);
+            user.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
 
-            _unitOfWork.Repository<Tbluser>().Update(user);
+            _unitOfWork.Repository<TblUser>().Update(user);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Password changed successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error changing password for user {UserId}", userId);
+            _logger.LogError(ex, "Error changing password for user {UserId}", UserId);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while changing the password");
         }
     }

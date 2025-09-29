@@ -109,7 +109,7 @@ public class FlagValueMlService : IFlagValueMlService
 
             // Check if translation already exists for this language
             var existingTranslation = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetByConditionAsync(fvm => fvm.Flagvalueid == createDto.FlagValueId && fvm.Languagecode == createDto.LanguageCode);
+                .GetByConditionAsync(fvm => fvm.Flagvalueid == createDto.FlagValueId && fvm.LanguageCode == createDto.LanguageCode);
 
             if (existingTranslation != null)
             {
@@ -232,29 +232,29 @@ public class FlagValueMlService : IFlagValueMlService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByLanguageCodeAsync(int languageCode)
+    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByLanguageCodeAsync(int LanguageCode)
     {
         try
         {
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => fvm.LanguageCode == LanguageCode);
 
             var dtos = _mapper.Map<IEnumerable<FlagValueMlDto>>(flagValueMls);
             return ApiResponseDto<IEnumerable<FlagValueMlDto>>.SuccessResponse(dtos, "Language specific translations retrieved successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving translations for language code {LanguageCode}", languageCode);
+            _logger.LogError(ex, "Error retrieving translations for language code {LanguageCode}", LanguageCode);
             return ApiResponseDto<IEnumerable<FlagValueMlDto>>.ErrorResponse("An error occurred while retrieving language specific translations");
         }
     }
 
-    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByLanguageCodePaginatedAsync(int languageCode, PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByLanguageCodePaginatedAsync(int LanguageCode, PaginationDto pagination)
     {
         try
         {
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => fvm.LanguageCode == LanguageCode);
 
             var totalRecords = flagValueMls.Count();
             var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
@@ -280,17 +280,17 @@ public class FlagValueMlService : IFlagValueMlService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving paginated translations for language code {LanguageCode}", languageCode);
+            _logger.LogError(ex, "Error retrieving paginated translations for language code {LanguageCode}", LanguageCode);
             return ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>.ErrorResponse("An error occurred while retrieving language specific translations");
         }
     }
 
-    public async Task<ApiResponseDto<LanguageSpecificFlagDto>> GetLanguageSpecificFlagsAsync(int languageCode)
+    public async Task<ApiResponseDto<LanguageSpecificFlagDto>> GetLanguageSpecificFlagsAsync(int LanguageCode)
     {
         try
         {
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => fvm.LanguageCode == LanguageCode);
 
             var flagValues = await _unitOfWork.Repository<Flagvalue>()
                 .GetAllAsync();
@@ -306,7 +306,7 @@ public class FlagValueMlService : IFlagValueMlService
                     {
                         Id = ml.Id,
                         FlagValueId = ml.Flagvalueid,
-                        LanguageCode = ml.Languagecode,
+                        LanguageCode = ml.LanguageCode,
                         TranslatedValue = ml.Translatedvalue
                     });
                 }
@@ -314,7 +314,7 @@ public class FlagValueMlService : IFlagValueMlService
 
             var result = new LanguageSpecificFlagDto
             {
-                LanguageCode = languageCode,
+                LanguageCode = LanguageCode,
                 FlagTranslations = translationDtos.ToList()
             };
 
@@ -322,12 +322,12 @@ public class FlagValueMlService : IFlagValueMlService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving language specific flags for language code {LanguageCode}", languageCode);
+            _logger.LogError(ex, "Error retrieving language specific flags for language code {LanguageCode}", LanguageCode);
             return ApiResponseDto<LanguageSpecificFlagDto>.ErrorResponse("An error occurred while retrieving language specific flags");
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByFlagCodeAndLanguageAsync(int flagCode, int languageCode)
+    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByFlagCodeAndLanguageAsync(int flagCode, int LanguageCode)
     {
         try
         {
@@ -337,19 +337,19 @@ public class FlagValueMlService : IFlagValueMlService
             var flagValueIds = flagValues.Select(fv => fv.Id).ToList();
 
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => flagValueIds.Contains(fvm.Flagvalueid) && fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => flagValueIds.Contains(fvm.Flagvalueid) && fvm.LanguageCode == LanguageCode);
 
             var dtos = _mapper.Map<IEnumerable<FlagValueMlDto>>(flagValueMls);
             return ApiResponseDto<IEnumerable<FlagValueMlDto>>.SuccessResponse(dtos, "Flag code specific translations retrieved successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving translations for flag code {FlagCode} and language {LanguageCode}", flagCode, languageCode);
+            _logger.LogError(ex, "Error retrieving translations for flag code {FlagCode} and language {LanguageCode}", flagCode, LanguageCode);
             return ApiResponseDto<IEnumerable<FlagValueMlDto>>.ErrorResponse("An error occurred while retrieving flag code specific translations");
         }
     }
 
-    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByFlagCodeAndLanguagePaginatedAsync(int flagCode, int languageCode, PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByFlagCodeAndLanguagePaginatedAsync(int flagCode, int LanguageCode, PaginationDto pagination)
     {
         try
         {
@@ -359,7 +359,7 @@ public class FlagValueMlService : IFlagValueMlService
             var flagValueIds = flagValues.Select(fv => fv.Id).ToList();
 
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => flagValueIds.Contains(fvm.Flagvalueid) && fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => flagValueIds.Contains(fvm.Flagvalueid) && fvm.LanguageCode == LanguageCode);
 
             var totalRecords = flagValueMls.Count();
             var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
@@ -385,7 +385,7 @@ public class FlagValueMlService : IFlagValueMlService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving paginated translations for flag code {FlagCode} and language {LanguageCode}", flagCode, languageCode);
+            _logger.LogError(ex, "Error retrieving paginated translations for flag code {FlagCode} and language {LanguageCode}", flagCode, LanguageCode);
             return ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>.ErrorResponse("An error occurred while retrieving flag code specific translations");
         }
     }
@@ -409,14 +409,14 @@ public class FlagValueMlService : IFlagValueMlService
 
                 // Check if translation already exists
                 var existingTranslation = await _unitOfWork.Repository<Flagvaluesml>()
-                    .GetByConditionAsync(fvm => fvm.Flagvalueid == item.FlagValueId && fvm.Languagecode == bulkDto.LanguageCode);
+                    .GetByConditionAsync(fvm => fvm.Flagvalueid == item.FlagValueId && fvm.LanguageCode == bulkDto.LanguageCode);
 
                 if (existingTranslation == null)
                 {
                     translations.Add(new Flagvaluesml
                     {
                         Flagvalueid = item.FlagValueId,
-                        Languagecode = bulkDto.LanguageCode,
+                        LanguageCode = bulkDto.LanguageCode,
                         Translatedvalue = item.TranslatedValue
                     });
                 }
@@ -446,7 +446,7 @@ public class FlagValueMlService : IFlagValueMlService
             foreach (var item in bulkDto.Translations)
             {
                 var existingTranslation = await _unitOfWork.Repository<Flagvaluesml>()
-                    .GetByConditionAsync(fvm => fvm.Flagvalueid == item.FlagValueId && fvm.Languagecode == bulkDto.LanguageCode);
+                    .GetByConditionAsync(fvm => fvm.Flagvalueid == item.FlagValueId && fvm.LanguageCode == bulkDto.LanguageCode);
 
                 if (existingTranslation != null)
                 {
@@ -467,12 +467,12 @@ public class FlagValueMlService : IFlagValueMlService
         }
     }
 
-    public async Task<ApiResponseDto<bool>> DeleteTranslationsByLanguageAsync(int languageCode)
+    public async Task<ApiResponseDto<bool>> DeleteTranslationsByLanguageAsync(int LanguageCode)
     {
         try
         {
             var translations = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => fvm.LanguageCode == LanguageCode);
 
             if (translations.Any())
             {
@@ -480,11 +480,11 @@ public class FlagValueMlService : IFlagValueMlService
                 await _unitOfWork.SaveChangesAsync();
             }
 
-            return ApiResponseDto<bool>.SuccessResponse(true, $"All translations for language code {languageCode} deleted successfully");
+            return ApiResponseDto<bool>.SuccessResponse(true, $"All translations for language code {LanguageCode} deleted successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting translations for language code {LanguageCode}", languageCode);
+            _logger.LogError(ex, "Error deleting translations for language code {LanguageCode}", LanguageCode);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while deleting translations by language");
         }
     }
@@ -518,7 +518,7 @@ public class FlagValueMlService : IFlagValueMlService
             var flagValueMls = await _unitOfWork.Repository<Flagvaluesml>()
                 .GetAllAsync();
 
-            var languages = flagValueMls.Select(fvm => fvm.Languagecode).Distinct().OrderBy(l => l);
+            var languages = flagValueMls.Select(fvm => fvm.LanguageCode).Distinct().OrderBy(l => l);
 
             return ApiResponseDto<IEnumerable<int>>.SuccessResponse(languages, "Available languages retrieved successfully");
         }
@@ -529,7 +529,7 @@ public class FlagValueMlService : IFlagValueMlService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetMissingTranslationsAsync(int languageCode)
+    public async Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetMissingTranslationsAsync(int LanguageCode)
     {
         try
         {
@@ -537,7 +537,7 @@ public class FlagValueMlService : IFlagValueMlService
                 .GetAllByConditionAsync(fv => fv.Isdeleted != true);
 
             var existingTranslations = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetAllByConditionAsync(fvm => fvm.Languagecode == languageCode);
+                .GetAllByConditionAsync(fvm => fvm.LanguageCode == LanguageCode);
 
             var existingFlagValueIds = existingTranslations.Select(et => et.Flagvalueid).ToHashSet();
 
@@ -546,7 +546,7 @@ public class FlagValueMlService : IFlagValueMlService
                 .Select(fv => new FlagValueMlDto
                 {
                     FlagValueId = fv.Id,
-                    LanguageCode = languageCode,
+                    LanguageCode = LanguageCode,
                     TranslatedValue = "", // Empty for missing translations
                     FlagValueOriginal = fv.Value,
                     FlagCode = fv.Flagcode,
@@ -557,12 +557,12 @@ public class FlagValueMlService : IFlagValueMlService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving missing translations for language code {LanguageCode}", languageCode);
+            _logger.LogError(ex, "Error retrieving missing translations for language code {LanguageCode}", LanguageCode);
             return ApiResponseDto<IEnumerable<FlagValueMlDto>>.ErrorResponse("An error occurred while retrieving missing translations");
         }
     }
 
-    public async Task<ApiResponseDto<bool>> ValidateTranslationAsync(int flagValueId, int languageCode)
+    public async Task<ApiResponseDto<bool>> ValidateTranslationAsync(int flagValueId, int LanguageCode)
     {
         try
         {
@@ -575,7 +575,7 @@ public class FlagValueMlService : IFlagValueMlService
             }
 
             var translation = await _unitOfWork.Repository<Flagvaluesml>()
-                .GetByConditionAsync(fvm => fvm.Flagvalueid == flagValueId && fvm.Languagecode == languageCode);
+                .GetByConditionAsync(fvm => fvm.Flagvalueid == flagValueId && fvm.LanguageCode == LanguageCode);
 
             var isValid = translation != null && !string.IsNullOrWhiteSpace(translation.Translatedvalue);
 
@@ -584,7 +584,7 @@ public class FlagValueMlService : IFlagValueMlService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error validating translation for flag value ID {FlagValueId} and language {LanguageCode}", flagValueId, languageCode);
+            _logger.LogError(ex, "Error validating translation for flag value ID {FlagValueId} and language {LanguageCode}", flagValueId, LanguageCode);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while validating translation");
         }
     }

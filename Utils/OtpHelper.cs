@@ -64,27 +64,27 @@ public static class OtpHelper
     /// Check if OTP has expired based on creation time (fallback for DateOnly fields)
     /// Note: Due to DateOnly limitation, we use a day-based expiry approach
     /// </summary>
-    /// <param name="createdAt">When the OTP was created (DateOnly from DB)</param>
+    /// <param name="CreatedAt">When the OTP was created (DateOnly from DB)</param>
     /// <param name="expiryMinutes">Expiry time in minutes (not used due to DateOnly limitation)</param>
     /// <returns>True if OTP has expired</returns>
-    public static bool IsOtpExpiredFallback(DateOnly createdAt, int expiryMinutes = 10)
+    public static bool IsOtpExpiredFallback(DateOnly CreatedAt, int expiryMinutes = 10)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         
         // For DateOnly, we'll consider OTPs valid for the entire day they were created
         // This is a limitation of using DateOnly instead of DateTime
-        return createdAt < today;
+        return CreatedAt < today;
     }
 
     /// <summary>
     /// Get OTP expiry time
     /// </summary>
-    /// <param name="createdAt">When the OTP was created</param>
+    /// <param name="CreatedAt">When the OTP was created</param>
     /// <param name="expiryMinutes">Expiry time in minutes (default 10)</param>
     /// <returns>Expiry DateTime</returns>
-    public static DateTime GetOtpExpiryTime(DateOnly createdAt, int expiryMinutes = 10)
+    public static DateTime GetOtpExpiryTime(DateOnly CreatedAt, int expiryMinutes = 10)
     {
-        var createdDateTime = createdAt.ToDateTime(TimeOnly.MinValue);
+        var createdDateTime = CreatedAt.ToDateTime(TimeOnly.MinValue);
         return createdDateTime.AddMinutes(expiryMinutes);
     }
 }

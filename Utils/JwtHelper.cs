@@ -15,18 +15,18 @@ public class JwtHelper
         _configuration = configuration;
     }
 
-    public string GenerateToken(Tbluser user)
+    public string GenerateToken(TblUser user)
     {
         var jwtSettings = _configuration.GetSection("Jwt");
         var key = Encoding.ASCII.GetBytes(jwtSettings["Key"] ?? throw new InvalidOperationException("JWT Key not configured"));
         
         var claims = new[]
         {
-            new Claim("UserId", user.Userid.ToString()),
-            new Claim("Username", user.Username),
-            new Claim("Email", user.Email),
-            new Claim("RoleId", user.Roleid.ToString()),
-            new Claim("PartnerId", user.Partnerid.ToString()),
+            new Claim("UserId", user.UserId.ToString()),
+            new Claim("UserName", user.UserName ?? ""),
+            new Claim("Email", user.Email ?? ""),
+            new Claim("RoleId", user.RoleId?.ToString() ?? ""),
+            new Claim("PatnerId", user.PatnerId?.ToString() ?? ""),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
         };

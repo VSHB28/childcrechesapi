@@ -3,29 +3,41 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Tblusersgeography
+public partial class TblUsersGeography
 {
-    public decimal Userid { get; set; }
+    public int MappingId { get; set; }
 
-    public decimal? Stateid { get; set; }
+    public int? UserId { get; set; }
 
-    public decimal? Districtid { get; set; }
+    public int? StateId { get; set; }
 
-    public decimal? Blockid { get; set; }
+    public int? DistrictId { get; set; }
 
-    public decimal? Gpid { get; set; }
+    public int? BlockId { get; set; }
 
-    public decimal? Villageid { get; set; }
+    public int? GpId { get; set; }
 
-    public decimal? Centerid { get; set; }
+    public int VillageId { get; set; }
 
-    public bool Isactive { get; set; }
+    public int CenterId { get; set; }
 
-    public DateOnly Createdat { get; set; }
+    public bool? IsActive { get; set; }
 
-    public decimal Createdby { get; set; }
+    public DateOnly? CreatedAt { get; set; }
 
-    public DateOnly? Updatedat { get; set; }
+    public int? CreatedBy { get; set; }
 
-    public decimal? Updatedby { get; set; }
+    public DateOnly? UpdatedAt { get; set; }
+
+    public int? UpdatedBy { get; set; }
+
+    public virtual LocationBlock? Block { get; set; }
+
+    public virtual CenterStructure Center { get; set; } = null!;
+
+    public virtual LocationGp Gp { get; set; } = null!;
+
+    public virtual LocationState? State { get; set; }
+
+    public virtual LocationVillage Village { get; set; } = null!;
 }

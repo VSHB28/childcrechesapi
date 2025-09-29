@@ -5,7 +5,7 @@ namespace ChildApp_BRD.Interfaces;
 /// <summary>
 /// Interface for Master Menu Service - Handles application menu management
 /// </summary>
-public interface IMstMenuService
+public interface IMstMenuservice
 {
     /// <summary>
     /// Get all menus
@@ -40,28 +40,28 @@ public interface IMstMenuService
     /// <summary>
     /// Get menus by parent menu ID
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByParentIdAsync(int? parentMenuId);
+    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByParentIdAsync(int? ParentMenuId);
 
     /// <summary>
     /// Get menu hierarchy for a specific role
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int roleId);
+    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int RoleId);
 
     /// <summary>
     /// Get menu hierarchy for a specific user based on their roles
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int userId);
+    Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int UserId);
 
     /// <summary>
     /// Assign menus to a role
     /// </summary>
-    Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int roleId, decimal userId);
+    Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int RoleId, decimal UserId);
 }
 
 /// <summary>
 /// Interface for Master Role Service - Handles user role management
 /// </summary>
-public interface IMstRoleService
+public interface IMstRoleservice
 {
     /// <summary>
     /// Get all roles
@@ -96,7 +96,7 @@ public interface IMstRoleService
     /// <summary>
     /// Check if role name already exists
     /// </summary>
-    Task<bool> IsRoleNameExistsAsync(string roleName, int? excludeRoleId = null);
+    Task<bool> IsRoleNameExistsAsync(string RoleName, int? excludeRoleId = null);
 }
 
 /// <summary>
@@ -149,12 +149,12 @@ public interface ILocationService
     /// <summary>
     /// Get districts by state ID
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int stateId);
+    Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId);
     
     /// <summary>
     /// Get districts by state ID with pagination
     /// </summary>
-    Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int stateId, PaginationDto pagination);
+    Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId, PaginationDto pagination);
 
     /// <summary>
     /// Get district by ID
@@ -190,12 +190,12 @@ public interface ILocationService
     /// <summary>
     /// Get blocks by district ID
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId);
+    Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int DistrictId);
     
     /// <summary>
     /// Get blocks by district ID with pagination
     /// </summary>
-    Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int districtId, PaginationDto pagination);
+    Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int DistrictId, PaginationDto pagination);
 
     /// <summary>
     /// Get block by ID
@@ -231,12 +231,12 @@ public interface ILocationService
     /// <summary>
     /// Get GPs by block ID
     /// </summary>
-    Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId);
+    Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int BlockId);
     
     /// <summary>
     /// Get GPs by block ID with pagination
     /// </summary>
-    Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsByBlockIdAsync(int blockId, PaginationDto pagination);
+    Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsByBlockIdAsync(int BlockId, PaginationDto pagination);
 
     /// <summary>
     /// Get GP by ID

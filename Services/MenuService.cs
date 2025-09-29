@@ -23,8 +23,8 @@ public class MenuService : IMenuService
     {
         try
         {
-            var menu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Menuid == id);
+            var menu = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => m.MenuId == id);
 
             if (menu == null)
             {
@@ -45,7 +45,7 @@ public class MenuService : IMenuService
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>()
+            var menus = await _unitOfWork.Repository<MstMenu>()
                 .GetAllAsync();
 
             var menuDtos = _mapper.Map<IEnumerable<MenuDto>>(menus);
@@ -69,9 +69,9 @@ public class MenuService : IMenuService
             }
 
             // Check if menu name already exists
-            var existingMenu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.Menuname) && 
-                                         m.Menuname.ToLower() == createMenuDto.MenuName.ToLower());
+            var existingMenu = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.MenuName) && 
+                                         m.MenuName.ToLower() == createMenuDto.MenuName.ToLower());
 
             if (existingMenu != null)
             {
@@ -81,8 +81,8 @@ public class MenuService : IMenuService
             // Validate parent menu if specified
             if (createMenuDto.ParentMenuId.HasValue)
             {
-                var parentMenu = await _unitOfWork.Repository<Mstmenu>()
-                    .GetByConditionAsync(m => m.Menuid == createMenuDto.ParentMenuId.Value);
+                var parentMenu = await _unitOfWork.Repository<MstMenu>()
+                    .GetByConditionAsync(m => m.MenuId == createMenuDto.ParentMenuId.Value);
 
                 if (parentMenu == null)
                 {
@@ -90,9 +90,9 @@ public class MenuService : IMenuService
                 }
             }
 
-            var menu = _mapper.Map<Mstmenu>(createMenuDto);
+            var menu = _mapper.Map<MstMenu>(createMenuDto);
             
-            await _unitOfWork.Repository<Mstmenu>().AddAsync(menu);
+            await _unitOfWork.Repository<MstMenu>().AddAsync(menu);
             await _unitOfWork.SaveChangesAsync();
 
             var menuDto = _mapper.Map<MenuDto>(menu);
@@ -115,8 +115,8 @@ public class MenuService : IMenuService
                 return ApiResponseDto<MenuDto>.ErrorResponse("Menu name is required", 400);
             }
 
-            var menu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Menuid == id);
+            var menu = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => m.MenuId == id);
 
             if (menu == null)
             {
@@ -124,10 +124,10 @@ public class MenuService : IMenuService
             }
 
             // Check if menu name already exists (excluding current menu)
-            var existingMenu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.Menuname) && 
-                                         m.Menuname.ToLower() == updateMenuDto.MenuName.ToLower() && 
-                                         m.Menuid != id);
+            var existingMenu = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => !string.IsNullOrEmpty(m.MenuName) && 
+                                         m.MenuName.ToLower() == updateMenuDto.MenuName.ToLower() && 
+                                         m.MenuId != id);
 
             if (existingMenu != null)
             {
@@ -137,8 +137,8 @@ public class MenuService : IMenuService
             // Validate parent menu if specified
             if (updateMenuDto.ParentMenuId.HasValue)
             {
-                var parentMenu = await _unitOfWork.Repository<Mstmenu>()
-                    .GetByConditionAsync(m => m.Menuid == updateMenuDto.ParentMenuId.Value);
+                var parentMenu = await _unitOfWork.Repository<MstMenu>()
+                    .GetByConditionAsync(m => m.MenuId == updateMenuDto.ParentMenuId.Value);
 
                 if (parentMenu == null)
                 {
@@ -154,7 +154,7 @@ public class MenuService : IMenuService
 
             _mapper.Map(updateMenuDto, menu);
             
-            _unitOfWork.Repository<Mstmenu>().Update(menu);
+            _unitOfWork.Repository<MstMenu>().Update(menu);
             await _unitOfWork.SaveChangesAsync();
 
             var menuDto = _mapper.Map<MenuDto>(menu);
@@ -171,8 +171,8 @@ public class MenuService : IMenuService
     {
         try
         {
-            var menu = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Menuid == id);
+            var menu = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => m.MenuId == id);
 
             if (menu == null)
             {
@@ -180,8 +180,8 @@ public class MenuService : IMenuService
             }
 
             // Check if menu has child menus
-            var childMenus = await _unitOfWork.Repository<Mstmenu>()
-                .GetByConditionAsync(m => m.Parentmenuid == id);
+            var childMenus = await _unitOfWork.Repository<MstMenu>()
+                .GetByConditionAsync(m => m.ParentMenuId == id);
 
             if (childMenus != null)
             {
@@ -189,15 +189,15 @@ public class MenuService : IMenuService
             }
 
             // Check if menu is being used in role permissions
-            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetByConditionAsync(rm => rm.Menuid == id);
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetByConditionAsync(rm => rm.MenuId == id);
 
             if (roleMenus != null)
             {
                 return ApiResponseDto<bool>.ErrorResponse("Cannot delete menu as it is assigned to roles", 400);
             }
 
-            _unitOfWork.Repository<Mstmenu>().Delete(menu);
+            _unitOfWork.Repository<MstMenu>().Delete(menu);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Menu deleted successfully");
@@ -213,8 +213,8 @@ public class MenuService : IMenuService
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => m.Isactive == true);
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => m.IsActive == true);
 
             var menuDtos = _mapper.Map<IEnumerable<MenuDto>>(menus);
             return ApiResponseDto<IEnumerable<MenuDto>>.SuccessResponse(menuDtos, "Active menus retrieved successfully");
@@ -230,8 +230,8 @@ public class MenuService : IMenuService
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => m.Parentmenuid == parentId && m.Isactive == true);
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => m.ParentMenuId == parentId && m.IsActive == true);
 
             var menuDtos = _mapper.Map<IEnumerable<MenuDto>>(menus)
                 .OrderBy(m => m.MenuOrder);
@@ -249,8 +249,8 @@ public class MenuService : IMenuService
     {
         try
         {
-            var allMenus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => m.Isactive == true);
+            var allMenus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => m.IsActive == true);
 
             var menuDtos = _mapper.Map<IEnumerable<MenuDto>>(allMenus)
                 .OrderBy(m => m.MenuOrder)
@@ -266,12 +266,12 @@ public class MenuService : IMenuService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetMenusByRoleIdAsync(int roleId)
+    public async Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetMenusByRoleIdAsync(int RoleId)
     {
         try
         {
-            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetAllByConditionAsync(rm => rm.Roleid == roleId);
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId);
 
             if (!roleMenus.Any())
             {
@@ -280,25 +280,25 @@ public class MenuService : IMenuService
                     "No menus found for this role");
             }
 
-            var menuIds = roleMenus.Select(rm => rm.Menuid).ToList();
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => menuIds.Contains(m.Menuid) && m.Isactive == true);
+            var menuIds = roleMenus.Select(rm => rm.MenuId).ToList();
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId) && m.IsActive == true);
 
             var roleMenuDtos = (from rm in roleMenus
-                               join m in menus on rm.Menuid equals m.Menuid
+                               join m in menus on rm.MenuId equals m.MenuId
                                select new RoleMenuDto
                                {
-                                   MenuId = m.Menuid,
-                                   MenuName = m.Menuname,
-                                   MenuUrl = m.Menuurl,
-                                   MenuIcon = m.Menuicon,
-                                   DisplayOrder = m.Displayorder,
-                                   ParentMenuId = m.Parentmenuid,
-                                   IsActive = m.Isactive,
-                                   CanView = rm.Canview ?? false,
-                                   CanCreate = rm.Cancreate ?? false,
-                                   CanEdit = rm.Canedit ?? false,
-                                   CanDelete = rm.Candelete ?? false
+                                   MenuId = m.MenuId,
+                                   MenuName = m.MenuName,
+                                   MenuUrl = m.MenuUrl,
+                                   MenuIcon = m.MenuIcon,
+                                   DisplayOrder = m.DisplayOrder,
+                                   ParentMenuId = m.ParentMenuId,
+                                   IsActive = m.IsActive,
+                                   CanView = rm.CanView ?? false,
+                                   CanCreate = rm.CanCreate ?? false,
+                                   CanEdit = rm.CanEdit ?? false,
+                                   CanDelete = rm.CanDelete ?? false
                                })
                                .OrderBy(rm => rm.DisplayOrder)
                                .ToList();
@@ -309,7 +309,7 @@ public class MenuService : IMenuService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving menus for role ID {RoleId}", roleId);
+            _logger.LogError(ex, "Error retrieving menus for role ID {RoleId}", RoleId);
             return ApiResponseDto<IEnumerable<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving role-based menus");
         }
     }

@@ -11,9 +11,9 @@ namespace ChildApp_BRD.Controllers.Api;
 [Route("api/[controller]")]
 public class MstMenuController : ControllerBase
 {
-    private readonly IMstMenuService _menuService;
+    private readonly IMstMenuservice _menuService;
 
-    public MstMenuController(IMstMenuService menuService)
+    public MstMenuController(IMstMenuservice menuService)
     {
         _menuService = menuService;
     }
@@ -22,17 +22,17 @@ public class MstMenuController : ControllerBase
     /// Assign menus to a role
     /// </summary>
     [HttpPost("assign-role-menus")]
-    public async Task<ActionResult<ApiResponseDto<bool>>> AssignMenusToRole([FromBody] List<CreateRoleMenuDto> assignments, [FromQuery] int roleId, [FromQuery] decimal userId)
+    public async Task<ActionResult<ApiResponseDto<bool>>> AssignMenusToRole([FromBody] List<CreateRoleMenuDto> assignments, [FromQuery] int RoleId, [FromQuery] decimal UserId)
     {
-        if (roleId <= 0 || userId <= 0)
+        if (RoleId <= 0 || UserId <= 0)
         {
-            return BadRequest(ApiResponseDto<bool>.ErrorResponse("Invalid roleId or userId", 400));
+            return BadRequest(ApiResponseDto<bool>.ErrorResponse("Invalid RoleId or UserId", 400));
         }
         if (assignments == null || assignments.Count == 0)
         {
             return BadRequest(ApiResponseDto<bool>.ErrorResponse("No menu assignments provided", 400));
         }
-        var result = await _menuService.AssignMenusToRoleAsync(assignments, roleId, userId);
+        var result = await _menuService.AssignMenusToRoleAsync(assignments, RoleId, UserId);
         if (!result.Success)
             return BadRequest(result);
         return Ok(result);
@@ -73,45 +73,45 @@ public class MstMenuController : ControllerBase
     /// <summary>
     /// Get menus by parent menu ID
     /// </summary>
-    [HttpGet("by-parent/{parentMenuId?}")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByParentId(int? parentMenuId)
+    [HttpGet("by-parent/{ParentMenuId?}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByParentId(int? ParentMenuId)
     {
-        var result = await _menuService.GetMenusByParentIdAsync(parentMenuId);
+        var result = await _menuService.GetMenusByParentIdAsync(ParentMenuId);
         return Ok(result);
     }
 
     /// <summary>
     /// Get menus by role ID
     /// </summary>
-    [HttpGet("by-role/{roleId}")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByRoleId(int roleId)
+    [HttpGet("by-role/{RoleId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByRoleId(int RoleId)
     {
-        var result = await _menuService.GetMenusByRoleIdAsync(roleId);
+        var result = await _menuService.GetMenusByRoleIdAsync(RoleId);
         return Ok(result);
     }
 
     /// <summary>
     /// Get menus by user ID (based on user's assigned role)
     /// </summary>
-    [HttpGet("by-user/{userId}")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByUserId(int userId)
+    [HttpGet("by-user/{UserId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByUserId(int UserId)
     {
-        var result = await _menuService.GetMenusByUserIdAsync(userId);
+        var result = await _menuService.GetMenusByUserIdAsync(UserId);
         return Ok(result);
     }
 
     /// <summary>
-    /// Get menus for current logged-in user (pass userId in query parameter after login)
+    /// Get menus for current logged-in user (pass UserId in query parameter after login)
     /// </summary>
     [HttpGet("my-menus")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetCurrentUserMenus([FromQuery] int userId)
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetCurrentUserMenus([FromQuery] int UserId)
     {
-        if (userId <= 0)
+        if (UserId <= 0)
         {
             return BadRequest(ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("Invalid user ID", 400));
         }
 
-        var result = await _menuService.GetMenusByUserIdAsync(userId);
+        var result = await _menuService.GetMenusByUserIdAsync(UserId);
         return Ok(result);
     }
 
@@ -164,16 +164,16 @@ public class MstMenuController : ControllerBase
     /*
     // Interface methods
     [HttpGet("role-menu-assignments")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<RoleMenuDto>>>> GetRoleMenuAssignments([FromQuery] int roleId)
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<RoleMenuDto>>>> GetRoleMenuAssignments([FromQuery] int RoleId)
     {
-        var result = await _menuService.GetRoleMenuAssignmentsAsync(roleId);
+        var result = await _menuService.GetRoleMenuAssignmentsAsync(RoleId);
         return Ok(result);
     }
 
     [HttpGet("role-menu-assignments-paginated")]
-    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>>> GetRoleMenuAssignmentsPaginated([FromQuery] int roleId, [FromQuery] PaginationDto pagination)
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>>> GetRoleMenuAssignmentsPaginated([FromQuery] int RoleId, [FromQuery] PaginationDto pagination)
     {
-        var result = await _menuService.GetRoleMenuAssignmentsPaginatedAsync(roleId, pagination);
+        var result = await _menuService.GetRoleMenuAssignmentsPaginatedAsync(RoleId, pagination);
         return Ok(result);
     }
 

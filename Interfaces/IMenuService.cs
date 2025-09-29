@@ -12,5 +12,5 @@ public interface IMenuService
     Task<ApiResponseDto<IEnumerable<MenuDto>>> GetActiveMenusAsync();
     Task<ApiResponseDto<IEnumerable<MenuDto>>> GetMenusByParentAsync(int? parentId);
     Task<ApiResponseDto<IEnumerable<MenuDto>>> GetMenuHierarchyAsync();
-    Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetMenusByRoleIdAsync(int roleId);
+    Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetMenusByRoleIdAsync(int RoleId);
 }

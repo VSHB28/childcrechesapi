@@ -9,9 +9,9 @@ public class InitialRegistrationDto
     [EmailAddress(ErrorMessage = "Invalid email format")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Username is required")]
-    [MinLength(3, ErrorMessage = "Username must be at least 3 characters")]
-    public string Username { get; set; } = string.Empty;
+    [Required(ErrorMessage = "UserName is required")]
+    [MinLength(3, ErrorMessage = "UserName must be at least 3 characters")]
+    public string UserName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Phone number is required")]
     [Phone(ErrorMessage = "Invalid phone number format")]
@@ -46,7 +46,7 @@ public class CompleteRegistrationDto
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Partner ID is required")]
-    public decimal PartnerId { get; set; }
+    public decimal PatnerId { get; set; }
 
     [Required(ErrorMessage = "Role ID is required")]
     public decimal RoleId { get; set; }
@@ -71,7 +71,7 @@ public class OtpValidationResponseDto
 public class RegistrationStatusDto
 {
     public string Email { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
+    public string UserName { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     public bool IsEmailValidated { get; set; }
     public bool IsMobileValidated { get; set; }

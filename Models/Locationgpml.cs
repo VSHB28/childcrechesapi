@@ -3,21 +3,19 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Locationgpml
+public partial class LocationGpMl
 {
-    public int Villagetranslationid { get; set; }
+    public int Gptranslationid { get; set; }
 
-    public int Villageid { get; set; }
+    public string? GpName { get; set; }
 
-    public int? Blockid { get; set; }
+    public int? LanguageCode { get; set; }
 
-    public int? Districtid { get; set; }
+    public int? VillageId { get; set; }
 
-    public int? Stateid { get; set; }
+    public int? BlockId { get; set; }
 
-    public int Languagecode { get; set; }
+    public virtual LocationBlock? Block { get; set; }
 
-    public string Villagename { get; set; } = null!;
-
-    public virtual Locationgp Village { get; set; } = null!;
+    public virtual LocationGp? Gp { get; set; }
 }

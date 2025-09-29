@@ -17,22 +17,22 @@ public interface IFlagValueMlService
     Task<ApiResponseDto<FlagValueMlGroupDto>> GetTranslationsGroupedAsync(int flagValueId);
     
     // Language specific operations
-    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByLanguageCodeAsync(int languageCode);
-    Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByLanguageCodePaginatedAsync(int languageCode, PaginationDto pagination);
-    Task<ApiResponseDto<LanguageSpecificFlagDto>> GetLanguageSpecificFlagsAsync(int languageCode);
+    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByLanguageCodeAsync(int LanguageCode);
+    Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByLanguageCodePaginatedAsync(int LanguageCode, PaginationDto pagination);
+    Task<ApiResponseDto<LanguageSpecificFlagDto>> GetLanguageSpecificFlagsAsync(int LanguageCode);
     
     // Flag code specific operations
-    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByFlagCodeAndLanguageAsync(int flagCode, int languageCode);
-    Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByFlagCodeAndLanguagePaginatedAsync(int flagCode, int languageCode, PaginationDto pagination);
+    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetByFlagCodeAndLanguageAsync(int flagCode, int LanguageCode);
+    Task<ApiResponseDto<PaginatedResponseDto<FlagValueMlDto>>> GetByFlagCodeAndLanguagePaginatedAsync(int flagCode, int LanguageCode, PaginationDto pagination);
     
     // Bulk operations
     Task<ApiResponseDto<bool>> CreateBulkTranslationsAsync(BulkTranslationDto bulkDto);
     Task<ApiResponseDto<bool>> UpdateBulkTranslationsAsync(BulkTranslationDto bulkDto);
-    Task<ApiResponseDto<bool>> DeleteTranslationsByLanguageAsync(int languageCode);
+    Task<ApiResponseDto<bool>> DeleteTranslationsByLanguageAsync(int LanguageCode);
     Task<ApiResponseDto<bool>> DeleteTranslationsByFlagValueAsync(int flagValueId);
     
     // Utility operations
     Task<ApiResponseDto<IEnumerable<int>>> GetAvailableLanguagesAsync();
-    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetMissingTranslationsAsync(int languageCode);
-    Task<ApiResponseDto<bool>> ValidateTranslationAsync(int flagValueId, int languageCode);
+    Task<ApiResponseDto<IEnumerable<FlagValueMlDto>>> GetMissingTranslationsAsync(int LanguageCode);
+    Task<ApiResponseDto<bool>> ValidateTranslationAsync(int flagValueId, int LanguageCode);
 }

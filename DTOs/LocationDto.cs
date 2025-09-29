@@ -176,7 +176,7 @@ public class UpdateLocationBlockDto
 /// </summary>
 public class LocationGpDto
 {
-    public int GpId { get; set; }
+    public int VillageId { get; set; }
     public string? GpName { get; set; }
     public string? GpCode { get; set; }
     public int? BlockId { get; set; }

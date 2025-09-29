@@ -9,13 +9,13 @@ namespace ChildApp_BRD.Services;
 /// <summary>
 /// Service for Master Menu operations
 /// </summary>
-public class MstMenuService : IMstMenuService
+public class MstMenuservice : IMstMenuservice
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly ILogger<MstMenuService> _logger;
+    private readonly ILogger<MstMenuservice> _logger;
 
-    public MstMenuService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<MstMenuService> logger)
+    public MstMenuservice(IUnitOfWork unitOfWork, IMapper mapper, ILogger<MstMenuservice> logger)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
@@ -26,7 +26,7 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>().GetAllAsync();
+            var menus = await _unitOfWork.Repository<MstMenu>().GetAllAsync();
             var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus);
             return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, "Menus retrieved successfully");
         }
@@ -41,7 +41,7 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menu = await _unitOfWork.Repository<Mstmenu>().GetByIdAsync(id);
+            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
             if (menu == null)
                 return ApiResponseDto<MstMenuDto>.ErrorResponse("Menu not found", 404);
 
@@ -59,8 +59,8 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menu = _mapper.Map<Mstmenu>(createDto);
-            await _unitOfWork.Repository<Mstmenu>().AddAsync(menu);
+            var menu = _mapper.Map<MstMenu>(createDto);
+            await _unitOfWork.Repository<MstMenu>().AddAsync(menu);
             await _unitOfWork.SaveChangesAsync();
 
             var menuDto = _mapper.Map<MstMenuDto>(menu);
@@ -77,12 +77,12 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menu = await _unitOfWork.Repository<Mstmenu>().GetByIdAsync(id);
+            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
             if (menu == null)
                 return ApiResponseDto<MstMenuDto>.ErrorResponse("Menu not found", 404);
 
             _mapper.Map(updateDto, menu);
-            _unitOfWork.Repository<Mstmenu>().Update(menu);
+            _unitOfWork.Repository<MstMenu>().Update(menu);
             await _unitOfWork.SaveChangesAsync();
 
             var menuDto = _mapper.Map<MstMenuDto>(menu);
@@ -99,11 +99,11 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menu = await _unitOfWork.Repository<Mstmenu>().GetByIdAsync(id);
+            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
             if (menu == null)
                 return ApiResponseDto<bool>.ErrorResponse("Menu not found", 404);
 
-            _unitOfWork.Repository<Mstmenu>().Delete(menu);
+            _unitOfWork.Repository<MstMenu>().Delete(menu);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Menu deleted successfully");
@@ -119,8 +119,8 @@ public class MstMenuService : IMstMenuService
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => m.Isactive == true);
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => m.IsActive == true);
 
             var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus)
                 .OrderBy(m => m.DisplayOrder)
@@ -135,33 +135,33 @@ public class MstMenuService : IMstMenuService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByParentIdAsync(int? parentMenuId)
+    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByParentIdAsync(int? ParentMenuId)
     {
         try
         {
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => m.Parentmenuid == parentMenuId && m.Isactive == true);
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => m.ParentMenuId == ParentMenuId && m.IsActive == true);
 
             var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus)
                 .OrderBy(m => m.DisplayOrder)
                 .ThenBy(m => m.MenuName);
 
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, $"Menus for parent {parentMenuId} retrieved successfully");
+            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, $"Menus for parent {ParentMenuId} retrieved successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving menus by parent ID {ParentMenuId}", parentMenuId);
+            _logger.LogError(ex, "Error retrieving menus by parent ID {ParentMenuId}", ParentMenuId);
             return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus");
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int roleId)
+    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int RoleId)
     {
         try
         {
             // Get menus assigned to the specific role with view permissions
-            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetAllByConditionAsync(rm => rm.Roleid == roleId && rm.Canview == true);
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId && rm.CanView == true);
 
             if (!roleMenus.Any())
             {
@@ -170,15 +170,15 @@ public class MstMenuService : IMstMenuService
             }
 
             // Get the menu IDs from role-menu relationships
-            var menuIds = roleMenus.Select(rm => rm.Menuid).ToList();
+            var menuIds = roleMenus.Select(rm => rm.MenuId).ToList();
 
             // Get the actual menu details
-            var menus = await _unitOfWork.Repository<Mstmenu>()
-                .GetAllByConditionAsync(m => menuIds.Contains(m.Menuid) && m.Isactive == true);
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId) && m.IsActive == true);
 
             // Order menus
-            var orderedMenus = menus.OrderBy(m => m.Displayorder)
-                                   .ThenBy(m => m.Menuname);
+            var orderedMenus = menus.OrderBy(m => m.DisplayOrder)
+                                   .ThenBy(m => m.MenuName);
 
             var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(orderedMenus);
 
@@ -186,18 +186,18 @@ public class MstMenuService : IMstMenuService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving menus by role ID {RoleId}", roleId);
+            _logger.LogError(ex, "Error retrieving menus by role ID {RoleId}", RoleId);
             return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus for role");
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int userId)
+    public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int UserId)
     {
         try
         {
             // Get the user to find their role
-            var user = await _unitOfWork.Repository<Tbluser>()
-                .SingleOrDefaultAsync(u => u.Userid == userId && u.Isactive == true);
+            var user = await _unitOfWork.Repository<TblUser>()
+                .SingleOrDefaultAsync(u => u.UserId == UserId && u.IsActive == true);
 
             if (user == null)
             {
@@ -205,47 +205,47 @@ public class MstMenuService : IMstMenuService
             }
 
             // Get menus for the user's role
-            var roleId = (int)user.Roleid;
-            return await GetMenusByRoleIdAsync(roleId);
+            var RoleId = (int)user.RoleId;
+            return await GetMenusByRoleIdAsync(RoleId);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving menus by user ID {UserId}", userId);
+            _logger.LogError(ex, "Error retrieving menus by user ID {UserId}", UserId);
             return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving user menus");
         }
     }
 
     /// <summary>
-    /// Assign menus to a role (create/update Tblrolemenu entries)
+    /// Assign menus to a role (create/update TblRoleMenu entries)
     /// </summary>
-    public async Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int roleId, decimal userId)
+    public async Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int RoleId, decimal UserId)
     {
         try
         {
             // Remove existing assignments for the role
-            var existingRoleMenus = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetAllByConditionAsync(rm => rm.Roleid == roleId);
+            var existingRoleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId);
 
             foreach (var rm in existingRoleMenus)
             {
-                _unitOfWork.Repository<Tblrolemenu>().Delete(rm);
+                _unitOfWork.Repository<TblRoleMenu>().Delete(rm);
             }
 
             // Add new assignments
             foreach (var assignment in assignments)
             {
-                var newRoleMenu = new Tblrolemenu
+                var newRoleMenu = new TblRoleMenu
                 {
-                    Roleid = roleId,
-                    Menuid = assignment.MenuId,
-                    Canview = assignment.CanView,
-                    Cancreate = assignment.CanCreate,
-                    Canedit = assignment.CanEdit,
-                    Candelete = assignment.CanDelete,
-                    Createdat = DateOnly.FromDateTime(DateTime.UtcNow),
-                    Createdby = userId
+                    RoleId = RoleId,
+                    MenuId = assignment.MenuId,
+                    CanView = assignment.CanView,
+                    CanCreate = assignment.CanCreate,
+                    CanEdit = assignment.CanEdit,
+                    CanDelete = assignment.CanDelete,
+                    CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
+                    CreatedBy = UserId
                 };
-                await _unitOfWork.Repository<Tblrolemenu>().AddAsync(newRoleMenu);
+                await _unitOfWork.Repository<TblRoleMenu>().AddAsync(newRoleMenu);
             }
 
             await _unitOfWork.SaveChangesAsync();
@@ -253,7 +253,7 @@ public class MstMenuService : IMstMenuService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error assigning menus to role {RoleId}", roleId);
+            _logger.LogError(ex, "Error assigning menus to role {RoleId}", RoleId);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while assigning menus to the role");
         }
     }

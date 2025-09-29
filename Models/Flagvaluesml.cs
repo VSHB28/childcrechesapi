@@ -9,7 +9,7 @@ public partial class Flagvaluesml
 
     public int Flagvalueid { get; set; }
 
-    public int Languagecode { get; set; }
+    public int LanguageCode { get; set; }
 
     public string Translatedvalue { get; set; } = null!;
 

@@ -12,6 +12,6 @@ public interface IUserService
     Task<ApiResponseDto<bool>> DeleteAsync(int id);
     Task<ApiResponseDto<LoginResponseDto>> LoginAsync(LoginDto loginDto);
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetActiveUsersAsync();
-    Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int roleId);
-    Task<ApiResponseDto<bool>> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto);
+    Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId);
+    Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto);
 }

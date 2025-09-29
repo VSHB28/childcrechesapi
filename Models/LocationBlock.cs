@@ -3,21 +3,31 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Locationblock
+public partial class LocationBlock
 {
-    public int Blockid { get; set; }
+    public int BlockId { get; set; }
 
-    public int Districtid { get; set; }
+    public string? BlockName { get; set; }
 
-    public string? Blockname { get; set; }
+    public string? BlockCode { get; set; }
 
-    public string? Blockcode { get; set; }
+    public bool? IsActive { get; set; }
 
-    public bool? Isactive { get; set; }
+    public int? RegionId { get; set; }
 
-    public virtual Locationdistrict District { get; set; } = null!;
+    public int? DistrictId { get; set; }
 
-    public virtual ICollection<Locationblocksml> Locationblocksmls { get; set; } = new List<Locationblocksml>();
+    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
 
-    public virtual ICollection<Locationgp> Locationgps { get; set; } = new List<Locationgp>();
+    public virtual LocationDistrict? District { get; set; }
+
+    public virtual ICollection<LocationBlocksMl> LocationBlocksMls { get; set; } = new List<LocationBlocksMl>();
+
+    public virtual ICollection<LocationGpMl> LocationGpMls { get; set; } = new List<LocationGpMl>();
+
+    public virtual ICollection<LocationGp> LocationGps { get; set; } = new List<LocationGp>();
+
+    public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

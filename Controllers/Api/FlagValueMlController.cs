@@ -85,38 +85,38 @@ public class FlagValueMlController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("language/{languageCode}")]
-    public async Task<IActionResult> GetByLanguageCode(int languageCode)
+    [HttpGet("language/{LanguageCode}")]
+    public async Task<IActionResult> GetByLanguageCode(int LanguageCode)
     {
-        var result = await _flagValueMlService.GetByLanguageCodeAsync(languageCode);
+        var result = await _flagValueMlService.GetByLanguageCodeAsync(LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("language/{languageCode}/paginated")]
-    public async Task<IActionResult> GetByLanguageCodePaginated(int languageCode, [FromQuery] PaginationDto pagination)
+    [HttpGet("language/{LanguageCode}/paginated")]
+    public async Task<IActionResult> GetByLanguageCodePaginated(int LanguageCode, [FromQuery] PaginationDto pagination)
     {
-        var result = await _flagValueMlService.GetByLanguageCodePaginatedAsync(languageCode, pagination);
+        var result = await _flagValueMlService.GetByLanguageCodePaginatedAsync(LanguageCode, pagination);
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("language/{languageCode}/flags")]
-    public async Task<IActionResult> GetLanguageSpecificFlags(int languageCode)
+    [HttpGet("language/{LanguageCode}/flags")]
+    public async Task<IActionResult> GetLanguageSpecificFlags(int LanguageCode)
     {
-        var result = await _flagValueMlService.GetLanguageSpecificFlagsAsync(languageCode);
+        var result = await _flagValueMlService.GetLanguageSpecificFlagsAsync(LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("flag-code/{flagCode}/language/{languageCode}")]
-    public async Task<IActionResult> GetByFlagCodeAndLanguage(int flagCode, int languageCode)
+    [HttpGet("flag-code/{flagCode}/language/{LanguageCode}")]
+    public async Task<IActionResult> GetByFlagCodeAndLanguage(int flagCode, int LanguageCode)
     {
-        var result = await _flagValueMlService.GetByFlagCodeAndLanguageAsync(flagCode, languageCode);
+        var result = await _flagValueMlService.GetByFlagCodeAndLanguageAsync(flagCode, LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("flag-code/{flagCode}/language/{languageCode}/paginated")]
-    public async Task<IActionResult> GetByFlagCodeAndLanguagePaginated(int flagCode, int languageCode, [FromQuery] PaginationDto pagination)
+    [HttpGet("flag-code/{flagCode}/language/{LanguageCode}/paginated")]
+    public async Task<IActionResult> GetByFlagCodeAndLanguagePaginated(int flagCode, int LanguageCode, [FromQuery] PaginationDto pagination)
     {
-        var result = await _flagValueMlService.GetByFlagCodeAndLanguagePaginatedAsync(flagCode, languageCode, pagination);
+        var result = await _flagValueMlService.GetByFlagCodeAndLanguagePaginatedAsync(flagCode, LanguageCode, pagination);
         return StatusCode(result.StatusCode, result);
     }
 
@@ -144,10 +144,10 @@ public class FlagValueMlController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpDelete("language/{languageCode}")]
-    public async Task<IActionResult> DeleteTranslationsByLanguage(int languageCode)
+    [HttpDelete("language/{LanguageCode}")]
+    public async Task<IActionResult> DeleteTranslationsByLanguage(int LanguageCode)
     {
-        var result = await _flagValueMlService.DeleteTranslationsByLanguageAsync(languageCode);
+        var result = await _flagValueMlService.DeleteTranslationsByLanguageAsync(LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 
@@ -165,17 +165,17 @@ public class FlagValueMlController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("language/{languageCode}/missing")]
-    public async Task<IActionResult> GetMissingTranslations(int languageCode)
+    [HttpGet("language/{LanguageCode}/missing")]
+    public async Task<IActionResult> GetMissingTranslations(int LanguageCode)
     {
-        var result = await _flagValueMlService.GetMissingTranslationsAsync(languageCode);
+        var result = await _flagValueMlService.GetMissingTranslationsAsync(LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("validate/flag-value/{flagValueId}/language/{languageCode}")]
-    public async Task<IActionResult> ValidateTranslation(int flagValueId, int languageCode)
+    [HttpGet("validate/flag-value/{flagValueId}/language/{LanguageCode}")]
+    public async Task<IActionResult> ValidateTranslation(int flagValueId, int LanguageCode)
     {
-        var result = await _flagValueMlService.ValidateTranslationAsync(flagValueId, languageCode);
+        var result = await _flagValueMlService.ValidateTranslationAsync(flagValueId, LanguageCode);
         return StatusCode(result.StatusCode, result);
     }
 }

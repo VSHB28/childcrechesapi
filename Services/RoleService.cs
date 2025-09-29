@@ -23,8 +23,8 @@ public class RoleService : IRoleService
     {
         try
         {
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == id);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == id);
 
             if (role == null)
             {
@@ -45,7 +45,7 @@ public class RoleService : IRoleService
     {
         try
         {
-            var roles = await _unitOfWork.Repository<Mstrole>()
+            var roles = await _unitOfWork.Repository<MstRole>()
                 .GetAllAsync();
 
             var roleDtos = _mapper.Map<IEnumerable<RoleDto>>(roles);
@@ -69,18 +69,18 @@ public class RoleService : IRoleService
             }
 
             // Check if role name already exists
-            var existingRole = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.Rolename) && 
-                                         r.Rolename.ToLower() == createRoleDto.RoleName.ToLower());
+            var existingRole = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) && 
+                                         r.RoleName.ToLower() == createRoleDto.RoleName.ToLower());
 
             if (existingRole != null)
             {
                 return ApiResponseDto<RoleDto>.ErrorResponse("Role name already exists", 400);
             }
 
-            var role = _mapper.Map<Mstrole>(createRoleDto);
+            var role = _mapper.Map<MstRole>(createRoleDto);
             
-            await _unitOfWork.Repository<Mstrole>().AddAsync(role);
+            await _unitOfWork.Repository<MstRole>().AddAsync(role);
             await _unitOfWork.SaveChangesAsync();
 
             var roleDto = _mapper.Map<RoleDto>(role);
@@ -103,8 +103,8 @@ public class RoleService : IRoleService
                 return ApiResponseDto<RoleDto>.ErrorResponse("Role name is required", 400);
             }
 
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == id);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == id);
 
             if (role == null)
             {
@@ -112,10 +112,10 @@ public class RoleService : IRoleService
             }
 
             // Check if role name already exists (excluding current role)
-            var existingRole = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.Rolename) && 
-                                         r.Rolename.ToLower() == updateRoleDto.RoleName.ToLower() && 
-                                         r.Roleid != id);
+            var existingRole = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) && 
+                                         r.RoleName.ToLower() == updateRoleDto.RoleName.ToLower() && 
+                                         r.RoleId != id);
 
             if (existingRole != null)
             {
@@ -124,7 +124,7 @@ public class RoleService : IRoleService
 
             _mapper.Map(updateRoleDto, role);
             
-            _unitOfWork.Repository<Mstrole>().Update(role);
+            _unitOfWork.Repository<MstRole>().Update(role);
             await _unitOfWork.SaveChangesAsync();
 
             var roleDto = _mapper.Map<RoleDto>(role);
@@ -141,8 +141,8 @@ public class RoleService : IRoleService
     {
         try
         {
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == id);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == id);
 
             if (role == null)
             {
@@ -150,15 +150,15 @@ public class RoleService : IRoleService
             }
 
             // Check if role is being used by any users
-            var usersWithRole = await _unitOfWork.Repository<Tbluser>()
-                .GetByConditionAsync(u => u.Roleid == id);
+            var usersWithRole = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.RoleId == id);
 
             if (usersWithRole != null)
             {
                 return ApiResponseDto<bool>.ErrorResponse("Cannot delete role as it is assigned to users", 400);
             }
 
-            _unitOfWork.Repository<Mstrole>().Delete(role);
+            _unitOfWork.Repository<MstRole>().Delete(role);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Role deleted successfully");
@@ -174,8 +174,8 @@ public class RoleService : IRoleService
     {
         try
         {
-            var roles = await _unitOfWork.Repository<Mstrole>()
-                .GetAllByConditionAsync(r => r.Isactive == true);
+            var roles = await _unitOfWork.Repository<MstRole>()
+                .GetAllByConditionAsync(r => r.IsActive == true);
 
             var roleDtos = _mapper.Map<IEnumerable<RoleDto>>(roles);
             return ApiResponseDto<IEnumerable<RoleDto>>.SuccessResponse(roleDtos, "Active roles retrieved successfully");
@@ -187,13 +187,13 @@ public class RoleService : IRoleService
         }
     }
 
-    public async Task<ApiResponseDto<RoleMenuAssignmentDto>> GetRoleMenuAssignmentsAsync(int roleId)
+    public async Task<ApiResponseDto<RoleMenuAssignmentDto>> GetRoleMenuAssignmentsAsync(int RoleId)
     {
         try
         {
             // Get the role
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == roleId);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == RoleId);
 
             if (role == null)
             {
@@ -201,39 +201,39 @@ public class RoleService : IRoleService
             }
 
             // Get all menus
-            var allMenus = await _unitOfWork.Repository<Mstmenu>()
+            var allMenus = await _unitOfWork.Repository<MstMenu>()
                 .GetAllAsync();
 
             // Get current role-menu assignments
-            var roleMenus = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetAllByConditionAsync(rm => rm.Roleid == roleId);
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId);
 
             var menuPermissions = new List<MenuPermissionDto>();
 
             foreach (var menu in allMenus)
             {
-                var roleMenu = roleMenus.FirstOrDefault(rm => rm.Menuid == menu.Menuid);
+                var roleMenu = roleMenus.FirstOrDefault(rm => rm.MenuId == menu.MenuId);
                 
                 menuPermissions.Add(new MenuPermissionDto
                 {
-                    MenuId = menu.Menuid,
-                    MenuName = menu.Menuname,
-                    MenuUrl = menu.Menuurl,
-                    MenuIcon = menu.Menuicon,
-                    DisplayOrder = menu.Displayorder,
-                    ParentMenuId = menu.Parentmenuid,
+                    MenuId = menu.MenuId,
+                    MenuName = menu.MenuName,
+                    MenuUrl = menu.MenuUrl,
+                    MenuIcon = menu.MenuIcon,
+                    DisplayOrder = menu.DisplayOrder,
+                    ParentMenuId = menu.ParentMenuId,
                     IsAssigned = roleMenu != null,
-                    CanView = roleMenu?.Canview ?? false,
-                    CanCreate = roleMenu?.Cancreate ?? false,
-                    CanEdit = roleMenu?.Canedit ?? false,
-                    CanDelete = roleMenu?.Candelete ?? false
+                    CanView = roleMenu?.CanView ?? false,
+                    CanCreate = roleMenu?.CanCreate ?? false,
+                    CanEdit = roleMenu?.CanEdit ?? false,
+                    CanDelete = roleMenu?.CanDelete ?? false
                 });
             }
 
             var result = new RoleMenuAssignmentDto
             {
-                RoleId = roleId,
-                RoleName = role.Rolename,
+                RoleId = RoleId,
+                RoleName = role.RoleName,
                 MenuPermissions = menuPermissions
             };
 
@@ -241,7 +241,7 @@ public class RoleService : IRoleService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving role menu assignments for role ID {RoleId}", roleId);
+            _logger.LogError(ex, "Error retrieving role menu assignments for role ID {RoleId}", RoleId);
             return ApiResponseDto<RoleMenuAssignmentDto>.ErrorResponse("An error occurred while retrieving role menu assignments");
         }
     }
@@ -251,8 +251,8 @@ public class RoleService : IRoleService
         try
         {
             // Validate role exists
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == assignmentDto.RoleId);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == assignmentDto.RoleId);
 
             if (role == null)
             {
@@ -260,39 +260,39 @@ public class RoleService : IRoleService
             }
 
             // Remove existing assignments for this role
-            var existingAssignments = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetAllByConditionAsync(rm => rm.Roleid == assignmentDto.RoleId);
+            var existingAssignments = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == assignmentDto.RoleId);
 
             foreach (var existing in existingAssignments)
             {
-                _unitOfWork.Repository<Tblrolemenu>().Delete(existing);
+                _unitOfWork.Repository<TblRoleMenu>().Delete(existing);
             }
 
             // Add new assignments
             foreach (var menuAssignment in assignmentDto.MenuAssignments)
             {
                 // Validate menu exists
-                var menu = await _unitOfWork.Repository<Mstmenu>()
-                    .GetByConditionAsync(m => m.Menuid == menuAssignment.MenuId);
+                var menu = await _unitOfWork.Repository<MstMenu>()
+                    .GetByConditionAsync(m => m.MenuId == menuAssignment.MenuId);
 
                 if (menu == null)
                 {
                     return ApiResponseDto<bool>.ErrorResponse($"Menu with ID {menuAssignment.MenuId} not found", 404);
                 }
 
-                var roleMenu = new Tblrolemenu
+                var roleMenu = new TblRoleMenu
                 {
-                    Roleid = assignmentDto.RoleId,
-                    Menuid = menuAssignment.MenuId,
-                    Canview = menuAssignment.CanView,
-                    Cancreate = menuAssignment.CanCreate,
-                    Canedit = menuAssignment.CanEdit,
-                    Candelete = menuAssignment.CanDelete,
-                    Createdat = DateOnly.FromDateTime(DateTime.UtcNow),
-                    Createdby = 1 // TODO: Get current user ID
+                    RoleId = assignmentDto.RoleId,
+                    MenuId = menuAssignment.MenuId,
+                    CanView = menuAssignment.CanView,
+                    CanCreate = menuAssignment.CanCreate,
+                    CanEdit = menuAssignment.CanEdit,
+                    CanDelete = menuAssignment.CanDelete,
+                    CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
+                    CreatedBy = 1 // TODO: Get current user ID
                 };
 
-                await _unitOfWork.Repository<Tblrolemenu>().AddAsync(roleMenu);
+                await _unitOfWork.Repository<TblRoleMenu>().AddAsync(roleMenu);
             }
 
             await _unitOfWork.SaveChangesAsync();
@@ -306,13 +306,13 @@ public class RoleService : IRoleService
         }
     }
 
-    public async Task<ApiResponseDto<bool>> UpdateRoleMenuPermissionsAsync(int roleId, List<MenuAssignmentDto> menuAssignments)
+    public async Task<ApiResponseDto<bool>> UpdateRoleMenuPermissionsAsync(int RoleId, List<MenuAssignmentDto> menuAssignments)
     {
         try
         {
             // Validate role exists
-            var role = await _unitOfWork.Repository<Mstrole>()
-                .GetByConditionAsync(r => r.Roleid == roleId);
+            var role = await _unitOfWork.Repository<MstRole>()
+                .GetByConditionAsync(r => r.RoleId == RoleId);
 
             if (role == null)
             {
@@ -321,37 +321,37 @@ public class RoleService : IRoleService
 
             foreach (var menuAssignment in menuAssignments)
             {
-                var existingRoleMenu = await _unitOfWork.Repository<Tblrolemenu>()
-                    .GetByConditionAsync(rm => rm.Roleid == roleId && rm.Menuid == menuAssignment.MenuId);
+                var existingRoleMenu = await _unitOfWork.Repository<TblRoleMenu>()
+                    .GetByConditionAsync(rm => rm.RoleId == RoleId && rm.MenuId == menuAssignment.MenuId);
 
                 if (existingRoleMenu != null)
                 {
                     // Update existing assignment
-                    existingRoleMenu.Canview = menuAssignment.CanView;
-                    existingRoleMenu.Cancreate = menuAssignment.CanCreate;
-                    existingRoleMenu.Canedit = menuAssignment.CanEdit;
-                    existingRoleMenu.Candelete = menuAssignment.CanDelete;
-                    existingRoleMenu.Updatedat = DateOnly.FromDateTime(DateTime.UtcNow);
-                    existingRoleMenu.Updatedby = 1; // TODO: Get current user ID
+                    existingRoleMenu.CanView = menuAssignment.CanView;
+                    existingRoleMenu.CanCreate = menuAssignment.CanCreate;
+                    existingRoleMenu.CanEdit = menuAssignment.CanEdit;
+                    existingRoleMenu.CanDelete = menuAssignment.CanDelete;
+                    existingRoleMenu.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+                    existingRoleMenu.UpdatedBy = 1; // TODO: Get current user ID
 
-                    _unitOfWork.Repository<Tblrolemenu>().Update(existingRoleMenu);
+                    _unitOfWork.Repository<TblRoleMenu>().Update(existingRoleMenu);
                 }
                 else
                 {
                     // Create new assignment
-                    var newRoleMenu = new Tblrolemenu
+                    var newRoleMenu = new TblRoleMenu
                     {
-                        Roleid = roleId,
-                        Menuid = menuAssignment.MenuId,
-                        Canview = menuAssignment.CanView,
-                        Cancreate = menuAssignment.CanCreate,
-                        Canedit = menuAssignment.CanEdit,
-                        Candelete = menuAssignment.CanDelete,
-                        Createdat = DateOnly.FromDateTime(DateTime.UtcNow),
-                        Createdby = 1 // TODO: Get current user ID
+                        RoleId = RoleId,
+                        MenuId = menuAssignment.MenuId,
+                        CanView = menuAssignment.CanView,
+                        CanCreate = menuAssignment.CanCreate,
+                        CanEdit = menuAssignment.CanEdit,
+                        CanDelete = menuAssignment.CanDelete,
+                        CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
+                        CreatedBy = 1 // TODO: Get current user ID
                     };
 
-                    await _unitOfWork.Repository<Tblrolemenu>().AddAsync(newRoleMenu);
+                    await _unitOfWork.Repository<TblRoleMenu>().AddAsync(newRoleMenu);
                 }
             }
 
@@ -361,31 +361,31 @@ public class RoleService : IRoleService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating role menu permissions for role ID {RoleId}", roleId);
+            _logger.LogError(ex, "Error updating role menu permissions for role ID {RoleId}", RoleId);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while updating role menu permissions");
         }
     }
 
-    public async Task<ApiResponseDto<bool>> RemoveMenuFromRoleAsync(int roleId, int menuId)
+    public async Task<ApiResponseDto<bool>> RemoveMenuFromRoleAsync(int RoleId, int MenuId)
     {
         try
         {
-            var roleMenu = await _unitOfWork.Repository<Tblrolemenu>()
-                .GetByConditionAsync(rm => rm.Roleid == roleId && rm.Menuid == menuId);
+            var roleMenu = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetByConditionAsync(rm => rm.RoleId == RoleId && rm.MenuId == MenuId);
 
             if (roleMenu == null)
             {
                 return ApiResponseDto<bool>.ErrorResponse("Role menu assignment not found", 404);
             }
 
-            _unitOfWork.Repository<Tblrolemenu>().Delete(roleMenu);
+            _unitOfWork.Repository<TblRoleMenu>().Delete(roleMenu);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Menu removed from role successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error removing menu ID {MenuId} from role ID {RoleId}", menuId, roleId);
+            _logger.LogError(ex, "Error removing menu ID {MenuId} from role ID {RoleId}", MenuId, RoleId);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while removing menu from role");
         }
     }

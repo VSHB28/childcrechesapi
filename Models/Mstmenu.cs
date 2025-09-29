@@ -3,33 +3,29 @@ using System.Collections.Generic;
 
 namespace ChildApp_BRD.Models;
 
-public partial class Mstmenu
+public partial class MstMenu
 {
-    public int Menuid { get; set; }
+    public int MenuId { get; set; }
 
-    public string? Menuname { get; set; }
+    public string? MenuName { get; set; }
 
-    public string? Menuurl { get; set; }
+    public string? MenuUrl { get; set; }
 
-    public string? Menuicon { get; set; }
+    public string? MenuIcon { get; set; }
 
-    public int? Displayorder { get; set; }
+    public int? DisplayOrder { get; set; }
 
-    public int? Parentmenuid { get; set; }
+    public int? ParentMenuId { get; set; }
 
-    public bool? Isactive { get; set; }
+    public bool? IsActive { get; set; }
 
-    public DateOnly Createdat { get; set; }
+    public DateOnly? CreatedAt { get; set; }
 
-    public decimal Createdby { get; set; }
+    public decimal? CreatedBy { get; set; }
 
-    public DateOnly? Updatedat { get; set; }
+    public DateOnly? UpdatedAt { get; set; }
 
-    public decimal? Updatedby { get; set; }
+    public decimal? UpdatedBy { get; set; }
 
-    public virtual ICollection<Mstmenu> InverseParentmenu { get; set; } = new List<Mstmenu>();
-
-    public virtual Mstmenu? Parentmenu { get; set; }
-
-    public virtual ICollection<Tblrolemenu> Tblrolemenus { get; set; } = new List<Tblrolemenu>();
+    public virtual ICollection<TblRoleMenu> TblRoleMenus { get; set; } = new List<TblRoleMenu>();
 }

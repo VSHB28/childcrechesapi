@@ -115,12 +115,12 @@ public class RolesController : ControllerBase
     /// <summary>
     /// Get role menu assignments
     /// </summary>
-    /// <param name="roleId">Role ID</param>
+    /// <param name="RoleId">Role ID</param>
     /// <returns>Role menu assignment details</returns>
-    [HttpGet("{roleId}/menus")]
-    public async Task<ActionResult<ApiResponseDto<RoleMenuAssignmentDto>>> GetRoleMenuAssignments(int roleId)
+    [HttpGet("{RoleId}/menus")]
+    public async Task<ActionResult<ApiResponseDto<RoleMenuAssignmentDto>>> GetRoleMenuAssignments(int RoleId)
     {
-        var result = await _roleService.GetRoleMenuAssignmentsAsync(roleId);
+        var result = await _roleService.GetRoleMenuAssignmentsAsync(RoleId);
         return StatusCode(result.StatusCode, result);
     }
 
@@ -139,26 +139,26 @@ public class RolesController : ControllerBase
     /// <summary>
     /// Update specific role menu permissions
     /// </summary>
-    /// <param name="roleId">Role ID</param>
+    /// <param name="RoleId">Role ID</param>
     /// <param name="menuAssignments">Menu assignment updates</param>
     /// <returns>Success status</returns>
-    [HttpPut("{roleId}/menus")]
-    public async Task<ActionResult<ApiResponseDto<bool>>> UpdateRoleMenuPermissions(int roleId, [FromBody] List<MenuAssignmentDto> menuAssignments)
+    [HttpPut("{RoleId}/menus")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> UpdateRoleMenuPermissions(int RoleId, [FromBody] List<MenuAssignmentDto> menuAssignments)
     {
-        var result = await _roleService.UpdateRoleMenuPermissionsAsync(roleId, menuAssignments);
+        var result = await _roleService.UpdateRoleMenuPermissionsAsync(RoleId, menuAssignments);
         return StatusCode(result.StatusCode, result);
     }
 
     /// <summary>
     /// Remove a specific menu from a role
     /// </summary>
-    /// <param name="roleId">Role ID</param>
-    /// <param name="menuId">Menu ID</param>
+    /// <param name="RoleId">Role ID</param>
+    /// <param name="MenuId">Menu ID</param>
     /// <returns>Success status</returns>
-    [HttpDelete("{roleId}/menus/{menuId}")]
-    public async Task<ActionResult<ApiResponseDto<bool>>> RemoveMenuFromRole(int roleId, int menuId)
+    [HttpDelete("{RoleId}/menus/{MenuId}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> RemoveMenuFromRole(int RoleId, int MenuId)
     {
-        var result = await _roleService.RemoveMenuFromRoleAsync(roleId, menuId);
+        var result = await _roleService.RemoveMenuFromRoleAsync(RoleId, MenuId);
         return StatusCode(result.StatusCode, result);
     }
 }

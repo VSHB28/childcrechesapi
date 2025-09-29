@@ -115,23 +115,23 @@ public class UsersController : ControllerBase
     /// <summary>
     /// Get users by role
     /// </summary>
-    /// <param name="roleId">Role ID</param>
+    /// <param name="RoleId">Role ID</param>
     /// <returns>List of users in the specified role</returns>
-    [HttpGet("by-role/{roleId}")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<UserDto>>>> GetUsersByRole(int roleId)
+    [HttpGet("by-role/{RoleId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<UserDto>>>> GetUsersByRole(int RoleId)
     {
-        var result = await _userService.GetUsersByRoleAsync(roleId);
+        var result = await _userService.GetUsersByRoleAsync(RoleId);
         return StatusCode(result.StatusCode, result);
     }
 
     /// <summary>
     /// Change user password
     /// </summary>
-    /// <param name="userId">User ID</param>
+    /// <param name="UserId">User ID</param>
     /// <param name="changePasswordDto">Password change data</param>
     /// <returns>Success status</returns>
-    [HttpPost("{userId}/change-password")]
-    public async Task<ActionResult<ApiResponseDto<bool>>> ChangePassword(int userId, ChangePasswordDto changePasswordDto)
+    [HttpPost("{UserId}/change-password")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> ChangePassword(int UserId, ChangePasswordDto changePasswordDto)
     {
         if (!ModelState.IsValid)
         {
@@ -144,7 +144,7 @@ public class UsersController : ControllerBase
             return BadRequest(errorResponse);
         }
 
-        var result = await _userService.ChangePasswordAsync(userId, changePasswordDto);
+        var result = await _userService.ChangePasswordAsync(UserId, changePasswordDto);
         return StatusCode(result.StatusCode, result);
     }
 }
