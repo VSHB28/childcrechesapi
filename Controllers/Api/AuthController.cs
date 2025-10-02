@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
 
-namespace ChildApp_BRD.Controllers.Api;
+namespace ChildCreches.Controllers.Api;
 
 [ApiController]
 [Route("api/[controller]")]

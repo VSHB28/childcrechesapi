@@ -1,6 +1,6 @@
-using ChildApp_BRD.Interfaces;
+using ChildCreches.Interfaces;
 
-namespace ChildApp_BRD.Services;
+namespace ChildCreches.Services;
 
 public class EmailService : IEmailService
 {

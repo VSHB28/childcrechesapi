@@ -1,10 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using ChildApp_BRD.Models;
+using ChildCreches.Models;
 using Microsoft.IdentityModel.Tokens;
 
-namespace ChildApp_BRD.Utils;
+namespace ChildCreches.Utils;
 
 public class JwtHelper
 {

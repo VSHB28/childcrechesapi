@@ -1,4 +1,4 @@
-namespace ChildApp_BRD.DTOs;
+namespace ChildCreches.DTOs;
 
 /// <summary>
 /// DTO for User Geography mapping

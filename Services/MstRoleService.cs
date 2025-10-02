@@ -1,10 +1,10 @@
 using AutoMapper;
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
-using ChildApp_BRD.Models;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
+using ChildCreches.Models;
 using Microsoft.Extensions.Logging;
 
-namespace ChildApp_BRD.Services;
+namespace ChildCreches.Services;
 
 /// <summary>
 /// Service for Master Role operations

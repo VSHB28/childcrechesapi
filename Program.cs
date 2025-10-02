@@ -1,10 +1,10 @@
-using ChildApp_BRD.Data;
-using ChildApp_BRD.Middleware;
-using ChildApp_BRD.Interfaces;
-using ChildApp_BRD.Services;
-using ChildApp_BRD.Repositories;
-using ChildApp_BRD.Mapping;
-using ChildApp_BRD.Utils;
+using ChildCreches.Data;
+using ChildCreches.Middleware;
+using ChildCreches.Interfaces;
+using ChildCreches.Services;
+using ChildCreches.Repositories;
+using ChildCreches.Mapping;
+using ChildCreches.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,4 @@
-namespace ChildApp_BRD.Utils;
+namespace ChildCreches.Utils;
 
 public static class OtpHelper
 {

@@ -1,10 +1,10 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging;
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
-using ChildApp_BRD.Models;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
+using ChildCreches.Models;
 
-namespace ChildApp_BRD.Services;
+namespace ChildCreches.Services;
 
 public class RoleService : IRoleService
 {

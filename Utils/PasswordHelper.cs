@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ChildApp_BRD.Utils;
+namespace ChildCreches.Utils;
 
 public static class PasswordHelper
 {

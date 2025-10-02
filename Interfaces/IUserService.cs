@@ -1,7 +1,7 @@
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Models;
+using ChildCreches.DTOs;
+using ChildCreches.Models;
 
-namespace ChildApp_BRD.Interfaces;
+namespace ChildCreches.Interfaces;
 
 public interface IUserService
 {

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ChildApp_BRD.DTOs;
+namespace ChildCreches.DTOs;
 
 // Step 1: Initial registration with basic info
 public class InitialRegistrationDto

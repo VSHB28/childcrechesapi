@@ -1,6 +1,6 @@
-using ChildApp_BRD.DTOs;
+using ChildCreches.DTOs;
 
-namespace ChildApp_BRD.Interfaces;
+namespace ChildCreches.Interfaces;
 
 /// <summary>
 /// Interface for Master Menu Service - Handles application menu management

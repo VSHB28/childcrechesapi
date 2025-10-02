@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ChildApp_BRD.Models;
+namespace ChildCreches.Models;
 
 public partial class TblUser
 {

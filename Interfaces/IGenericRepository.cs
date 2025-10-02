@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace ChildApp_BRD.Interfaces;
+namespace ChildCreches.Interfaces;
 
 public interface IGenericRepository<T> where T : class
 {

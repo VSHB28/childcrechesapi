@@ -1,8 +1,8 @@
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ChildApp_BRD.Controllers.Api;
+namespace ChildCreches.Controllers.Api;
 
 /// <summary>
 /// API Controller for Master Menu operations

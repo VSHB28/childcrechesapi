@@ -1,4 +1,4 @@
-namespace ChildApp_BRD.Interfaces;
+namespace ChildCreches.Interfaces;
 
 public interface IUnitOfWork : IDisposable
 {

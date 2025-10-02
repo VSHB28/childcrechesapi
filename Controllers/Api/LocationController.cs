@@ -1,9 +1,9 @@
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ChildApp_BRD.Controllers.Api;
+namespace ChildCreches.Controllers.Api;
 
 /// <summary>
 /// Location Controller - Manages geographical hierarchy (States, Districts, Blocks, GPs) with full CRUD operations

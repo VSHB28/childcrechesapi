@@ -1,4 +1,4 @@
-namespace ChildApp_BRD.DTOs;
+namespace ChildCreches.DTOs;
 
 /// <summary>
 /// Pagination request DTO

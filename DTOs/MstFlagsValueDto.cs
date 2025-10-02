@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace ChildApp_BRD.DTOs
+namespace ChildCreches.DTOs
 {
     public class MstFlagsValueDto
     {

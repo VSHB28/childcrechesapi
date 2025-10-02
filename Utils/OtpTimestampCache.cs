@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ChildApp_BRD.Utils;
+namespace ChildCreches.Utils;
 
 /// <summary>
 /// Cache for storing OTP creation timestamps with proper DateTime precision

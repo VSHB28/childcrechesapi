@@ -1,8 +1,8 @@
-using ChildApp_BRD.Data;
-using ChildApp_BRD.Interfaces;
+using ChildCreches.Data;
+using ChildCreches.Interfaces;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace ChildApp_BRD.Repositories;
+namespace ChildCreches.Repositories;
 
 public class UnitOfWork : IUnitOfWork
 {

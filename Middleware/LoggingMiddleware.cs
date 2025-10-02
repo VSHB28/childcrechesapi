@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace ChildApp_BRD.Middleware
+namespace ChildCreches.Middleware
 {
     public class LoggingMiddleware
     {

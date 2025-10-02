@@ -1,6 +1,6 @@
-using ChildApp_BRD.DTOs;
+using ChildCreches.DTOs;
 
-namespace ChildApp_BRD.Interfaces;
+namespace ChildCreches.Interfaces;
 
 public interface IFlagValueService
 {

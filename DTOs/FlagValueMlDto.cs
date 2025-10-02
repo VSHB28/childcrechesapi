@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ChildApp_BRD.DTOs;
+namespace ChildCreches.DTOs;
 
 public class FlagValueMlDto
 {

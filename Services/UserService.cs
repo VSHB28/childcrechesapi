@@ -1,12 +1,12 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging;
-using ChildApp_BRD.DTOs;
-using ChildApp_BRD.Interfaces;
-using ChildApp_BRD.Models;
-using ChildApp_BRD.Utils;
+using ChildCreches.DTOs;
+using ChildCreches.Interfaces;
+using ChildCreches.Models;
+using ChildCreches.Utils;
 using Microsoft.EntityFrameworkCore;
 
-namespace ChildApp_BRD.Services;
+namespace ChildCreches.Services;
 
 public class UserService : IUserService
 {

@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
-using ChildApp_BRD.Data;
-using ChildApp_BRD.Interfaces;
+using ChildCreches.Data;
+using ChildCreches.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace ChildApp_BRD.Repositories;
+namespace ChildCreches.Repositories;
 
 public class GenericRepository<T> : IGenericRepository<T> where T : class
 {

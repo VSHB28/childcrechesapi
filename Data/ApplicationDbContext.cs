@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using ChildApp_BRD.Models;
+using ChildCreches.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace ChildApp_BRD.Data;
+namespace ChildCreches.Data;
 
 public partial class ApplicationDbContext : DbContext
 {
