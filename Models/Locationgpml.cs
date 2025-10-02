@@ -9,9 +9,9 @@ public partial class LocationGpMl
 
     public string? GpName { get; set; }
 
-    public int? LanguageCode { get; set; }
+    public int? Languagecode { get; set; }
 
-    public int? VillageId { get; set; }
+    public int? GpId { get; set; }
 
     public int? BlockId { get; set; }
 

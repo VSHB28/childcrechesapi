@@ -9,7 +9,7 @@ public partial class LocationBlocksMl
 
     public string? BlockName { get; set; }
 
-    public int? LanguageCode { get; set; }
+    public int? Languagecode { get; set; }
 
     public int? BlockId { get; set; }
 

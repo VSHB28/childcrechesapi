@@ -21,7 +21,7 @@ public partial class MstMenu
 
     public DateOnly? CreatedAt { get; set; }
 
-    public decimal? CreatedBy { get; set; }
+    public decimal? Createdby { get; set; }
 
     public DateOnly? UpdatedAt { get; set; }
 

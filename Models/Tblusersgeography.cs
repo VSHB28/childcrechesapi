@@ -15,7 +15,7 @@ public partial class TblUsersGeography
 
     public int? BlockId { get; set; }
 
-    public int? GpId { get; set; }
+    public int GpId { get; set; }
 
     public int VillageId { get; set; }
 
@@ -25,7 +25,7 @@ public partial class TblUsersGeography
 
     public DateOnly? CreatedAt { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? Createdby { get; set; }
 
     public DateOnly? UpdatedAt { get; set; }
 

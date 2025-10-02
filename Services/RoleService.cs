@@ -289,7 +289,7 @@ public class RoleService : IRoleService
                     CanEdit = menuAssignment.CanEdit,
                     CanDelete = menuAssignment.CanDelete,
                     CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
-                    CreatedBy = 1 // TODO: Get current user ID
+                    Createdby = 1 // TODO: Get current user ID
                 };
 
                 await _unitOfWork.Repository<TblRoleMenu>().AddAsync(roleMenu);
@@ -348,7 +348,7 @@ public class RoleService : IRoleService
                         CanEdit = menuAssignment.CanEdit,
                         CanDelete = menuAssignment.CanDelete,
                         CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
-                        CreatedBy = 1 // TODO: Get current user ID
+                        Createdby = 1 // TODO: Get current user ID
                     };
 
                     await _unitOfWork.Repository<TblRoleMenu>().AddAsync(newRoleMenu);

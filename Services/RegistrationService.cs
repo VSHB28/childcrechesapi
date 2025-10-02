@@ -44,7 +44,7 @@ public class RegistrationService : IRegistrationService
             }
 
             // Check if there's already a pending registration
-            var existingPending = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var existingPending = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == registrationDto.Email);
 
             if (existingPending != null)
@@ -57,12 +57,12 @@ public class RegistrationService : IRegistrationService
                 }
 
                 // Remove expired registration and clean up cache
-                _unitOfWork.Repository<TblPendingRegistrationId>().Delete(existingPending);
+                _unitOfWork.Repository<TblPendingRegistration>().Delete(existingPending);
                 OtpTimestampCache.RemoveOtpTimestamp(registrationDto.Email);
             }
 
             // Create new pending registration
-            var pendingRegistration = _mapper.Map<TblPendingRegistrationId>(registrationDto);
+            var pendingRegistration = _mapper.Map<TblPendingRegistration>(registrationDto);
             
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(registrationDto.Password);
@@ -100,7 +100,7 @@ public class RegistrationService : IRegistrationService
                     "Failed to send OTP. Please try again.", 500);
             }
 
-            await _unitOfWork.Repository<TblPendingRegistrationId>().AddAsync(pendingRegistration);
+            await _unitOfWork.Repository<TblPendingRegistration>().AddAsync(pendingRegistration);
             await _unitOfWork.SaveChangesAsync();
 
             var response = new InitialRegistrationResponseDto
@@ -124,7 +124,7 @@ public class RegistrationService : IRegistrationService
     {
         try
         {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == validateOtpDto.Email);
 
             if (pendingRegistration == null)
@@ -135,7 +135,7 @@ public class RegistrationService : IRegistrationService
             // Check if OTP has expired
             if (OtpHelper.IsOtpExpired(validateOtpDto.Email, OTP_EXPIRY_MINUTES))
             {
-                _unitOfWork.Repository<TblPendingRegistrationId>().Delete(pendingRegistration);
+                _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
                 await _unitOfWork.SaveChangesAsync();
                 OtpTimestampCache.RemoveOtpTimestamp(validateOtpDto.Email); // Clean up cache
                 return ApiResponseDto<OtpValidationResponseDto>.ErrorResponse("OTP has expired. Please restart registration.", 400);
@@ -156,7 +156,7 @@ public class RegistrationService : IRegistrationService
             if (isValidMobile)
                 pendingRegistration.OtpMobile = null;
 
-            _unitOfWork.Repository<TblPendingRegistrationId>().Update(pendingRegistration);
+            _unitOfWork.Repository<TblPendingRegistration>().Update(pendingRegistration);
             await _unitOfWork.SaveChangesAsync();
 
             var response = new OtpValidationResponseDto
@@ -179,7 +179,7 @@ public class RegistrationService : IRegistrationService
     {
         try
         {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == completeRegistrationDto.Email);
 
             if (pendingRegistration == null)
@@ -196,7 +196,7 @@ public class RegistrationService : IRegistrationService
             // Check if registration has expired
             if (OtpHelper.IsOtpExpired(completeRegistrationDto.Email, OTP_EXPIRY_MINUTES))
             {
-                _unitOfWork.Repository<TblPendingRegistrationId>().Delete(pendingRegistration);
+                _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
                 await _unitOfWork.SaveChangesAsync();
                 OtpTimestampCache.RemoveOtpTimestamp(completeRegistrationDto.Email); // Clean up cache
                 return ApiResponseDto<UserDto>.ErrorResponse("Registration has expired. Please restart registration.", 400);
@@ -207,7 +207,7 @@ public class RegistrationService : IRegistrationService
             {
                 Email = pendingRegistration.Email,
                 UserName = pendingRegistration.UserName ?? string.Empty,
-                MobileNumber = pendingRegistration.MobileNumber,
+                MobileNumber = pendingRegistration.MobileNumber?.ToString(),
                 PasswordHash = pendingRegistration.PasswordHash,
                 Salt = pendingRegistration.Salt ?? string.Empty,
                 PatnerId = (int?)completeRegistrationDto.PatnerId,
@@ -217,13 +217,13 @@ public class RegistrationService : IRegistrationService
                 IsActive = true,
                 IsOtpUsed = false,
                 CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
-                CreatedBy = 1 // System user
+                Createdby = 1 // System user
             };
 
             await _unitOfWork.Repository<TblUser>().AddAsync(user);
             
             // Remove from pending registration and clean up cache
-            _unitOfWork.Repository<TblPendingRegistrationId>().Delete(pendingRegistration);
+            _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
             OtpTimestampCache.RemoveOtpTimestamp(completeRegistrationDto.Email);
             
             await _unitOfWork.SaveChangesAsync();
@@ -245,7 +245,7 @@ public class RegistrationService : IRegistrationService
     {
         try
         {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == email);
 
             if (pendingRegistration == null)
@@ -267,7 +267,7 @@ public class RegistrationService : IRegistrationService
     {
         try
         {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == email);
 
             if (pendingRegistration == null)
@@ -288,7 +288,7 @@ public class RegistrationService : IRegistrationService
             {
                 pendingRegistration.OtpMobile = (int?)newOtp;
                 otpSent = await _smsService.SendOtpSmsAsync(
-                    pendingRegistration.MobileNumber ?? string.Empty, 
+                    pendingRegistration.MobileNumber?.ToString() ?? string.Empty, 
                     newOtp.ToString(), 
                     pendingRegistration.UserName ?? "User");
             }
@@ -300,10 +300,10 @@ public class RegistrationService : IRegistrationService
 
             // Update creation time to extend expiry and cache timestamp
             var now = DateTime.UtcNow;
-            pendingRegistration.CreatedAt = DateOnly.FromDateTime(now);
+            pendingRegistration.CreatedAt = now;
             OtpTimestampCache.SetOtpTimestamp(email, now);
             
-            _unitOfWork.Repository<TblPendingRegistrationId>().Update(pendingRegistration);
+            _unitOfWork.Repository<TblPendingRegistration>().Update(pendingRegistration);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, $"OTP resent successfully via {otpMethod}");
@@ -319,7 +319,7 @@ public class RegistrationService : IRegistrationService
     {
         try
         {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistrationId>()
+            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == email);
 
             if (pendingRegistration == null)
@@ -327,7 +327,7 @@ public class RegistrationService : IRegistrationService
                 return ApiResponseDto<bool>.ErrorResponse("No pending registration found", 404);
             }
 
-            _unitOfWork.Repository<TblPendingRegistrationId>().Delete(pendingRegistration);
+            _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
             await _unitOfWork.SaveChangesAsync();
 
             return ApiResponseDto<bool>.SuccessResponse(true, "Registration cancelled successfully");

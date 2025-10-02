@@ -11,7 +11,7 @@ public partial class CenterStructure
 
     public string? CentreName { get; set; }
 
-    public int? PatnerId { get; set; }
+    public int? PartnerId { get; set; }
 
     public int? CentreRegionId { get; set; }
 
@@ -23,9 +23,9 @@ public partial class CenterStructure
 
     public int? BlockId { get; set; }
 
-    public int? VillageId { get; set; }
-
     public int? GpId { get; set; }
+
+    public int? VillageId { get; set; }
 
     public int? CenterSetting { get; set; }
 

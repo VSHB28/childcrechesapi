@@ -238,7 +238,7 @@ public class LocationService : ILocationService
 
             // Delete related translations first
             var translations = await _unitOfWork.Repository<LocationStatesMl>()
-                .GetAllByConditionAsync(t => t.StateId == id);
+                .GetAllByConditionAsync(t => t.Stateid == id);
 
             if (translations.Any())
             {
@@ -355,7 +355,7 @@ public class LocationService : ILocationService
         }
     }
 
-    public async Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId, PaginationDto pagination)
+        public async Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId, PaginationDto pagination)
     {
         try
         {
@@ -1136,7 +1136,7 @@ public class LocationService : ILocationService
             await _unitOfWork.SaveChangesAsync();
 
             // Handle translations - save to ML table
-            await SaveGpTranslationsAsync(newGp.VillageId, createDto.BlockId, block.DistrictId, district.StateId, createDto.Translations, createDto.GpName);
+            await SaveGpTranslationsAsync(newGp.GpId, createDto.BlockId, block.DistrictId, district.StateId, createDto.Translations, createDto.GpName);
 
             // Map back to DTO
             var resultDto = _mapper.Map<LocationGpDto>(newGp);
@@ -1165,7 +1165,7 @@ public class LocationService : ILocationService
             }
 
             var existingGp = await _unitOfWork.Repository<LocationGp>()
-                .GetByConditionAsync(g => g.VillageId == id);
+                .GetByConditionAsync(g => g.GpId == id);
 
             if (existingGp == null)
             {
@@ -1215,7 +1215,7 @@ public class LocationService : ILocationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating GP with ID {VillageId}", id);
+            _logger.LogError(ex, "Error updating GP with ID {GpId}", id);
             return ApiResponseDto<LocationGpDto>.ErrorResponse("An error occurred while updating the GP", 500);
         }
     }
@@ -1230,7 +1230,7 @@ public class LocationService : ILocationService
             }
 
             var gp = await _unitOfWork.Repository<LocationGp>()
-                .GetByConditionAsync(g => g.VillageId == id);
+                .GetByConditionAsync(g => g.GpId == id);
 
             if (gp == null)
             {
@@ -1239,7 +1239,7 @@ public class LocationService : ILocationService
 
             // Delete related translations first
             var translations = await _unitOfWork.Repository<LocationGpMl>()
-                .GetAllByConditionAsync(t => t.VillageId == id);
+                .GetAllByConditionAsync(t => t.GpId == id);
 
             if (translations.Any())
             {
@@ -1254,7 +1254,7 @@ public class LocationService : ILocationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting GP with ID {VillageId}", id);
+            _logger.LogError(ex, "Error deleting GP with ID {GpId}", id);
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while deleting the GP", 500);
         }
     }
@@ -1264,7 +1264,7 @@ public class LocationService : ILocationService
     {
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<LocationStatesMl>()
-            .GetAllByConditionAsync(t => t.StateId == StateId);
+            .GetAllByConditionAsync(t => t.Stateid == StateId);
 
         if (existingTranslations.Any())
         {
@@ -1277,8 +1277,8 @@ public class LocationService : ILocationService
         {
             var defaultTranslation = new LocationStatesMl
             {
-                StateId = StateId,
-                LanguageCode = DefaultLanguageCode,
+                Stateid = StateId,
+                Languagecode = DefaultLanguageCode,
                 StateName = defaultStateName
             };
             await _unitOfWork.Repository<LocationStatesMl>().AddAsync(defaultTranslation);
@@ -1288,7 +1288,7 @@ public class LocationService : ILocationService
         foreach (var translationDto in translations)
         {
             var translation = _mapper.Map<LocationStatesMl>(translationDto);
-            translation.StateId = StateId;
+            translation.Stateid = StateId;
             await _unitOfWork.Repository<LocationStatesMl>().AddAsync(translation);
         }
 
@@ -1314,7 +1314,7 @@ public class LocationService : ILocationService
             {
                 DistrictId = DistrictId,
                 StateId = StateId,
-                LanguageCode = DefaultLanguageCode,
+                Languagecode = DefaultLanguageCode,
                 DistrictName = defaultDistrictName
             };
             await _unitOfWork.Repository<LocationDistrictsMl>().AddAsync(defaultTranslation);
@@ -1351,7 +1351,7 @@ public class LocationService : ILocationService
             {
                 BlockId = BlockId,
                 DistrictId = DistrictId,
-                LanguageCode = DefaultLanguageCode,
+                Languagecode = DefaultLanguageCode,
                 BlockName = defaultBlockName
             };
             await _unitOfWork.Repository<LocationBlocksMl>().AddAsync(defaultTranslation);
@@ -1369,11 +1369,11 @@ public class LocationService : ILocationService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    private async Task SaveGpTranslationsAsync(int VillageId, int BlockId, int? DistrictId, int? StateId, List<LocationGpTranslationDto> translations, string defaultGpName)
+    private async Task SaveGpTranslationsAsync(int GpId, int BlockId, int? DistrictId, int? StateId, List<LocationGpTranslationDto> translations, string defaultGpName)
     {
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<LocationGpMl>()
-            .GetAllByConditionAsync(t => t.VillageId == VillageId);
+            .GetAllByConditionAsync(t => t.GpId == GpId);
 
         if (existingTranslations.Any())
         {
@@ -1386,9 +1386,9 @@ public class LocationService : ILocationService
         {
             var defaultTranslation = new LocationGpMl
             {
-                VillageId = VillageId,
+                GpId = GpId,
                 BlockId = BlockId,
-                LanguageCode = DefaultLanguageCode,
+                Languagecode = DefaultLanguageCode,
                 GpName = defaultGpName
             };
             await _unitOfWork.Repository<LocationGpMl>().AddAsync(defaultTranslation);
@@ -1398,7 +1398,7 @@ public class LocationService : ILocationService
         foreach (var translationDto in translations)
         {
             var translation = _mapper.Map<LocationGpMl>(translationDto);
-            translation.VillageId = VillageId;
+            translation.GpId = GpId;
             translation.BlockId = BlockId;
             await _unitOfWork.Repository<LocationGpMl>().AddAsync(translation);
         }

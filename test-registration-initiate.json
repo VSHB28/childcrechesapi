@@ -1,0 +1,7 @@
+{
+    "email": "test.user@example.com",
+    "userName": "TestUser123",
+    "phoneNumber": "+1234567890",
+    "password": "TestPassword123!",
+    "otpMethod": "email"
+}

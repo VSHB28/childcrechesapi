@@ -5,7 +5,7 @@ namespace ChildApp_BRD.Models;
 
 public partial class LocationGp
 {
-    public int VillageId { get; set; }
+    public int GpId { get; set; }
 
     public int? BlockId { get; set; }
 

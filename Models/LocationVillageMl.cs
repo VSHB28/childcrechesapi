@@ -5,17 +5,17 @@ namespace ChildApp_BRD.Models;
 
 public partial class LocationVillageMl
 {
-    public int Gptranslationid { get; set; }
+    public int Villagetranslationid { get; set; }
 
-    public string? GpName { get; set; }
+    public string? VillageName { get; set; }
 
-    public int? LanguageCode { get; set; }
+    public int? Languagecode { get; set; }
 
-    public int? GpId { get; set; }
+    public int? VillageId { get; set; }
 
     public int? BlockId { get; set; }
 
-    public int VillageId { get; set; }
+    public int GpId { get; set; }
 
     public virtual LocationBlock? Block { get; set; }
 

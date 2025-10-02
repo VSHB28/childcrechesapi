@@ -45,11 +45,15 @@ public partial class TblUser
 
     public DateOnly? CreatedAt { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? Createdby { get; set; }
 
     public DateOnly? UpdatedAt { get; set; }
 
     public int? UpdatedBy { get; set; }
+
+    public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
+
+    public virtual ICollection<OtpCache> OtpCaches { get; set; } = new List<OtpCache>();
 
     public virtual TblPatnerOrganitation? Patner { get; set; }
 

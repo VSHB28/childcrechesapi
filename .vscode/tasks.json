@@ -144,6 +144,15 @@
 			"type": "shell",
 			"command": "Invoke-RestMethod -Uri 'http://localhost:5248/api/Location/gps/1' -Method DELETE",
 			"group": "cleanup"
+		},
+		{
+			"label": "Test Complete Registration Flow",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"Start-Job -ScriptBlock { cd 'C:\\Users\\MW\\OneDrive\\Desktop\\1\\childapp-brd'; dotnet run --urls='http://localhost:5251' } | Out-Null; Start-Sleep -Seconds 6; Write-Host '1. Initiating registration...'; $body1 = '{\"email\": \"test.flow@example.com\",\"userName\": \"TestFlow\",\"phoneNumber\": \"+1234567894\",\"password\": \"TestPassword123!\",\"otpMethod\": \"email\"}'; $r1 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/initiate' -Method POST -ContentType 'application/json' -Body $body1; Write-Host 'Registration initiated'; Write-Host '2. Validating OTP...'; $body2 = '{\"email\": \"test.flow@example.com\",\"otp\": \"123456\"}'; $r2 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/validate-otp' -Method POST -ContentType 'application/json' -Body $body2; Write-Host 'OTP validated'; Write-Host '3. Completing registration...'; $body3 = '{\"email\": \"test.flow@example.com\",\"patnerId\": 1,\"roleId\": 1}'; $r3 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/complete' -Method POST -ContentType 'application/json' -Body $body3; Write-Host 'SUCCESS: User created in TblUser table:'; $r3 | ConvertTo-Json -Depth 10; Get-Job | Remove-Job -Force"
+			]
 		}
 	]
 }

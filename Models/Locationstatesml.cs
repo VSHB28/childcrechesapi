@@ -9,9 +9,9 @@ public partial class LocationStatesMl
 
     public string? StateName { get; set; }
 
-    public int? LanguageCode { get; set; }
+    public int? Languagecode { get; set; }
 
-    public int? StateId { get; set; }
+    public int? Stateid { get; set; }
 
     public virtual LocationState? State { get; set; }
 }

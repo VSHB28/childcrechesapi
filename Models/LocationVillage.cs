@@ -9,9 +9,9 @@ public partial class LocationVillage
 
     public int? GpId { get; set; }
 
-    public string? GpName { get; set; }
+    public string? VillageName { get; set; }
 
-    public string? GpCode { get; set; }
+    public string? VillageCode { get; set; }
 
     public string? PinCode { get; set; }
 
