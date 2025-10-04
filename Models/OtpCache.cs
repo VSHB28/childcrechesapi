@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ChildCreches.Models;
@@ -20,6 +20,4 @@ public partial class OtpCache
     public string? Purpose { get; set; }
 
     public int? UserId { get; set; }
-
-    public virtual TblUser? User { get; set; }
 }

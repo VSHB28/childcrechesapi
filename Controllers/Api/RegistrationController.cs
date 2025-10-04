@@ -1,6 +1,6 @@
-using Microsoft.AspNetCore.Mvc;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChildCreches.Controllers.Api;
 
@@ -31,7 +31,7 @@ public class RegistrationController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<InitialRegistrationResponseDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
@@ -41,35 +41,12 @@ public class RegistrationController : ControllerBase
     }
 
     /// <summary>
-    /// Step 2: Validate OTP sent to email or phone
+    /// Step 2: Validate OTP and complete registration in one call
     /// </summary>
-    /// <param name="validateOtpDto">OTP validation data</param>
-    /// <returns>OTP validation response</returns>
-    [HttpPost("validate-otp")]
-    public async Task<ActionResult<ApiResponseDto<OtpValidationResponseDto>>> ValidateOtp(ValidateOtpDto validateOtpDto)
-    {
-        if (!ModelState.IsValid)
-        {
-            var errors = ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
-            
-            var errorResponse = ApiResponseDto<OtpValidationResponseDto>.ErrorResponse(errors);
-            return BadRequest(errorResponse);
-        }
-
-        var result = await _registrationService.ValidateOtpAsync(validateOtpDto);
-        return StatusCode(result.StatusCode, result);
-    }
-
-    /// <summary>
-    /// Step 3: Complete registration with additional details after OTP validation
-    /// </summary>
-    /// <param name="completeRegistrationDto">Complete registration data</param>
+    /// <param name="validateAndCompleteDto">OTP validation and registration completion data</param>
     /// <returns>Created user</returns>
-    [HttpPost("complete")]
-    public async Task<ActionResult<ApiResponseDto<UserDto>>> CompleteRegistration(CompleteRegistrationDto completeRegistrationDto)
+    [HttpPost("validate-and-complete")]
+    public async Task<ActionResult<ApiResponseDto<UserDto>>> ValidateAndCompleteRegistration(ValidateAndCompleteRegistrationDto validateAndCompleteDto)
     {
         if (!ModelState.IsValid)
         {
@@ -77,12 +54,12 @@ public class RegistrationController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<UserDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
 
-        var result = await _registrationService.CompleteRegistrationAsync(completeRegistrationDto);
+        var result = await _registrationService.ValidateAndCompleteRegistrationAsync(validateAndCompleteDto);
         return StatusCode(result.StatusCode, result);
     }
 
@@ -119,7 +96,7 @@ public class RegistrationController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<bool>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }

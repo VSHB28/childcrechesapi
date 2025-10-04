@@ -26,8 +26,8 @@ public class InitialRegistrationDto
     public string OtpMethod { get; set; } = string.Empty; // "email" or "sms"
 }
 
-// Step 2: OTP validation
-public class ValidateOtpDto
+// Step 2: Validate OTP and complete registration in one call
+public class ValidateAndCompleteRegistrationDto
 {
     [Required(ErrorMessage = "Email is required")]
     [EmailAddress(ErrorMessage = "Invalid email format")]
@@ -36,14 +36,6 @@ public class ValidateOtpDto
     [Required(ErrorMessage = "OTP is required")]
     [StringLength(6, MinimumLength = 4, ErrorMessage = "OTP must be between 4-6 digits")]
     public string Otp { get; set; } = string.Empty;
-}
-
-// Step 3: Complete registration with additional details
-public class CompleteRegistrationDto
-{
-    [Required(ErrorMessage = "Email is required")]
-    [EmailAddress(ErrorMessage = "Invalid email format")]
-    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Partner ID is required")]
     public decimal PatnerId { get; set; }
@@ -59,13 +51,6 @@ public class InitialRegistrationResponseDto
     public string Email { get; set; } = string.Empty;
     public string OtpMethod { get; set; } = string.Empty;
     public DateTime ExpiresAt { get; set; }
-}
-
-public class OtpValidationResponseDto
-{
-    public string Message { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public bool IsValidated { get; set; }
 }
 
 public class RegistrationStatusDto

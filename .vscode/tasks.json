@@ -153,6 +153,25 @@
 				"-Command",
 				"Start-Job -ScriptBlock { cd 'C:\\Users\\MW\\OneDrive\\Desktop\\1\\childapp-brd'; dotnet run --urls='http://localhost:5251' } | Out-Null; Start-Sleep -Seconds 6; Write-Host '1. Initiating registration...'; $body1 = '{\"email\": \"test.flow@example.com\",\"userName\": \"TestFlow\",\"phoneNumber\": \"+1234567894\",\"password\": \"TestPassword123!\",\"otpMethod\": \"email\"}'; $r1 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/initiate' -Method POST -ContentType 'application/json' -Body $body1; Write-Host 'Registration initiated'; Write-Host '2. Validating OTP...'; $body2 = '{\"email\": \"test.flow@example.com\",\"otp\": \"123456\"}'; $r2 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/validate-otp' -Method POST -ContentType 'application/json' -Body $body2; Write-Host 'OTP validated'; Write-Host '3. Completing registration...'; $body3 = '{\"email\": \"test.flow@example.com\",\"patnerId\": 1,\"roleId\": 1}'; $r3 = Invoke-RestMethod -Uri 'http://localhost:5251/api/Registration/complete' -Method POST -ContentType 'application/json' -Body $body3; Write-Host 'SUCCESS: User created in TblUser table:'; $r3 | ConvertTo-Json -Depth 10; Get-Job | Remove-Job -Force"
 			]
+		},
+		{
+			"label": "Test Merged Validate and Complete Registration",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$body = Get-Content 'test-validate-and-complete.json' -Raw; try { $response = Invoke-RestMethod -Uri 'http://localhost:5248/api/Registration/validate-and-complete' -Method POST -ContentType 'application/json' -Body $body; Write-Host 'SUCCESS: Registration completed in one step'; $response | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } }"
+			]
+		},
+		{
+			"label": "Test Complete Merged Registration Flow",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"Write-Host 'Starting server...'; Start-Job -ScriptBlock { cd 'C:\\Users\\MW\\OneDrive\\Desktop\\1\\ChildCreches'; dotnet run --urls='http://localhost:5248' } | Out-Null; Start-Sleep -Seconds 10; Write-Host '1. Initiating registration for merged test...'; $body1 = Get-Content 'test-initiate-for-merged.json' -Raw; try { $r1 = Invoke-RestMethod -Uri 'http://localhost:5248/api/Registration/initiate' -Method POST -ContentType 'application/json' -Body $body1; Write-Host 'Registration initiated'; Write-Host '2. Testing merged validate-and-complete endpoint...'; $body2 = Get-Content 'test-validate-and-complete.json' -Raw; $r2 = Invoke-RestMethod -Uri 'http://localhost:5248/api/Registration/validate-and-complete' -Method POST -ContentType 'application/json' -Body $body2; Write-Host 'SUCCESS: Registration completed in one step'; $r2 | ConvertTo-Json -Depth 10 } catch { Write-Host 'ERROR:'; Write-Host 'Message:' $_.Exception.Message; if ($_.Exception.Response) { $stream = $_.Exception.Response.GetResponseStream(); $reader = New-Object System.IO.StreamReader($stream); $responseText = $reader.ReadToEnd(); Write-Host 'Response Body:' $responseText } } finally { Get-Job | Remove-Job -Force }"
+			],
+			"group": "test"
 		}
 	]
 }

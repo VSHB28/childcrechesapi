@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ChildCreches.Models;
@@ -12,6 +12,4 @@ public partial class MstRole
     public bool? IsActive { get; set; }
 
     public virtual ICollection<TblRoleMenu> TblRoleMenus { get; set; } = new List<TblRoleMenu>();
-
-    public virtual ICollection<TblUser> TblUsers { get; set; } = new List<TblUser>();
 }

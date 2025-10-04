@@ -1,0 +1,11 @@
+{{
+
+  "email": "test.merged@example.com",  "email": "test.merged@example.com",
+
+  "otp": "123456",  "otp": "123456",
+
+  "patnerId": 1,  "patnerId": 1,
+
+  "roleId": 1  "roleId": 1
+
+}}

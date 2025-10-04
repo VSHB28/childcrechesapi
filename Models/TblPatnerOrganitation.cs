@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ChildCreches.Models;
@@ -30,6 +30,4 @@ public partial class TblPatnerOrganitation
     public string? CentreStatus { get; set; }
 
     public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
-
-    public virtual ICollection<TblUser> TblUsers { get; set; } = new List<TblUser>();
 }

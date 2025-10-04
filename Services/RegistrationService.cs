@@ -1,5 +1,4 @@
 using AutoMapper;
-using Microsoft.Extensions.Logging;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
 using ChildCreches.Models;
@@ -17,8 +16,8 @@ public class RegistrationService : IRegistrationService
     private const int OTP_EXPIRY_MINUTES = 10;
 
     public RegistrationService(
-        IUnitOfWork unitOfWork, 
-        IMapper mapper, 
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
         ILogger<RegistrationService> logger,
         IEmailService emailService,
         ISmsService smsService)
@@ -43,7 +42,16 @@ public class RegistrationService : IRegistrationService
                 return ApiResponseDto<InitialRegistrationResponseDto>.ErrorResponse("Email already registered", 400);
             }
 
-            // Check if there's already a pending registration
+            // Check if phone number already exists in main table
+            var existingPhoneUser = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.MobileNumber == registrationDto.PhoneNumber);
+
+            if (existingPhoneUser != null)
+            {
+                return ApiResponseDto<InitialRegistrationResponseDto>.ErrorResponse("Phone number already registered", 400);
+            }
+
+            // Check if there's already a pending registration with this email
             var existingPending = await _unitOfWork.Repository<TblPendingRegistration>()
                 .GetByConditionAsync(p => p.Email == registrationDto.Email);
 
@@ -61,9 +69,27 @@ public class RegistrationService : IRegistrationService
                 OtpTimestampCache.RemoveOtpTimestamp(registrationDto.Email);
             }
 
+            // Check if there's already a pending registration with this phone number
+            var existingPendingPhone = await _unitOfWork.Repository<TblPendingRegistration>()
+                .GetByConditionAsync(p => p.MobileNumber.ToString() == registrationDto.PhoneNumber);
+
+            if (existingPendingPhone != null)
+            {
+                // Check if the existing registration has expired
+                if (!OtpHelper.IsOtpExpired(existingPendingPhone.Email, OTP_EXPIRY_MINUTES))
+                {
+                    return ApiResponseDto<InitialRegistrationResponseDto>.ErrorResponse(
+                        "Phone number already has a registration in progress. Please complete that registration or wait for it to expire.", 400);
+                }
+
+                // Remove expired registration and clean up cache
+                _unitOfWork.Repository<TblPendingRegistration>().Delete(existingPendingPhone);
+                OtpTimestampCache.RemoveOtpTimestamp(existingPendingPhone.Email);
+            }
+
             // Create new pending registration
             var pendingRegistration = _mapper.Map<TblPendingRegistration>(registrationDto);
-            
+
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(registrationDto.Password);
             pendingRegistration.PasswordHash = hash;
@@ -81,16 +107,16 @@ public class RegistrationService : IRegistrationService
             {
                 pendingRegistration.OtpEmail = (int?)generatedOtp;
                 otpSent = await _emailService.SendOtpEmailAsync(
-                    registrationDto.Email, 
-                    generatedOtp.ToString(), 
+                    registrationDto.Email,
+                    generatedOtp.ToString(),
                     registrationDto.UserName);
             }
             else if (registrationDto.OtpMethod.ToLower() == "sms")
             {
                 pendingRegistration.OtpMobile = (int?)generatedOtp;
                 otpSent = await _smsService.SendOtpSmsAsync(
-                    registrationDto.PhoneNumber, 
-                    generatedOtp.ToString(), 
+                    registrationDto.PhoneNumber,
+                    generatedOtp.ToString(),
                     registrationDto.UserName);
             }
 
@@ -120,89 +146,37 @@ public class RegistrationService : IRegistrationService
         }
     }
 
-    public async Task<ApiResponseDto<OtpValidationResponseDto>> ValidateOtpAsync(ValidateOtpDto validateOtpDto)
+    public async Task<ApiResponseDto<UserDto>> ValidateAndCompleteRegistrationAsync(ValidateAndCompleteRegistrationDto validateAndCompleteDto)
     {
         try
         {
             var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
-                .GetByConditionAsync(p => p.Email == validateOtpDto.Email);
-
-            if (pendingRegistration == null)
-            {
-                return ApiResponseDto<OtpValidationResponseDto>.ErrorResponse("No pending registration found", 404);
-            }
-
-            // Check if OTP has expired
-            if (OtpHelper.IsOtpExpired(validateOtpDto.Email, OTP_EXPIRY_MINUTES))
-            {
-                _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
-                await _unitOfWork.SaveChangesAsync();
-                OtpTimestampCache.RemoveOtpTimestamp(validateOtpDto.Email); // Clean up cache
-                return ApiResponseDto<OtpValidationResponseDto>.ErrorResponse("OTP has expired. Please restart registration.", 400);
-            }
-
-            // Validate OTP
-            bool isValidEmail = OtpHelper.ValidateOtp(validateOtpDto.Otp, pendingRegistration.OtpEmail);
-            bool isValidMobile = OtpHelper.ValidateOtp(validateOtpDto.Otp, pendingRegistration.OtpMobile);
-
-            if (!isValidEmail && !isValidMobile)
-            {
-                return ApiResponseDto<OtpValidationResponseDto>.ErrorResponse("Invalid OTP", 400);
-            }
-
-            // Clear the validated OTP
-            if (isValidEmail)
-                pendingRegistration.OtpEmail = null;
-            if (isValidMobile)
-                pendingRegistration.OtpMobile = null;
-
-            _unitOfWork.Repository<TblPendingRegistration>().Update(pendingRegistration);
-            await _unitOfWork.SaveChangesAsync();
-
-            var response = new OtpValidationResponseDto
-            {
-                Message = "OTP validated successfully. You can now complete your registration.",
-                Email = validateOtpDto.Email,
-                IsValidated = true
-            };
-
-            return ApiResponseDto<OtpValidationResponseDto>.SuccessResponse(response, "OTP validated successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error validating OTP for email {Email}", validateOtpDto.Email);
-            return ApiResponseDto<OtpValidationResponseDto>.ErrorResponse("An error occurred while validating OTP");
-        }
-    }
-
-    public async Task<ApiResponseDto<UserDto>> CompleteRegistrationAsync(CompleteRegistrationDto completeRegistrationDto)
-    {
-        try
-        {
-            var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
-                .GetByConditionAsync(p => p.Email == completeRegistrationDto.Email);
+                .GetByConditionAsync(p => p.Email == validateAndCompleteDto.Email);
 
             if (pendingRegistration == null)
             {
                 return ApiResponseDto<UserDto>.ErrorResponse("No pending registration found", 404);
             }
 
-            // Check if OTP is validated (both should be null after validation)
-            if (pendingRegistration.OtpEmail != null && pendingRegistration.OtpMobile != null)
-            {
-                return ApiResponseDto<UserDto>.ErrorResponse("Please validate your OTP first", 400);
-            }
-
-            // Check if registration has expired
-            if (OtpHelper.IsOtpExpired(completeRegistrationDto.Email, OTP_EXPIRY_MINUTES))
+            // Check if OTP has expired
+            if (OtpHelper.IsOtpExpired(validateAndCompleteDto.Email, OTP_EXPIRY_MINUTES))
             {
                 _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
                 await _unitOfWork.SaveChangesAsync();
-                OtpTimestampCache.RemoveOtpTimestamp(completeRegistrationDto.Email); // Clean up cache
-                return ApiResponseDto<UserDto>.ErrorResponse("Registration has expired. Please restart registration.", 400);
+                OtpTimestampCache.RemoveOtpTimestamp(validateAndCompleteDto.Email);
+                return ApiResponseDto<UserDto>.ErrorResponse("OTP has expired. Please restart registration.", 400);
             }
 
-            // Create user in main table
+            // Validate OTP
+            bool isValidEmail = OtpHelper.ValidateOtp(validateAndCompleteDto.Otp, pendingRegistration.OtpEmail);
+            bool isValidMobile = OtpHelper.ValidateOtp(validateAndCompleteDto.Otp, pendingRegistration.OtpMobile);
+
+            if (!isValidEmail && !isValidMobile)
+            {
+                return ApiResponseDto<UserDto>.ErrorResponse("Invalid OTP", 400);
+            }
+
+            // Create user in main table atomically with OTP validation
             var user = new TblUser
             {
                 Email = pendingRegistration.Email,
@@ -210,10 +184,10 @@ public class RegistrationService : IRegistrationService
                 MobileNumber = pendingRegistration.MobileNumber?.ToString(),
                 PasswordHash = pendingRegistration.PasswordHash,
                 Salt = pendingRegistration.Salt ?? string.Empty,
-                PatnerId = (int?)completeRegistrationDto.PatnerId,
-                RoleId = (int?)completeRegistrationDto.RoleId,
-                IsEmailVerified = pendingRegistration.OtpEmail == null,
-                IsMobileVerfied = pendingRegistration.OtpMobile == null,
+                PatnerId = (int?)validateAndCompleteDto.PatnerId,
+                RoleId = (int?)validateAndCompleteDto.RoleId,
+                IsEmailVerified = isValidEmail,
+                IsMobileVerfied = isValidMobile,
                 IsActive = true,
                 IsOtpUsed = false,
                 CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
@@ -224,7 +198,7 @@ public class RegistrationService : IRegistrationService
             
             // Remove from pending registration and clean up cache
             _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
-            OtpTimestampCache.RemoveOtpTimestamp(completeRegistrationDto.Email);
+            OtpTimestampCache.RemoveOtpTimestamp(validateAndCompleteDto.Email);
             
             await _unitOfWork.SaveChangesAsync();
 
@@ -236,7 +210,7 @@ public class RegistrationService : IRegistrationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error completing registration for email {Email}", completeRegistrationDto.Email);
+            _logger.LogError(ex, "Error in validate and complete registration for email {Email}", validateAndCompleteDto.Email);
             return ApiResponseDto<UserDto>.ErrorResponse("An error occurred while completing registration");
         }
     }
@@ -288,8 +262,8 @@ public class RegistrationService : IRegistrationService
             {
                 pendingRegistration.OtpMobile = (int?)newOtp;
                 otpSent = await _smsService.SendOtpSmsAsync(
-                    pendingRegistration.MobileNumber?.ToString() ?? string.Empty, 
-                    newOtp.ToString(), 
+                    pendingRegistration.MobileNumber?.ToString() ?? string.Empty,
+                    newOtp.ToString(),
                     pendingRegistration.UserName ?? "User");
             }
 
@@ -302,7 +276,7 @@ public class RegistrationService : IRegistrationService
             var now = DateTime.UtcNow;
             pendingRegistration.CreatedAt = now;
             OtpTimestampCache.SetOtpTimestamp(email, now);
-            
+
             _unitOfWork.Repository<TblPendingRegistration>().Update(pendingRegistration);
             await _unitOfWork.SaveChangesAsync();
 

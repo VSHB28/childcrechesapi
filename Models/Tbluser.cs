@@ -1,10 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ChildCreches.Models;
 
 public partial class TblUser
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int UserId { get; set; }
 
     public int? PatnerId { get; set; }
@@ -50,12 +54,4 @@ public partial class TblUser
     public DateOnly? UpdatedAt { get; set; }
 
     public int? UpdatedBy { get; set; }
-
-    public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
-
-    public virtual ICollection<OtpCache> OtpCaches { get; set; } = new List<OtpCache>();
-
-    public virtual TblPatnerOrganitation? Patner { get; set; }
-
-    public virtual MstRole? Role { get; set; }
 }

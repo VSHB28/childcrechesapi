@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ChildCreches.Models;
 using Microsoft.EntityFrameworkCore;
@@ -77,9 +77,8 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<TblUsersGeography> TblUsersGeographies { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder
-            .UseNpgsql("Name=ApplicationDBContext")
-            .ConfigureWarnings(warnings => warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseNpgsql("Host=43.243.79.40,49488;Database=postgres;Username=postgres;Password=Sa@123;Port=5432");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -101,10 +100,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.RecordId).HasMaxLength(50);
             entity.Property(e => e.TableName).HasMaxLength(100);
             entity.Property(e => e.UserAgent).HasMaxLength(500);
-
-            entity.HasOne(d => d.User).WithMany(p => p.AuditLogs)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<CenterStructure>(entity =>
@@ -676,10 +671,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.ExpiresAt).HasColumnType("timestamp without time zone");
             entity.Property(e => e.IsUsed).HasDefaultValue(false);
             entity.Property(e => e.Purpose).HasMaxLength(50);
-
-            entity.HasOne(d => d.User).WithMany(p => p.OtpCaches)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<TblChildAttendanceDaily>(entity =>
@@ -1124,17 +1115,11 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<TblUser>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__tblUsers__CB9A1CFF38BE99C6");
+            entity.HasKey(e => e.UserId).HasName("tblUsers_pkey");
 
             entity.ToTable("tblUsers");
 
-            entity.HasIndex(e => e.PatnerId, "IX_tblUsers_patnerId");
-
-            entity.HasIndex(e => e.RoleId, "IX_tblUsers_roleId");
-
-            entity.Property(e => e.UserId)
-                .ValueGeneratedNever()
-                .HasColumnName("userId");
+            entity.Property(e => e.UserId).HasColumnName("userId");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
             entity.Property(e => e.Createdby).HasColumnName("createdby");
             entity.Property(e => e.Email)
@@ -1169,14 +1154,6 @@ public partial class ApplicationDbContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("userName");
             entity.Property(e => e.WrongloginAttempts).HasColumnName("wrongloginAttempts");
-
-            entity.HasOne(d => d.Patner).WithMany(p => p.TblUsers)
-                .HasForeignKey(d => d.PatnerId)
-                .HasConstraintName("FK__tblUsers__patner__06CD04F7");
-
-            entity.HasOne(d => d.Role).WithMany(p => p.TblUsers)
-                .HasForeignKey(d => d.RoleId)
-                .HasConstraintName("FK__tblUsers__roleId__05D8E0BE");
         });
 
         modelBuilder.Entity<TblUsersGeography>(entity =>

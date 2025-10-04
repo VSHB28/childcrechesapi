@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ChildCreches.Models;
@@ -22,6 +22,4 @@ public partial class AuditLog
     public string? IpAddress { get; set; }
 
     public string? UserAgent { get; set; }
-
-    public virtual TblUser? User { get; set; }
 }
