@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
-
+using Microsoft.AspNetCore.Authorization;
+using System.IdentityModel.Tokens.Jwt;
+using ChildCreches.Utils;
 namespace ChildCreches.Controllers.Api;
 
 [ApiController]
@@ -17,11 +19,6 @@ public class AuthController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// User login
-    /// </summary>
-    /// <param name="loginDto">Login credentials</param>
-    /// <returns>Login response with token</returns>
     [HttpPost("login")]
     public async Task<ActionResult<ApiResponseDto<LoginResponseDto>>> Login(LoginDto loginDto)
     {
@@ -31,7 +28,7 @@ public class AuthController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<LoginResponseDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
@@ -40,11 +37,7 @@ public class AuthController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// User registration
-    /// </summary>
-    /// <param name="createUserDto">User registration data</param>
-    /// <returns>Created user</returns>
+
     [HttpPost("register")]
     public async Task<ActionResult<ApiResponseDto<UserDto>>> Register(CreateUserDto createUserDto)
     {
@@ -54,12 +47,43 @@ public class AuthController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<UserDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
 
         var result = await _userService.CreateAsync(createUserDto);
         return StatusCode(result.StatusCode, result);
+    }
+    
+    [Authorize] 
+    [HttpGet("Download")]
+    public IActionResult DownloadMasterData()
+    {
+       var userId = User.GetUserId();
+        var roleId = User.GetRoleId();
+        var patnerId = User.GetPatnerId();
+        var userName = User.GetUserName();
+        var email = User.GetEmail();
+
+        if (userId == null)
+            return Unauthorized("User ID not found in token.");
+
+        var masterData = new
+        {
+            UserId = userId,
+            RoleId = roleId,
+            PatnerId = patnerId,
+            UserName = userName,
+            Email = email,
+            Data = new[]
+            {
+                new { Id = 1, Name = "Facility" },
+                new { Id = 2, Name = "Block" },
+                new { Id = 3, Name = "District" }
+            }
+        };
+
+        return Ok(masterData);
     }
 }
