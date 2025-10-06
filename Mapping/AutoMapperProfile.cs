@@ -31,21 +31,30 @@ public class AutoMapperProfile : Profile
         CreateMap<CreateLocationGpDto, LocationGp>();
         CreateMap<LocationGpTranslationDto, LocationGpMl>();
         CreateMap<LocationGpMl, LocationGpTranslationDto>();
-        
+
         // Basic User mappings
         CreateMap<TblUser, UserDto>();
         CreateMap<InitialRegistrationDto, TblUser>();
-        
+
         // Basic Role mappings
         CreateMap<MstRole, RoleDto>();
         CreateMap<RoleDto, MstRole>();
-        
+
         // Basic Menu mappings
         CreateMap<MstMenu, MenuDto>();
         CreateMap<MenuDto, MstMenu>();
-        
+
         // Basic Pending Registration mappings
         CreateMap<TblPendingRegistration, InitialRegistrationDto>();
         CreateMap<InitialRegistrationDto, TblPendingRegistration>();
+
+        // Tbllabel mappings
+        CreateMap<Tbllabel, TbllabelDto>();
+        CreateMap<CreateTbllabelDto, Tbllabel>();
+        CreateMap<UpdateTbllabelDto, Tbllabel>();
+
+        CreateMap<TbllabelMaster, TbllabelMasterDto>();
+        CreateMap<CreateTbllabelMasterDto, TbllabelMaster>();
+        CreateMap<UpdateTbllabelMasterDto, TbllabelMaster>();
     }
 }

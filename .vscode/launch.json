@@ -1,0 +1,47 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome against localhost",
+            "url": "http://localhost:5000/swagger-ui",
+            "webRoot": "${workspaceFolder}"
+        },
+		{
+			"name": ".NET: Launch API",
+			"type": "coreclr",
+			"request": "launch",
+			"program": "${workspaceFolder}/bin/Debug/net9.0/ChildCreches.dll",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"env": {
+				"ASPNETCORE_ENVIRONMENT": "Development"
+			},
+			"stopAtEntry": false,
+			"console": "integratedTerminal",
+			"serverReadyAction": {
+				"action": "openExternally",
+				"pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+				"uriFormat": "%s/swagger-ui"
+			}
+		},
+		{
+			"name": ".NET: Attach",
+			"type": "coreclr",
+			"request": "attach"
+		}
+	],
+	"compounds": [
+		{
+			"name": "API + Chrome",
+			"configurations": [
+				".NET: Launch API",
+				"Launch Chrome against localhost"
+			]
+		}
+	]
+}

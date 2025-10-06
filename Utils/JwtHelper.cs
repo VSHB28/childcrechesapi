@@ -19,7 +19,7 @@ public class JwtHelper
     {
         var jwtSettings = _configuration.GetSection("Jwt");
         var key = Encoding.ASCII.GetBytes(jwtSettings["Key"] ?? throw new InvalidOperationException("JWT Key not configured"));
-        
+
         var claims = new[]
         {
             new Claim("UserId", user.UserId.ToString()),
@@ -73,4 +73,8 @@ public class JwtHelper
             return null;
         }
     }
+
+
+    // refresh token logic can be added here
+    
 }

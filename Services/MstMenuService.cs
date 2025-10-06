@@ -205,7 +205,12 @@ public class MstMenuservice : IMstMenuservice
             }
 
             // Get menus for the user's role
-            var RoleId = (int)user.RoleId;
+            if (user.RoleId is null)
+            {
+                return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("User has no assigned role", 400);
+            }
+
+            var RoleId = user.RoleId.Value;
             return await GetMenusByRoleIdAsync(RoleId);
         }
         catch (Exception ex)

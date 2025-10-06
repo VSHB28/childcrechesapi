@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ChildCreches.Models;
 
 public partial class TblUser
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int UserId { get; set; }
 
     public int? PatnerId { get; set; }
@@ -54,4 +50,10 @@ public partial class TblUser
     public DateOnly? UpdatedAt { get; set; }
 
     public int? UpdatedBy { get; set; }
+
+    public string? Refreshtoken { get; set; }
+
+    public DateTime? Tokenexpirydate { get; set; }
+
+    public bool? Isrevoked { get; set; }
 }

@@ -40,6 +40,7 @@ builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
+builder.Services.AddScoped<ITbllabelService, TbllabelService>();
 
 // Register new entity services
 builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
@@ -78,7 +79,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
         .Build();
-        
+
     // Policy for API controllers using JWT
     options.AddPolicy("JwtPolicy", new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
@@ -113,18 +114,18 @@ builder.Services.AddSwaggerGen(c =>
     {
         // Only include controllers from the Api namespace and with [ApiController] attribute
         var actionDescriptor = apiDesc.ActionDescriptor as Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor;
-        
+
         if (actionDescriptor != null)
         {
             // Check if controller is in the Api namespace
             var isApiController = actionDescriptor.ControllerTypeInfo.Namespace?.Contains("Controllers.Api") == true;
-            
+
             // Also check if it has the [ApiController] attribute for extra safety
             var hasApiControllerAttribute = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.ApiControllerAttribute), true).Any();
-            
+
             return isApiController && hasApiControllerAttribute;
         }
-        
+
         return false;
     });
 

@@ -7,10 +7,6 @@ namespace ChildCreches.Data;
 
 public partial class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext()
-    {
-    }
-
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -76,9 +72,11 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<TblUsersGeography> TblUsersGeographies { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseNpgsql("Host=43.243.79.40,49488;Database=postgres;Username=postgres;Password=Sa@123;Port=5432");
+    public virtual DbSet<Tbllabel> Tbllabels { get; set; }
+
+    public virtual DbSet<TbllabelMaster> TbllabelMasters { get; set; }
+
+    public virtual DbSet<Tblusermastercache> Tblusermastercaches { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -1130,6 +1128,9 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.IsMobileVerfied).HasColumnName("isMobileVerfied");
             entity.Property(e => e.IsOtpUsed).HasColumnName("isOtpUsed");
             entity.Property(e => e.Isloggedin).HasColumnName("isloggedin");
+            entity.Property(e => e.Isrevoked)
+                .HasDefaultValue(false)
+                .HasColumnName("isrevoked");
             entity.Property(e => e.LastLogInDate)
                 .HasColumnType("timestamp without time zone")
                 .HasColumnName("lastLogInDate");
@@ -1144,10 +1145,16 @@ public partial class ApplicationDbContext : DbContext
                 .HasColumnName("passwordHash");
             entity.Property(e => e.PasswordResetDate).HasColumnName("passwordResetDate");
             entity.Property(e => e.PatnerId).HasColumnName("patnerId");
+            entity.Property(e => e.Refreshtoken)
+                .HasMaxLength(250)
+                .HasColumnName("refreshtoken");
             entity.Property(e => e.RoleId).HasColumnName("roleId");
             entity.Property(e => e.Salt)
                 .HasMaxLength(255)
                 .HasColumnName("salt");
+            entity.Property(e => e.Tokenexpirydate)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("tokenexpirydate");
             entity.Property(e => e.UpdatedAt).HasColumnName("updatedAt");
             entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
             entity.Property(e => e.UserName)
@@ -1208,6 +1215,89 @@ public partial class ApplicationDbContext : DbContext
                 .HasForeignKey(d => d.VillageId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_tblUsersGeography_locationVillage");
+        });
+
+        modelBuilder.Entity<Tbllabel>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("tbllabel_pkey");
+
+            entity.ToTable("tbllabel");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.CreatedBy)
+                .HasMaxLength(100)
+                .HasColumnName("createdBy");
+            entity.Property(e => e.IsActive)
+                .HasDefaultValue(true)
+                .HasColumnName("isActive");
+            entity.Property(e => e.LabelMasterId).HasColumnName("labelMasterId");
+            entity.Property(e => e.LabelValue).HasColumnName("labelValue");
+            entity.Property(e => e.LblKey).HasColumnName("lblKey");
+            entity.Property(e => e.UpdatedAt)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("updatedAt");
+            entity.Property(e => e.UpdatedBy)
+                .HasMaxLength(100)
+                .HasColumnName("updatedBy");
+
+            entity.HasOne(d => d.LabelMaster).WithMany(p => p.Tbllabels)
+                .HasForeignKey(d => d.LabelMasterId)
+                .HasConstraintName("FK_tbllabel_tbllabelMaster");
+        });
+
+        modelBuilder.Entity<TbllabelMaster>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("tbllabelMaster_pkey");
+
+            entity.ToTable("tbllabelMaster");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.CreatedBy)
+                .HasMaxLength(100)
+                .HasColumnName("createdBy");
+            entity.Property(e => e.Icon).HasColumnName("icon");
+            entity.Property(e => e.IsActive)
+                .HasDefaultValue(true)
+                .HasColumnName("isActive");
+            entity.Property(e => e.LblKey).HasColumnName("lblKey");
+            entity.Property(e => e.LblText).HasColumnName("lblText");
+            entity.Property(e => e.ScreenId).HasColumnName("screenID");
+            entity.Property(e => e.UpdatedAt)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("updatedAt");
+            entity.Property(e => e.UpdatedBy)
+                .HasMaxLength(100)
+                .HasColumnName("updatedBy");
+        });
+
+        modelBuilder.Entity<Tblusermastercache>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("tblusermastercache_pkey");
+
+            entity.ToTable("tblusermastercache");
+
+            entity.HasIndex(e => e.CachedJson, "idx_cache_json_gin")
+                .HasMethod("gin")
+                .HasOperators(new[] { "jsonb_path_ops" });
+
+            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.CachedJson).HasColumnType("jsonb");
+            entity.Property(e => e.CachedSizeMb).HasComputedColumnSql("((octet_length((\"CachedJson\")::text))::numeric / 1048576.0)", true);
+            entity.Property(e => e.CreatedOn)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.IsRefreshing).HasDefaultValue(false);
+            entity.Property(e => e.UpdatedOn)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone");
         });
 
         OnModelCreatingPartial(modelBuilder);
