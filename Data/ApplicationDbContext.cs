@@ -18,6 +18,10 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<ChildRegistrationAdmission> ChildRegistrationAdmissions { get; set; }
 
+    public virtual DbSet<FlagValue> FlagValues { get; set; }
+
+    public virtual DbSet<FlagValueMl> FlagValueMls { get; set; }
+
     public virtual DbSet<LocationBlock> LocationBlocks { get; set; }
 
     public virtual DbSet<LocationBlocksMl> LocationBlocksMls { get; set; }
@@ -41,6 +45,8 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<MstMenu> MstMenus { get; set; }
 
     public virtual DbSet<MstRole> MstRoles { get; set; }
+
+    public virtual DbSet<Mstflag> Mstflags { get; set; }
 
     public virtual DbSet<OtpCache> OtpCaches { get; set; }
 
@@ -345,6 +351,43 @@ public partial class ApplicationDbContext : DbContext
             entity.HasOne(d => d.NativeState).WithMany(p => p.ChildRegistrationAdmissionNativeStates)
                 .HasForeignKey(d => d.NativeStateId)
                 .HasConstraintName("FK__childRegi__nativ__4F12BBB9");
+        });
+
+        modelBuilder.Entity<FlagValue>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("FlagValues_pkey");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
+            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
+            entity.Property(e => e.Value).HasMaxLength(500);
+
+            entity.HasOne(d => d.FlagCodeNavigation).WithMany(p => p.FlagValues)
+                .HasForeignKey(d => d.FlagCode)
+                .HasConstraintName("FK_FlagValues_mstflag");
+        });
+
+        modelBuilder.Entity<FlagValueMl>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("FlagValueMl_pkey");
+
+            entity.ToTable("FlagValueMl");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.TranslatedValue).HasMaxLength(500);
+            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
+            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
+
+            entity.HasOne(d => d.FlagValue).WithMany(p => p.FlagValueMls)
+                .HasForeignKey(d => d.FlagValueId)
+                .HasConstraintName("FK_FlagValueMl_FlagValues");
         });
 
         modelBuilder.Entity<LocationBlock>(entity =>
@@ -653,6 +696,23 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.RoleName)
                 .HasMaxLength(50)
                 .HasColumnName("roleName");
+        });
+
+        modelBuilder.Entity<Mstflag>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("mstflag_pkey");
+
+            entity.ToTable("mstflag");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(500);
+            entity.Property(e => e.FlagName).HasMaxLength(200);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
+            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
         });
 
         modelBuilder.Entity<OtpCache>(entity =>
@@ -1245,8 +1305,10 @@ public partial class ApplicationDbContext : DbContext
                 .HasColumnName("updatedBy");
 
             entity.HasOne(d => d.LabelMaster).WithMany(p => p.Tbllabels)
+                .HasPrincipalKey(p => p.ScreenId)
                 .HasForeignKey(d => d.LabelMasterId)
-                .HasConstraintName("FK_tbllabel_tbllabelMaster");
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("tbllabel_tbllabelmaster_screenid_fk");
         });
 
         modelBuilder.Entity<TbllabelMaster>(entity =>
@@ -1254,6 +1316,8 @@ public partial class ApplicationDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("tbllabelMaster_pkey");
 
             entity.ToTable("tbllabelMaster");
+
+            entity.HasIndex(e => e.ScreenId, "tbllabelmaster_screenid_unique").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.CreatedAt)

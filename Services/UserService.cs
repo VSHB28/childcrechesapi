@@ -317,7 +317,7 @@ public class UserService : IUserService
             }
 
             var userCache = await _unitOfWork.Repository<Tblusermastercache>()
-                .GetByIdAsync(userId);
+                .GetByIdAsync(101);
 
             if (userCache == null)
             {

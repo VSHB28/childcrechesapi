@@ -33,6 +33,8 @@ builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
 builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
+builder.Services.AddScoped<IFlagValueService, FlagValueService>();
+builder.Services.AddScoped<IFlagValueMlService, FlagValueMlService>();
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;

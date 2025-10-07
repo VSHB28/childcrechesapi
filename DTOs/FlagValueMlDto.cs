@@ -28,6 +28,9 @@ public class CreateFlagValueMlDto
 
 public class UpdateFlagValueMlDto
 {
+    public int? Id { get; set; } // Null for new translations
+    [Required]
+    public int LanguageCode { get; set; }
     [Required]
     [MaxLength(500)]
     public string TranslatedValue { get; set; } = string.Empty;
@@ -45,7 +48,7 @@ public class FlagValueMlGroupDto
 public class LanguageSpecificFlagDto
 {
     public int LanguageCode { get; set; }
-    public List<FlagValueTranslationDto> FlagTranslations { get; set; } = new();
+    public List<FlagValueMlDto> FlagTranslations { get; set; } = new();
 }
 
 public class BulkTranslationDto

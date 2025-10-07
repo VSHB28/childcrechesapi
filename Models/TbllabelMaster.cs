@@ -7,7 +7,7 @@ public partial class TbllabelMaster
 {
     public int Id { get; set; }
 
-    public int? ScreenId { get; set; }
+    public int ScreenId { get; set; }
 
     public string LblKey { get; set; } = null!;
 

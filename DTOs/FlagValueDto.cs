@@ -9,15 +9,7 @@ public class FlagValueDto
     public string? FlagName { get; set; }
     public bool? IsDeleted { get; set; }
     public int? Sequence { get; set; }
-    public List<FlagValueTranslationDto> Translations { get; set; } = new List<FlagValueTranslationDto>();
-}
-
-public class FlagValueTranslationDto
-{
-    public int Id { get; set; }
-    public int FlagValueId { get; set; }
-    public int LanguageCode { get; set; }
-    public string TranslatedValue { get; set; } = null!;
+    public List<FlagValueMlDto> Translations { get; set; } = new List<FlagValueMlDto>();
 }
 
 public class CreateFlagValueDto
@@ -26,13 +18,7 @@ public class CreateFlagValueDto
     public string Value { get; set; } = null!;
     public int FlagCode { get; set; }
     public int? Sequence { get; set; }
-    public List<CreateFlagValueTranslationDto> Translations { get; set; } = new List<CreateFlagValueTranslationDto>();
-}
-
-public class CreateFlagValueTranslationDto
-{
-    public int LanguageCode { get; set; }
-    public string TranslatedValue { get; set; } = null!;
+    public List<CreateFlagValueMlDto> Translations { get; set; } = new List<CreateFlagValueMlDto>();
 }
 
 public class UpdateFlagValueDto
@@ -40,14 +26,7 @@ public class UpdateFlagValueDto
     public string? Value { get; set; }
     public int? Sequence { get; set; }
     public bool? IsDeleted { get; set; }
-    public List<UpdateFlagValueTranslationDto>? Translations { get; set; }
-}
-
-public class UpdateFlagValueTranslationDto
-{
-    public int? Id { get; set; } // Null for new translations
-    public int LanguageCode { get; set; }
-    public string TranslatedValue { get; set; } = null!;
+    public List<UpdateFlagValueMlDto>? Translations { get; set; }
 }
 
 public class FlagValueListDto

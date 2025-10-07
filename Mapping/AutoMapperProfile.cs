@@ -58,5 +58,21 @@ public class AutoMapperProfile : Profile
         CreateMap<UpdateTbllabelMasterDto, TbllabelMaster>();
 
         CreateMap<Tblusermastercache, UserMasterCacheDto>();
+
+        // FlagValue mappings
+        CreateMap<FlagValue, FlagValueDto>()
+            .ForMember(dest => dest.FlagName, opt => opt.MapFrom(src => src.FlagCodeNavigation.FlagName))
+            .ForMember(dest => dest.Translations, opt => opt.MapFrom(src => src.FlagValueMls));
+        CreateMap<CreateFlagValueDto, FlagValue>();
+        CreateMap<UpdateFlagValueDto, FlagValue>();
+
+        // FlagValueMl mappings
+        CreateMap<FlagValueMl, FlagValueMlDto>();
+        CreateMap<CreateFlagValueMlDto, FlagValueMl>();
+        CreateMap<UpdateFlagValueMlDto, FlagValueMl>();
+
+        // Mstflag mappings
+        CreateMap<Mstflag, FlagValueListDto>()
+            .ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.FlagValues));
     }
 }
