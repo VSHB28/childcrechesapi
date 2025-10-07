@@ -1,10 +1,8 @@
 using AutoMapper;
-using Microsoft.Extensions.Logging;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
 using ChildCreches.Models;
 using ChildCreches.Utils;
-using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Services;
 
@@ -78,7 +76,7 @@ public class UserService : IUserService
             }
 
             var user = _mapper.Map<TblUser>(createUserDto);
-            
+
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(createUserDto.Password);
             user.PasswordHash = hash;
@@ -110,7 +108,7 @@ public class UserService : IUserService
             }
 
             _mapper.Map(updateUserDto, user);
-            
+
             _unitOfWork.Repository<TblUser>().Update(user);
             await _unitOfWork.SaveChangesAsync();
 
@@ -171,17 +169,9 @@ public class UserService : IUserService
             }
 
             var token = _jwtHelper.GenerateToken(user);
-            var userDto = _mapper.Map<UserDto>(user);
-
-            // Get role-based menus
-            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.RoleId);
-            var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
-
             var response = new LoginResponseDto
             {
-                Token = token,
-                User = userDto,
-                Menus = menus
+                Token = token
             };
 
             return ApiResponseDto<LoginResponseDto>.SuccessResponse(response, "Login successful");
@@ -190,6 +180,41 @@ public class UserService : IUserService
         {
             _logger.LogError(ex, "Error during login for email {Email}", loginDto.Email);
             return ApiResponseDto<LoginResponseDto>.ErrorResponse("An error occurred during login");
+        }
+    }
+
+
+    public async Task<ApiResponseDto<LoginWebResponseDto>> WebMasterDataAsync(int? userId)
+    {
+        try
+        {
+            var user = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionAsync(u => u.UserId == userId);
+
+            if (user == null)
+            {
+                return ApiResponseDto<LoginWebResponseDto>.ErrorResponse("User not found", 401);
+            }
+            if (user.IsActive != true)
+            {
+                return ApiResponseDto<LoginWebResponseDto>.ErrorResponse("Account is inactive", 401);
+            }
+            var userDto = _mapper.Map<UserDto>(user);
+            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.RoleId);
+            var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
+
+            var response = new LoginWebResponseDto
+            {
+                User = userDto,
+                Menus = menus
+            };
+
+            return ApiResponseDto<LoginWebResponseDto>.SuccessResponse(response, "Web Master Data retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during login");
+            return ApiResponseDto<LoginWebResponseDto>.ErrorResponse("An error occurred during login");
         }
     }
 

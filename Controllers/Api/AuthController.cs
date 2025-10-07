@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using System.IdentityModel.Tokens.Jwt;
 using ChildCreches.Utils;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 namespace ChildCreches.Controllers.Api;
 
 [ApiController]
@@ -55,12 +54,12 @@ public class AuthController : ControllerBase
         var result = await _userService.CreateAsync(createUserDto);
         return StatusCode(result.StatusCode, result);
     }
-    
-    [Authorize] 
+
+    [Authorize]
     [HttpGet("Download")]
     public IActionResult DownloadMasterData()
     {
-       var userId = User.GetUserId();
+        var userId = User.GetUserId();
         var roleId = User.GetRoleId();
         var patnerId = User.GetPatnerId();
         var userName = User.GetUserName();
@@ -86,4 +85,15 @@ public class AuthController : ControllerBase
 
         return Ok(masterData);
     }
+
+    [Authorize]
+    [HttpGet("WebMasterData")]
+    public async Task<IActionResult> WebMasterDataAsync()
+    {
+        var userId = User.GetUserId();
+        var result = await _userService.WebMasterDataAsync(userId);
+        return StatusCode(result.StatusCode, result);
+    }
+
+
 }

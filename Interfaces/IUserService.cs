@@ -1,5 +1,4 @@
 using ChildCreches.DTOs;
-using ChildCreches.Models;
 
 namespace ChildCreches.Interfaces;
 
@@ -14,4 +13,6 @@ public interface IUserService
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetActiveUsersAsync();
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId);
     Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto);
+    Task<ApiResponseDto<LoginWebResponseDto>> WebMasterDataAsync(int? userId);
+
 }

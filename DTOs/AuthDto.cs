@@ -15,6 +15,11 @@ public class LoginDto
 public class LoginResponseDto
 {
     public string Token { get; set; } = string.Empty;
+}
+
+public class LoginWebResponseDto
+{
+
     public UserDto User { get; set; } = new();
     public List<RoleMenuDto> Menus { get; set; } = new();
 }

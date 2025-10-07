@@ -13,24 +13,12 @@ using Scalar.AspNetCore;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 builder.Services.AddControllers();
-
-// Add HttpClient for API calls
 builder.Services.AddHttpClient();
-
-// Add HttpContextAccessor for accessing HTTP context in services
 builder.Services.AddHttpContextAccessor();
-
-// Add DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("ApplicationDBContext")));
-
-// Add AutoMapper
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile));
-
-// Register repositories and services
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<JwtHelper>();
@@ -41,16 +29,9 @@ builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
 builder.Services.AddScoped<ITbllabelService, TbllabelService>();
-
-// Register new entity services
 builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
 builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
-// Flag value services disabled - models don't exist in current schema
-// builder.Services.AddScoped<IFlagValueService, FlagValueService>();
-// builder.Services.AddScoped<IFlagValueMlService, FlagValueMlService>();
-
-// Configure Authentication with JWT only
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -74,13 +55,10 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    // Default policy requires JWT authentication
     options.DefaultPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
         .Build();
-
-    // Policy for API controllers using JWT
     options.AddPolicy("JwtPolicy", new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
@@ -104,23 +82,19 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new()
     {
-        Title = "ChildApp BRD API",
+        Title = "ChildCreches API",
         Version = "v1",
-        Description = "Complete API documentation for ChildApp BRD - API Only Project"
+        Description = "Complete API documentation for ChildCreches-API Only Project"
     });
 
     // Only include API controllers
     c.DocInclusionPredicate((docName, apiDesc) =>
     {
-        // Only include controllers from the Api namespace and with [ApiController] attribute
         var actionDescriptor = apiDesc.ActionDescriptor as Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor;
 
         if (actionDescriptor != null)
         {
-            // Check if controller is in the Api namespace
             var isApiController = actionDescriptor.ControllerTypeInfo.Namespace?.Contains("Controllers.Api") == true;
-
-            // Also check if it has the [ApiController] attribute for extra safety
             var hasApiControllerAttribute = actionDescriptor.ControllerTypeInfo.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.ApiControllerAttribute), true).Any();
 
             return isApiController && hasApiControllerAttribute;
@@ -128,15 +102,11 @@ builder.Services.AddSwaggerGen(c =>
 
         return false;
     });
-
-    // Group API controllers by functionality
     c.TagActionsBy(api =>
     {
         var controllerName = api.ActionDescriptor.RouteValues["controller"];
         return new[] { controllerName + " API" };
     });
-
-    // Add JWT Authentication to Swagger
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -164,8 +134,6 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
-
-// Fix database schema in development environment
 if (app.Environment.IsDevelopment())
 {
     using (var scope = app.Services.CreateScope())
@@ -173,7 +141,6 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         try
         {
-            // await DatabaseFixer.AddMissingColumnsAsync(context);
             Console.WriteLine("Database schema fix completed successfully");
         }
         catch (Exception ex)
@@ -182,21 +149,15 @@ if (app.Environment.IsDevelopment())
         }
     }
 }
-
-// Configure the HTTP request pipeline.
-// Always enable Swagger JSON endpoint
 app.UseSwagger();
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "ChildApp BRD API v1");
-        c.RoutePrefix = "swagger-ui"; // Traditional Swagger UI route
-
-        // Configure Mars Theme
-        c.DocumentTitle = "ChildApp BRD API - API Only Project";
-        c.DefaultModelsExpandDepth(-1); // Hide models section by default
+        c.RoutePrefix = "swagger-ui"; 
+        c.DocumentTitle = "ChildCreches API - API Only Project";
+        c.DefaultModelsExpandDepth(-1); 
         c.DefaultModelExpandDepth(2);
         c.DisplayOperationId();
         c.DisplayRequestDuration();
@@ -213,12 +174,10 @@ if (app.Environment.IsDevelopment())
         });
     });
 }
-
-// Add Scalar API Documentation with Mars theme (available in all environments)
 app.MapScalarApiReference("/", options =>
 {
     options
-        .WithTitle("ChildApp BRD API - Enhanced Search & Navigation")
+        .WithTitle("ChildCreches API")
         .WithTheme(ScalarTheme.Moon)
         .WithModels(true)
         .WithSidebar(true)
@@ -226,31 +185,16 @@ app.MapScalarApiReference("/", options =>
         .WithOpenApiRoutePattern("/swagger/v1/swagger.json")
         .WithDarkMode(true);
 });
-
-// Use custom middleware (order matters!)
 app.UseMiddleware<LoggingMiddleware>();
-
 app.UseHttpsRedirection();
-
-// Enable CORS
 app.UseCors("AllowAll");
-
-// Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
-
-// Map controllers (API only)
 app.MapControllers();
-
-// Default route - redirect to API documentation
 app.MapGet("/swagger", () => Results.Redirect("/swagger-ui"));
-
-// Simple favicon route to prevent 404 errors
 app.MapGet("/favicon.ico", () => Results.File(
     Convert.FromBase64String("AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAA=="),
     "image/x-icon"));
-
-// Redirect root URL to /scalar
 app.MapGet("/", () => Results.Redirect("/scalar"));
 
 app.Run();
