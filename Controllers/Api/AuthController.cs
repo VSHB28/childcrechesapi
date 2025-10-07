@@ -96,4 +96,21 @@ public class AuthController : ControllerBase
     }
 
 
+    [HttpGet("master-cache")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<object>>>> GetUserMasterCache()
+    {
+        var result = await _userService.GetUserMasterCacheAsync();
+        return StatusCode(result.StatusCode, result);
+    }
+
+    [HttpGet("master-cache/{id}")]
+    public async Task<ActionResult<ApiResponseDto<object>>> GetUserMasterCacheById(int id)
+    {
+        var result = await _userService.GetUserMasterCacheByIdAsync(id);
+
+        return StatusCode(result.StatusCode, result);
+    }
+
+
+
 }

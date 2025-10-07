@@ -1,9 +1,9 @@
 using ChildCreches.Data;
-using ChildCreches.Middleware;
 using ChildCreches.Interfaces;
-using ChildCreches.Services;
-using ChildCreches.Repositories;
 using ChildCreches.Mapping;
+using ChildCreches.Middleware;
+using ChildCreches.Repositories;
+using ChildCreches.Services;
 using ChildCreches.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -32,6 +32,7 @@ builder.Services.AddScoped<ITbllabelService, TbllabelService>();
 builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
 builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
+builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -155,9 +156,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "ChildApp BRD API v1");
-        c.RoutePrefix = "swagger-ui"; 
+        c.RoutePrefix = "swagger-ui";
         c.DocumentTitle = "ChildCreches API - API Only Project";
-        c.DefaultModelsExpandDepth(-1); 
+        c.DefaultModelsExpandDepth(-1);
         c.DefaultModelExpandDepth(2);
         c.DisplayOperationId();
         c.DisplayRequestDuration();
@@ -195,6 +196,11 @@ app.MapGet("/swagger", () => Results.Redirect("/swagger-ui"));
 app.MapGet("/favicon.ico", () => Results.File(
     Convert.FromBase64String("AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAA=="),
     "image/x-icon"));
-app.MapGet("/", () => Results.Redirect("/scalar"));
+app.MapGet("/", context =>
+{
+    context.Response.Redirect("/scalar");
+    return Task.CompletedTask;
+});
+
 
 app.Run();

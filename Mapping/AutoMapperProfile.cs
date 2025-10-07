@@ -56,5 +56,7 @@ public class AutoMapperProfile : Profile
         CreateMap<TbllabelMaster, TbllabelMasterDto>();
         CreateMap<CreateTbllabelMasterDto, TbllabelMaster>();
         CreateMap<UpdateTbllabelMasterDto, TbllabelMaster>();
+
+        CreateMap<Tblusermastercache, UserMasterCacheDto>();
     }
 }

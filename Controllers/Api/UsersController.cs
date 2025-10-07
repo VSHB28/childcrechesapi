@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChildCreches.Controllers.Api;
 
@@ -56,7 +56,7 @@ public class UsersController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<UserDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
@@ -80,7 +80,7 @@ public class UsersController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<UserDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
@@ -139,7 +139,7 @@ public class UsersController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<bool>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }

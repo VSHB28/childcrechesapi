@@ -14,5 +14,6 @@ public interface IUserService
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId);
     Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto);
     Task<ApiResponseDto<LoginWebResponseDto>> WebMasterDataAsync(int? userId);
-
+    Task<ApiResponseDto<IEnumerable<object>>> GetUserMasterCacheAsync();
+    Task<ApiResponseDto<object>> GetUserMasterCacheByIdAsync(int userId);
 }

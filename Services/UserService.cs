@@ -285,4 +285,55 @@ public class UserService : IUserService
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while changing the password");
         }
     }
+
+
+    public async Task<ApiResponseDto<IEnumerable<object>>> GetUserMasterCacheAsync()
+    {
+        try
+        {
+            var userCache = await _unitOfWork.Repository<Tblusermastercache>()
+                .GetAllAsync();
+
+            var userCacheDtos = userCache.Select(c => DeserializeAndMaybeUnwrap(c.CachedJson));
+            return ApiResponseDto<IEnumerable<object>>.SuccessResponse(userCacheDtos, "User master cache retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving user master cache");
+            return ApiResponseDto<IEnumerable<object>>.ErrorResponse("An error occurred while retrieving user master cache");
+        }
+    }
+
+    public async Task<ApiResponseDto<object>> GetUserMasterCacheByIdAsync(int userId)
+    {
+        try
+        {
+            var userCache = await _unitOfWork.Repository<Tblusermastercache>()
+                .GetByConditionAsync(u => u.UserId == userId);
+
+            if (userCache == null)
+            {
+                return ApiResponseDto<object>.ErrorResponse("User master cache not found", 404);
+            }
+
+            var obj = DeserializeAndMaybeUnwrap(userCache.CachedJson);
+            return ApiResponseDto<object>.SuccessResponse(obj, "CachedJson retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving user master cache for user ID {UserId}", userId);
+            return ApiResponseDto<object>.ErrorResponse("An error occurred while retrieving user master cache");
+        }
+    }
+
+    private static object DeserializeAndMaybeUnwrap(string json)
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        if (root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("data", out var dataProp))
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<object>(dataProp.GetRawText(), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        }
+        return System.Text.Json.JsonSerializer.Deserialize<object>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+    }
 }
