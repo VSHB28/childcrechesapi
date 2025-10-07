@@ -95,18 +95,25 @@ public class AuthController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-
-    [HttpGet("master-cache")]
+    [Authorize]
+    [HttpGet("GetUserMasterCache")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<object>>>> GetUserMasterCache()
     {
         var result = await _userService.GetUserMasterCacheAsync();
         return StatusCode(result.StatusCode, result);
     }
 
-    [HttpGet("master-cache/{id}")]
-    public async Task<ActionResult<ApiResponseDto<object>>> GetUserMasterCacheById(int id)
+    [Authorize]
+    [HttpGet("GetUserMasterCacheById")]
+    public async Task<ActionResult<ApiResponseDto<object>>> GetUserMasterCacheById()
     {
-        var result = await _userService.GetUserMasterCacheByIdAsync(id);
+        var id = User.GetUserId();
+        if (id == null)
+        {
+            return Unauthorized("User ID not found in token.");
+        }
+
+        var result = await _userService.GetUserMasterCacheByIdAsync(id.Value);
 
         return StatusCode(result.StatusCode, result);
     }

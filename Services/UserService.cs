@@ -308,16 +308,29 @@ public class UserService : IUserService
     {
         try
         {
+            var user = await _unitOfWork.Repository<TblUser>()
+               .GetByIdAsync(userId);
+
+            if (user == null)
+            {
+                return ApiResponseDto<object>.ErrorResponse("User not found", 404);
+            }
+
             var userCache = await _unitOfWork.Repository<Tblusermastercache>()
-                .GetByConditionAsync(u => u.UserId == userId);
+                .GetByIdAsync(userId);
 
             if (userCache == null)
             {
                 return ApiResponseDto<object>.ErrorResponse("User master cache not found", 404);
             }
 
+
+
+            var userDto = _mapper.Map<UserDto>(user);
+
             var obj = DeserializeAndMaybeUnwrap(userCache.CachedJson);
-            return ApiResponseDto<object>.SuccessResponse(obj, "CachedJson retrieved successfully");
+            var response = new { user = userDto, Masterdate = obj };
+            return ApiResponseDto<object>.SuccessResponse(response, "User and cached data retrieved successfully");
         }
         catch (Exception ex)
         {
