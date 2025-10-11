@@ -30,9 +30,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         _logger = logger;
     }
 
-    /// <summary>
-    /// Get entity by ID with optional includes
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<TDto>> GetByIdAsync(int id, Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null)
     {
         try
@@ -62,9 +60,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Get all entities with optional includes
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<IEnumerable<TDto>>> GetAllAsync(Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null)
     {
         try
@@ -89,9 +85,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Get paginated entities with optional predicate and includes
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<PaginatedResponseDto<TDto>>> GetAllPaginatedAsync(
         PaginationDto pagination,
         Expression<Func<TEntity, bool>>? predicate = null,
@@ -131,9 +125,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Create new entity
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<TDto>> CreateAsync(TCreateDto createDto)
     {
         try
@@ -151,9 +143,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Update existing entity
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<TDto>> UpdateAsync(int id, TUpdateDto updateDto)
     {
         try
@@ -177,9 +167,6 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Delete entity
-    /// </summary>
     public virtual async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
         try
@@ -201,9 +188,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Find entities by condition
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<IEnumerable<TDto>>> FindAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null)
@@ -230,17 +215,14 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Count entities with optional predicate
-    /// </summary>
     public virtual async Task<ApiResponseDto<int>> CountAsync(Expression<Func<TEntity, bool>>? predicate = null)
     {
         try
         {
-            var count = predicate != null 
+            var count = predicate != null
                 ? await _repository.CountAsync(predicate)
                 : await _repository.CountAsync();
-            
+
             return ApiResponseDto<int>.SuccessResponse(count);
         }
         catch (Exception ex)
@@ -250,9 +232,7 @@ public abstract class BaseService<TEntity, TDto, TCreateDto, TUpdateDto>
         }
     }
 
-    /// <summary>
-    /// Check if entity exists
-    /// </summary>
+
     public virtual async Task<ApiResponseDto<bool>> ExistsAsync(Expression<Func<TEntity, bool>> predicate)
     {
         try

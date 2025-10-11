@@ -158,7 +158,7 @@ public class UserService : IUserService
                 return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
             }
 
-            if (!PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash, user.Salt))
+            if (!PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash ?? string.Empty, user.Salt ?? string.Empty))
             {
                 return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
             }
@@ -200,7 +200,7 @@ public class UserService : IUserService
                 return ApiResponseDto<LoginWebResponseDto>.ErrorResponse("Account is inactive", 401);
             }
             var userDto = _mapper.Map<UserDto>(user);
-            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)user.RoleId);
+            var menusResult = await _menuService.GetMenusByRoleIdAsync((int)(user.RoleId ?? 0));
             var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
 
             var response = new LoginWebResponseDto
@@ -264,7 +264,7 @@ public class UserService : IUserService
                 return ApiResponseDto<bool>.ErrorResponse("User not found", 404);
             }
 
-            if (!PasswordHelper.VerifyPassword(changePasswordDto.CurrentPassword, user.PasswordHash, user.Salt))
+            if (!PasswordHelper.VerifyPassword(changePasswordDto.CurrentPassword, user.PasswordHash ?? string.Empty, user.Salt ?? string.Empty))
             {
                 return ApiResponseDto<bool>.ErrorResponse("Current password is incorrect", 400);
             }

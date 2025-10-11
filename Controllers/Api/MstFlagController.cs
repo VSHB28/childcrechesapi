@@ -25,265 +25,189 @@ public class MstFlagController : ControllerBase
 
     #region MstFlag CRUD Operations
 
-    /// <summary>
-    /// Get all flags
-    /// </summary>
-    /// <returns>List of all flags</returns>
     [HttpGet]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>>> GetAllFlags()
     {
-        var result = await _mstFlagService.GetAllAsync();
+        var result = await _mstFlagService.GetFlagsAsync();
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Get all flags with pagination
-    /// </summary>
-    /// <param name="pagination">Pagination parameters</param>
-    /// <returns>Paginated list of flags</returns>
+   
     [HttpGet("paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagDto>>>> GetAllFlagsPaginated([FromQuery] PaginationDto pagination)
     {
-        var result = await _mstFlagService.GetAllPaginatedAsync(pagination);
+        var result = await _mstFlagService.GetFlagsPaginatedAsync(pagination);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Get flag by ID
-    /// </summary>
-    /// <param name="id">Flag ID</param>
-    /// <returns>Flag details</returns>
+   
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> GetFlag(int id)
     {
-        var result = await _mstFlagService.GetByIdAsync(id);
+        var result = await _mstFlagService.GetFlagByIdAsync(id);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Create a new flag
-    /// </summary>
-    /// <param name="createDto">Flag creation data</param>
-    /// <returns>Created flag</returns>
+   
     [HttpPost]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> CreateFlag([FromBody] CreateMstFlagDto createDto)
     {
-        var result = await _mstFlagService.CreateAsync(createDto);
+        var result = await _mstFlagService.CreateFlagAsync(createDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Update an existing flag
-    /// </summary>
-    /// <param name="id">Flag ID</param>
-    /// <param name="updateDto">Flag update data</param>
-    /// <returns>Updated flag</returns>
+   
     [HttpPut("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> UpdateFlag(int id, [FromBody] UpdateMstFlagDto updateDto)
     {
-        var result = await _mstFlagService.UpdateAsync(id, updateDto);
+        var result = await _mstFlagService.UpdateFlagAsync(id, updateDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Delete a flag
-    /// </summary>
-    /// <param name="id">Flag ID</param>
-    /// <returns>Success status</returns>
+   
     [HttpDelete("{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlag(int id)
     {
-        var result = await _mstFlagService.DeleteAsync(id);
+        var result = await _mstFlagService.DeleteFlagAsync(id);
         return StatusCode(result.StatusCode, result);
     }
 
     #endregion
 
-    #region Flag Status Operations
+    #region Flag Status Operations (Not Implemented in Simplified Service)
 
-    /// <summary>
-    /// Get active flags only
-    /// </summary>
-    /// <returns>List of active flags</returns>
+    
     [HttpGet("active")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>>> GetActiveFlags()
+    public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> GetActiveFlags()
     {
-        var result = await _mstFlagService.GetActiveFlagsAsync();
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagDto>>.ErrorResponse("Get active flags not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Get inactive flags only
-    /// </summary>
-    /// <returns>List of inactive flags</returns>
+   
     [HttpGet("inactive")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>>> GetInactiveFlags()
+    public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> GetInactiveFlags()
     {
-        var result = await _mstFlagService.GetInactiveFlagsAsync();
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagDto>>.ErrorResponse("Get inactive flags not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Search flags by name or description
-    /// </summary>
-    /// <param name="searchTerm">Search term</param>
-    /// <returns>Matching flags</returns>
+   
     [HttpGet("search")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>>> SearchFlags([FromQuery] string searchTerm)
+    public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> SearchFlags([FromQuery] string searchTerm)
     {
-        var result = await _mstFlagService.SearchFlagsAsync(searchTerm);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagDto>>.ErrorResponse("Search flags not implemented in simplified service", 501));
     }
 
     #endregion
 
-    #region Flag with Values Operations
+    #region Flag with Values Operations (Not Implemented in Simplified Service)
 
-    /// <summary>
-    /// Get flag with all its values
-    /// </summary>
-    /// <param name="flagId">Flag ID</param>
-    /// <returns>Flag with its values</returns>
+   
     [HttpGet("{flagId}/with-values")]
-    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> GetFlagWithValues(int flagId)
+    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValues(int flagId)
     {
-        var result = await _mstFlagService.GetFlagWithValuesAsync(flagId);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Get flag with values not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Get all flags with their values
-    /// </summary>
-    /// <returns>All flags with their values</returns>
+  
     [HttpGet("with-values")]
-    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>>> GetAllFlagsWithValues()
+    public ActionResult<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>> GetAllFlagsWithValues()
     {
-        var result = await _mstFlagService.GetAllFlagsWithValuesAsync();
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Get all flags with their values (paginated)
-    /// </summary>
-    /// <param name="pagination">Pagination parameters</param>
-    /// <returns>Paginated flags with values</returns>
+    
     [HttpGet("with-values/paginated")]
-    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
+    public ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
     {
-        var result = await _mstFlagService.GetAllFlagsWithValuesPaginatedAsync(pagination);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values paginated not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Create a new flag with multiple values
-    /// </summary>
-    /// <param name="createDto">Flag with values creation data</param>
-    /// <returns>Created flag with values</returns>
+   
     [HttpPost("with-values")]
-    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> CreateFlagWithValues([FromBody] CreateMstFlagWithValuesDto createDto)
+    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> CreateFlagWithValues([FromBody] CreateMstFlagWithValuesDto createDto)
     {
-        var result = await _mstFlagService.CreateFlagWithValuesAsync(createDto);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Create flag with values not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Update a flag with its values
-    /// </summary>
-    /// <param name="flagId">Flag ID</param>
-    /// <param name="updateDto">Flag with values update data</param>
-    /// <returns>Updated flag with values</returns>
+    
     [HttpPut("{flagId}/with-values")]
-    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> UpdateFlagWithValues(int flagId, [FromBody] UpdateMstFlagWithValuesDto updateDto)
+    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> UpdateFlagWithValues(int flagId, [FromBody] UpdateMstFlagWithValuesDto updateDto)
     {
-        var result = await _mstFlagService.UpdateFlagWithValuesAsync(flagId, updateDto);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Update flag with values not implemented in simplified service", 501));
     }
 
-    /// <summary>
-    /// Delete a flag and all its values
-    /// </summary>
-    /// <param name="flagId">Flag ID</param>
-    /// <returns>Success status</returns>
+   
     [HttpDelete("{flagId}/with-values")]
-    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlagWithValues(int flagId)
+    public ActionResult<ApiResponseDto<bool>> DeleteFlagWithValues(int flagId)
     {
-        var result = await _mstFlagService.DeleteFlagWithValuesAsync(flagId);
-        return StatusCode(result.StatusCode, result);
+        return StatusCode(501, ApiResponseDto<bool>.ErrorResponse("Delete flag with values not implemented in simplified service", 501));
     }
 
     #endregion
 
     #region FlagValue CRUD Operations
 
-    /// <summary>
-    /// Get all flag values
-    /// </summary>
-    /// <returns>List of all flag values</returns>
+    
     [HttpGet("values")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> GetAllFlagValues()
     {
-        var result = await _flagValueService.GetAllAsync();
+        var result = await _flagValueService.GetAllFlagValuesAsync();
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Get flag values by flag ID
-    /// </summary>
-    /// <param name="flagId">Flag ID</param>
-    /// <returns>List of flag values for the specified flag</returns>
+   
+    [HttpGet("values/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>>> GetAllFlagValuesPaginated([FromQuery] PaginationDto pagination)
+    {
+        var result = await _flagValueService.GetAllFlagValuesPaginatedAsync(pagination);
+        return StatusCode(result.StatusCode, result);
+    }
+
+    
     [HttpGet("{flagId}/values")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> GetFlagValuesByFlagId(int flagId)
     {
-        var result = await _flagValueService.GetByFlagIdAsync(flagId);
+        var result = await _flagValueService.GetFlagValuesByFlagIdAsync(flagId);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Get flag value by ID
-    /// </summary>
-    /// <param name="valueId">Flag value ID</param>
-    /// <returns>Flag value details</returns>
+    
+    [HttpGet("{flagId}/values/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>>> GetFlagValuesByFlagIdPaginated(int flagId, [FromQuery] PaginationDto pagination)
+    {
+        var result = await _flagValueService.GetFlagValuesByFlagIdPaginatedAsync(flagId, pagination);
+        return StatusCode(result.StatusCode, result);
+    }
+
+   
     [HttpGet("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> GetFlagValue(int valueId)
     {
-        var result = await _flagValueService.GetByIdAsync(valueId);
+        var result = await _flagValueService.GetFlagValueByIdAsync(valueId);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Create a new flag value
-    /// </summary>
-    /// <param name="createDto">Flag value creation data</param>
-    /// <returns>Created flag value</returns>
+   
     [HttpPost("values")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> CreateFlagValue([FromBody] CreateFlagValueDto createDto)
     {
-        var result = await _flagValueService.CreateAsync(createDto);
+        var result = await _flagValueService.CreateFlagValueAsync(createDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Update an existing flag value
-    /// </summary>
-    /// <param name="valueId">Flag value ID</param>
-    /// <param name="updateDto">Flag value update data</param>
-    /// <returns>Updated flag value</returns>
+  
     [HttpPut("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> UpdateFlagValue(int valueId, [FromBody] UpdateFlagValueDto updateDto)
     {
-        var result = await _flagValueService.UpdateAsync(valueId, updateDto);
+        var result = await _flagValueService.UpdateFlagValueAsync(valueId, updateDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Delete a flag value
-    /// </summary>
-    /// <param name="valueId">Flag value ID</param>
-    /// <returns>Success status</returns>
+    
     [HttpDelete("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlagValue(int valueId)
     {
-        var result = await _flagValueService.DeleteAsync(valueId);
+        var result = await _flagValueService.DeleteFlagValueAsync(valueId);
         return StatusCode(result.StatusCode, result);
     }
 

@@ -13,7 +13,9 @@ public record TbllabelDto
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     string? CreatedBy,
-    string? UpdatedBy
+    string? UpdatedBy,
+    int Languageid,
+    string? Icon
 );
 
 public record CreateTbllabelDto
@@ -30,6 +32,10 @@ public record CreateTbllabelDto
     public bool IsActive { get; init; } = true;
 
     public string? CreatedBy { get; init; }
+
+    public int Languageid { get; init; } = 1;
+
+    public string? Icon { get; init; }
 }
 
 public record UpdateTbllabelDto
@@ -43,6 +49,10 @@ public record UpdateTbllabelDto
     public bool IsActive { get; init; } = true;
 
     public string? UpdatedBy { get; init; }
+
+    public int Languageid { get; init; } = 1;
+
+    public string? Icon { get; init; }
 }
 
 public record TbllabelMasterDto
@@ -75,9 +85,6 @@ public record CreateTbllabelMasterDto
     public bool IsActive { get; init; } = true;
 
     public string? CreatedBy { get; init; }
-
-    // Optional initial labels to create alongside the master
-    public IEnumerable<CreateTbllabelDto>? Labels { get; init; }
 }
 
 public record UpdateTbllabelMasterDto

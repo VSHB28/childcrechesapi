@@ -28,13 +28,16 @@ builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
-builder.Services.AddScoped<ITbllabelService, TbllabelService>();
+builder.Services.AddScoped<ILabelMasterService, LabelMasterService>();
+builder.Services.AddScoped<ILabelService, LabelService>();
 builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
 builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddScoped<IFlagValueService, FlagValueService>();
 builder.Services.AddScoped<IMstFlagService, MstFlagService>();
+builder.Services.AddScoped<DataTableService>();
+
 
 // Generic Repository and Unit of Work
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
