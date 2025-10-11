@@ -20,8 +20,6 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<FlagValue> FlagValues { get; set; }
 
-    public virtual DbSet<FlagValueMl> FlagValueMls { get; set; }
-
     public virtual DbSet<LocationBlock> LocationBlocks { get; set; }
 
     public virtual DbSet<LocationBlocksMl> LocationBlocksMls { get; set; }
@@ -125,7 +123,7 @@ public partial class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.VillageId, "IX_centerStructure_villageId");
 
             entity.Property(e => e.CentreId)
-                .ValueGeneratedNever()
+                .ValueGeneratedOnAdd()
                 .HasColumnName("centreId");
             entity.Property(e => e.BlockId).HasColumnName("blockId");
             entity.Property(e => e.CenterCapacity).HasColumnName("centerCapacity");
@@ -361,33 +359,18 @@ public partial class ApplicationDbContext : DbContext
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
             entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.Icon).HasColumnName("icon");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+            entity.Property(e => e.Languageid).HasColumnName("languageid");
+            entity.Property(e => e.FlagId).HasColumnName("FlagId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
             entity.Property(e => e.UpdatedBy).HasMaxLength(100);
             entity.Property(e => e.Value).HasMaxLength(500);
 
-            entity.HasOne(d => d.FlagCodeNavigation).WithMany(p => p.FlagValues)
-                .HasForeignKey(d => d.FlagCode)
+            entity.HasOne(d => d.Flag).WithMany(p => p.FlagValues)
+                .HasForeignKey(d => d.FlagId)
+                .HasPrincipalKey(f => f.Id)
                 .HasConstraintName("FK_FlagValues_mstflag");
-        });
-
-        modelBuilder.Entity<FlagValueMl>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("FlagValueMl_pkey");
-
-            entity.ToTable("FlagValueMl");
-
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.CreatedBy).HasMaxLength(100);
-            entity.Property(e => e.TranslatedValue).HasMaxLength(500);
-            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
-
-            entity.HasOne(d => d.FlagValue).WithMany(p => p.FlagValueMls)
-                .HasForeignKey(d => d.FlagValueId)
-                .HasConstraintName("FK_FlagValueMl_FlagValues");
         });
 
         modelBuilder.Entity<LocationBlock>(entity =>
@@ -1291,11 +1274,13 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedBy)
                 .HasMaxLength(100)
                 .HasColumnName("createdBy");
+            entity.Property(e => e.Icon).HasColumnName("icon");
             entity.Property(e => e.IsActive)
                 .HasDefaultValue(true)
                 .HasColumnName("isActive");
             entity.Property(e => e.LabelMasterId).HasColumnName("labelMasterId");
             entity.Property(e => e.LabelValue).HasColumnName("labelValue");
+            entity.Property(e => e.Languageid).HasColumnName("languageid");
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.UpdatedAt)
                 .HasColumnType("timestamp without time zone")
@@ -1344,7 +1329,7 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Tblusermastercache>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("tblusermastercache_pkey");
+            entity.HasKey(e => e.Id).HasName("tblusermastercache_pkey");
 
             entity.ToTable("tblusermastercache");
 
@@ -1352,12 +1337,13 @@ public partial class ApplicationDbContext : DbContext
                 .HasMethod("gin")
                 .HasOperators(new[] { "jsonb_path_ops" });
 
-            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
             entity.Property(e => e.CachedJson).HasColumnType("jsonb");
             entity.Property(e => e.CachedSizeMb).HasComputedColumnSql("((octet_length((\"CachedJson\")::text))::numeric / 1048576.0)", true);
             entity.Property(e => e.CreatedOn)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.IsRefreshing).HasDefaultValue(false);
             entity.Property(e => e.UpdatedOn)
                 .HasDefaultValueSql("now()")

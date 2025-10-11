@@ -1,84 +1,159 @@
-using ChildCreches.Data;
+using AutoMapper;
+using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
 using ChildCreches.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
+using System.Linq.Expressions;
 
 namespace ChildCreches.Services;
 
-public class CenterStructureService : ICenterStructureService
+public class CenterStructureService : BaseService<CenterStructure, CenterStructureDto, CreateCenterStructureDto, UpdateCenterStructureDto>, ICenterStructureService
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CenterStructureService(ApplicationDbContext context)
+    public CenterStructureService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<CenterStructureService> logger)
+        : base(unitOfWork.Repository<CenterStructure>(), mapper, logger)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
     }
 
-    public async Task<IEnumerable<CenterStructure>> GetAllCentersAsync()
+    public async Task<ApiResponseDto<CenterStructureDto>> GetByIdAsync(int id)
     {
-        return await _context.CenterStructures
-            .Include(c => c.State)
-            .Include(c => c.District)
-            .Include(c => c.Block)
-            .Include(c => c.Gp)
-            .Include(c => c.Village)
-            .ToListAsync();
+        return await base.GetByIdAsync(id, IncludeNavigationProperties);
     }
 
-    public async Task<CenterStructure?> GetCenterByIdAsync(int centerId)
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetAllAsync()
     {
-        return await _context.CenterStructures
-            .Include(c => c.State)
-            .Include(c => c.District)
-            .Include(c => c.Block)
-            .Include(c => c.Gp)
-            .Include(c => c.Village)
-            .FirstOrDefaultAsync(c => c.CentreId == centerId);
+        return await base.GetAllAsync(IncludeNavigationProperties);
     }
 
-    public async Task<CenterStructure> CreateCenterAsync(CenterStructure center)
+    public async Task<ApiResponseDto<PaginatedResponseDto<CenterStructureDto>>> GetAllPaginatedAsync(PaginationDto pagination)
     {
-        center.CreatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        _context.CenterStructures.Add(center);
-        await _context.SaveChangesAsync();
-        return center;
+        return await base.GetAllPaginatedAsync(pagination, null, IncludeNavigationProperties);
     }
 
-    public async Task<CenterStructure?> UpdateCenterAsync(int centerId, CenterStructure center)
+    public override async Task<ApiResponseDto<CenterStructureDto>> CreateAsync(CreateCenterStructureDto createDto)
     {
-        var existingCenter = await _context.CenterStructures.FindAsync(centerId);
-        if (existingCenter == null)
-            return null;
-
-        existingCenter.CentreCode = center.CentreCode;
-        existingCenter.CentreName = center.CentreName;
-        existingCenter.PartnerId = center.PartnerId;
-        existingCenter.CentreRegionId = center.CentreRegionId;
-        existingCenter.CenterModelTypeId = center.CenterModelTypeId;
-        existingCenter.StateId = center.StateId;
-        existingCenter.DistrictId = center.DistrictId;
-        existingCenter.BlockId = center.BlockId;
-        existingCenter.GpId = center.GpId;
-        existingCenter.VillageId = center.VillageId;
-        existingCenter.CenterSetting = center.CenterSetting;
-        existingCenter.CenterSubSetting = center.CenterSubSetting;
-        existingCenter.CenterCapacity = center.CenterCapacity;
-        existingCenter.LastUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        existingCenter.UpdatedBy = center.UpdatedBy;
-        existingCenter.CentreStatus = center.CentreStatus;
-
-        await _context.SaveChangesAsync();
-        return existingCenter;
+        try
+        {
+            var entity = _mapper.Map<CenterStructure>(createDto);
+            await _repository.AddAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
+            
+            // Now reload with navigation properties using the auto-generated CentreId
+            var createdCenter = await _repository.GetByIdWithIncludeAsync(entity.CentreId, IncludeNavigationProperties);
+            if (createdCenter == null)
+            {
+                return ApiResponseDto<CenterStructureDto>.ErrorResponse("Failed to retrieve created center", 500);
+            }
+            
+            var centerDto = _mapper.Map<CenterStructureDto>(createdCenter);
+            return ApiResponseDto<CenterStructureDto>.SuccessResponse(centerDto, "Center created successfully", 201);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating center");
+            return ApiResponseDto<CenterStructureDto>.ErrorResponse("Error creating center", 500);
+        }
     }
 
-    public async Task<bool> DeleteCenterAsync(int centerId)
+    public override async Task<ApiResponseDto<CenterStructureDto>> UpdateAsync(int id, UpdateCenterStructureDto updateDto)
     {
-        var center = await _context.CenterStructures.FindAsync(centerId);
-        if (center == null)
-            return false;
-
-        _context.CenterStructures.Remove(center);
-        await _context.SaveChangesAsync();
-        return true;
+        var result = await base.UpdateAsync(id, updateDto);
+        if (result.Success)
+        {
+            await _unitOfWork.SaveChangesAsync();
+            // Reload with navigation properties
+            var updatedCenter = await _repository.GetByIdWithIncludeAsync(id, IncludeNavigationProperties);
+            return ApiResponseDto<CenterStructureDto>.SuccessResponse(_mapper.Map<CenterStructureDto>(updatedCenter), result.Message, result.StatusCode);
+        }
+        return result;
     }
+
+    public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
+    {
+        var result = await base.DeleteAsync(id);
+        if (result.Success)
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        return result;
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetActiveCentersAsync()
+    {
+        return await base.FindAsync(c => c.CentreStatus == "Active", IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetInactiveCentersAsync()
+    {
+        return await base.FindAsync(c => c.CentreStatus != "Active", IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByStatusAsync(string status)
+    {
+        return await base.FindAsync(c => c.CentreStatus == status, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByStateAsync(int stateId)
+    {
+        return await base.FindAsync(c => c.StateId == stateId, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByDistrictAsync(int districtId)
+    {
+        return await base.FindAsync(c => c.DistrictId == districtId, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByBlockAsync(int blockId)
+    {
+        return await base.FindAsync(c => c.BlockId == blockId, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByVillageAsync(int villageId)
+    {
+        return await base.FindAsync(c => c.VillageId == villageId, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByPartnerAsync(int partnerId)
+    {
+        return await base.FindAsync(c => c.PartnerId == partnerId, IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> SearchCentersAsync(string searchTerm)
+    {
+        return await base.FindAsync(c => c.CentreName!.Contains(searchTerm) || c.CentreCode!.Contains(searchTerm), IncludeNavigationProperties);
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureListDto>>> GetCentersListAsync()
+    {
+        try
+        {
+            var centers = await _repository.GetAllWithIncludeAsync(IncludeNavigationProperties);
+            var centerListDtos = _mapper.Map<IEnumerable<CenterStructureListDto>>(centers);
+            return ApiResponseDto<IEnumerable<CenterStructureListDto>>.SuccessResponse(centerListDtos);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving centers list");
+            return ApiResponseDto<IEnumerable<CenterStructureListDto>>.ErrorResponse("Error retrieving centers list", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByCapacityRangeAsync(int minCapacity, int maxCapacity)
+    {
+        return await base.FindAsync(c => c.CenterCapacity >= minCapacity && c.CenterCapacity <= maxCapacity, IncludeNavigationProperties);
+    }
+
+    /// <summary>
+    /// Helper method to include navigation properties
+    /// </summary>
+    private static Func<IQueryable<CenterStructure>, IIncludableQueryable<CenterStructure, object?>> IncludeNavigationProperties => query => query
+        .Include(c => c.State)
+        .Include(c => c.District)
+        .Include(c => c.Block)
+        .Include(c => c.Gp)
+        .Include(c => c.Village)
+        .Include(c => c.Partner);
 }

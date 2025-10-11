@@ -25,10 +25,9 @@ public class FlagValueService : IFlagValueService
         try
         {
             var flagValues = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .Where(fv => !fv.IsDeleted)
-                .OrderBy(fv => fv.FlagCode)
+                .OrderBy(fv => fv.FlagId)
                 .ThenBy(fv => fv.Sequence)
                 .ToListAsync();
 
@@ -47,10 +46,9 @@ public class FlagValueService : IFlagValueService
         try
         {
             var query = _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .Where(fv => !fv.IsDeleted)
-                .OrderBy(fv => fv.FlagCode)
+                .OrderBy(fv => fv.FlagId)
                 .ThenBy(fv => fv.Sequence);
 
             var totalRecords = await query.CountAsync();
@@ -88,8 +86,7 @@ public class FlagValueService : IFlagValueService
         try
         {
             var flagValue = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .FirstOrDefaultAsync(fv => fv.Id == id && !fv.IsDeleted);
 
             if (flagValue == null)
@@ -107,14 +104,13 @@ public class FlagValueService : IFlagValueService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> GetByFlagCodeAsync(int flagCode)
+    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> GetByFlagIdAsync(int flagId)
     {
         try
         {
             var flagValues = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
-                .Where(fv => fv.FlagCode == flagCode && !fv.IsDeleted)
+                .Include(fv => fv.Flag)
+                .Where(fv => fv.FlagId == flagId && !fv.IsDeleted)
                 .OrderBy(fv => fv.Sequence)
                 .ThenBy(fv => fv.ValueId)
                 .ToListAsync();
@@ -124,19 +120,18 @@ public class FlagValueService : IFlagValueService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving flag values for flag code {FlagCode}", flagCode);
+            _logger.LogError(ex, "Error retrieving flag values for Flag ID {FlagId}", flagId);
             return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Error retrieving flag values", 500);
         }
     }
 
-    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>> GetByFlagCodePaginatedAsync(int flagCode, PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>> GetByFlagIdPaginatedAsync(int flagId, PaginationDto pagination)
     {
         try
         {
             var query = _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
-                .Where(fv => fv.FlagCode == flagCode && !fv.IsDeleted)
+                .Include(fv => fv.Flag)
+                .Where(fv => fv.FlagId == flagId && !fv.IsDeleted)
                 .OrderBy(fv => fv.Sequence)
                 .ThenBy(fv => fv.ValueId);
 
@@ -165,19 +160,18 @@ public class FlagValueService : IFlagValueService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving paginated flag values for flag code {FlagCode}", flagCode);
+            _logger.LogError(ex, "Error retrieving paginated flag values for Flag ID {FlagId}", flagId);
             return ApiResponseDto<PaginatedResponseDto<FlagValueDto>>.ErrorResponse("Error retrieving flag values", 500);
         }
     }
 
-    public async Task<ApiResponseDto<FlagValueListDto>> GetFlagWithValuesAsync(int flagCode)
+    public async Task<ApiResponseDto<FlagValueListDto>> GetFlagWithValuesAsync(int flagId)
     {
         try
         {
             var flag = await _context.Mstflags
                 .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
-                .ThenInclude(fv => fv.FlagValueMls)
-                .FirstOrDefaultAsync(f => f.Id == flagCode);
+                .FirstOrDefaultAsync(f => f.Id == flagId);
 
             if (flag == null)
             {
@@ -189,7 +183,7 @@ public class FlagValueService : IFlagValueService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving flag with values for flag code {FlagCode}", flagCode);
+            _logger.LogError(ex, "Error retrieving flag with values for Flag ID {FlagId}", flagId);
             return ApiResponseDto<FlagValueListDto>.ErrorResponse("Error retrieving flag with values", 500);
         }
     }
@@ -200,7 +194,6 @@ public class FlagValueService : IFlagValueService
         {
             var flags = await _context.Mstflags
                 .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
-                .ThenInclude(fv => fv.FlagValueMls)
                 .Where(f => f.IsActive)
                 .OrderBy(f => f.Id)
                 .ToListAsync();
@@ -220,10 +213,9 @@ public class FlagValueService : IFlagValueService
         try
         {
             var flagValues = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .Where(fv => !fv.IsDeleted)
-                .OrderBy(fv => fv.FlagCode)
+                .OrderBy(fv => fv.FlagId)
                 .ThenBy(fv => fv.Sequence)
                 .ToListAsync();
 
@@ -237,14 +229,13 @@ public class FlagValueService : IFlagValueService
         }
     }
 
-    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> GetActiveValuesByFlagCodeAsync(int flagCode)
+    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> GetActiveValuesByFlagIdAsync(int flagId)
     {
         try
         {
             var flagValues = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
-                .Where(fv => fv.FlagCode == flagCode && !fv.IsDeleted)
+                .Include(fv => fv.Flag)
+                .Where(fv => fv.FlagId == flagId && !fv.IsDeleted)
                 .OrderBy(fv => fv.Sequence)
                 .ThenBy(fv => fv.ValueId)
                 .ToListAsync();
@@ -254,7 +245,7 @@ public class FlagValueService : IFlagValueService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving active flag values for flag code {FlagCode}", flagCode);
+            _logger.LogError(ex, "Error retrieving active flag values for Flag ID {FlagId}", flagId);
             return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Error retrieving active flag values", 500);
         }
     }
@@ -270,27 +261,11 @@ public class FlagValueService : IFlagValueService
             _context.FlagValues.Add(flagValue);
             await _context.SaveChangesAsync();
 
-            // Create translations if provided
-            if (createDto.Translations?.Any() == true)
-            {
-                foreach (var translationDto in createDto.Translations)
-                {
-                    var translation = new FlagValueMl
-                    {
-                        FlagValueId = flagValue.Id,
-                        LanguageCode = translationDto.LanguageCode,
-                        TranslatedValue = translationDto.TranslatedValue,
-                        CreatedAt = DateTime.UtcNow
-                    };
-                    _context.FlagValueMls.Add(translation);
-                }
-                await _context.SaveChangesAsync();
-            }
+            // FlagValueMl functionality removed - using Languageid in FlagValue instead
 
-            // Reload with translations
+            // Reload with related data
             var createdFlagValue = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .FirstOrDefaultAsync(fv => fv.Id == flagValue.Id);
 
             var flagValueDto = _mapper.Map<FlagValueDto>(createdFlagValue);
@@ -308,7 +283,7 @@ public class FlagValueService : IFlagValueService
         try
         {
             var flagValue = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
+                .Include(fv => fv.Flag)
                 .FirstOrDefaultAsync(fv => fv.Id == id && !fv.IsDeleted);
 
             if (flagValue == null)
@@ -328,44 +303,13 @@ public class FlagValueService : IFlagValueService
 
             flagValue.UpdatedAt = DateTime.UtcNow;
 
-            // Update translations if provided
-            if (updateDto.Translations?.Any() == true)
-            {
-                foreach (var translationDto in updateDto.Translations)
-                {
-                    if (translationDto.Id.HasValue)
-                    {
-                        // Update existing translation
-                        var existingTranslation = flagValue.FlagValueMls
-                            .FirstOrDefault(t => t.Id == translationDto.Id.Value);
-                        
-                        if (existingTranslation != null)
-                        {
-                            existingTranslation.TranslatedValue = translationDto.TranslatedValue;
-                            existingTranslation.UpdatedAt = DateTime.UtcNow;
-                        }
-                    }
-                    else
-                    {
-                        // Create new translation
-                        var newTranslation = new FlagValueMl
-                        {
-                            FlagValueId = flagValue.Id,
-                            LanguageCode = translationDto.LanguageCode,
-                            TranslatedValue = translationDto.TranslatedValue,
-                            CreatedAt = DateTime.UtcNow
-                        };
-                        _context.FlagValueMls.Add(newTranslation);
-                    }
-                }
-            }
+            // FlagValueMl functionality removed - using Languageid in FlagValue instead
 
             await _context.SaveChangesAsync();
 
-            // Reload with translations
+            // Reload with related data
             var updatedFlagValue = await _context.FlagValues
-                .Include(fv => fv.FlagValueMls)
-                .Include(fv => fv.FlagCodeNavigation)
+                .Include(fv => fv.Flag)
                 .FirstOrDefaultAsync(fv => fv.Id == id);
 
             var flagValueDto = _mapper.Map<FlagValueDto>(updatedFlagValue);
@@ -403,12 +347,12 @@ public class FlagValueService : IFlagValueService
         }
     }
 
-    public async Task<ApiResponseDto<bool>> ReorderValuesAsync(int flagCode, List<int> orderedIds)
+    public async Task<ApiResponseDto<bool>> ReorderValuesAsync(int flagId, List<int> orderedIds)
     {
         try
         {
             var flagValues = await _context.FlagValues
-                .Where(fv => fv.FlagCode == flagCode && !fv.IsDeleted)
+                .Where(fv => fv.FlagId == flagId && !fv.IsDeleted)
                 .ToListAsync();
 
             for (int i = 0; i < orderedIds.Count; i++)
@@ -426,7 +370,7 @@ public class FlagValueService : IFlagValueService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error reordering values for flag code {FlagCode}", flagCode);
+            _logger.LogError(ex, "Error reordering values for Flag ID {FlagId}", flagId);
             return ApiResponseDto<bool>.ErrorResponse("Error reordering values", 500);
         }
     }
@@ -453,6 +397,408 @@ public class FlagValueService : IFlagValueService
         {
             _logger.LogError(ex, "Error deleting flag value with ID {Id}", id);
             return ApiResponseDto<bool>.ErrorResponse("Error deleting flag value", 500);
+        }
+    }
+
+    // Combined API methods
+    public async Task<ApiResponseDto<IEnumerable<CombinedFlagDto>>> GetAllCombinedFlagsAsync()
+    {
+        try
+        {
+            var flags = await _context.Mstflags
+                .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
+                .Where(f => f.IsActive)
+                .OrderBy(f => f.Id)
+                .ToListAsync();
+
+            var combinedFlags = flags.Select(flag => new CombinedFlagDto
+            {
+                FlagId = flag.Id,
+                FlagName = flag.FlagName,
+                Description = flag.Description,
+                IsActive = flag.IsActive,
+                CreatedAt = flag.CreatedAt,
+                UpdatedAt = flag.UpdatedAt,
+                CreatedBy = flag.CreatedBy,
+                UpdatedBy = flag.UpdatedBy,
+                FlagValues = flag.FlagValues.Select(fv => new FlagValueDto
+                {
+                    Id = fv.Id,
+                    ValueId = fv.ValueId,
+                    Value = fv.Value,
+                    FlagId = fv.FlagId,
+                    FlagName = flag.FlagName,
+                    IsDeleted = fv.IsDeleted,
+                    Sequence = fv.Sequence,
+                    Icon = fv.Icon,
+                    Languageid = fv.Languageid,
+                    CreatedAt = fv.CreatedAt,
+                    UpdatedAt = fv.UpdatedAt,
+                    CreatedBy = fv.CreatedBy,
+                    UpdatedBy = fv.UpdatedBy
+                }).ToList()
+            }).ToList();
+
+            return ApiResponseDto<IEnumerable<CombinedFlagDto>>.SuccessResponse(combinedFlags);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all combined flags");
+            return ApiResponseDto<IEnumerable<CombinedFlagDto>>.ErrorResponse("Error retrieving flags", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<CombinedFlagDto>>> GetAllCombinedFlagsPaginatedAsync(PaginationDto pagination)
+    {
+        try
+        {
+            var query = _context.Mstflags
+                .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
+                .Where(f => f.IsActive)
+                .OrderBy(f => f.Id);
+
+            var totalRecords = await query.CountAsync();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var flags = await query
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .ToListAsync();
+
+            var combinedFlags = flags.Select(flag => new CombinedFlagDto
+            {
+                FlagId = flag.Id,
+                FlagName = flag.FlagName,
+                Description = flag.Description,
+                IsActive = flag.IsActive,
+                CreatedAt = flag.CreatedAt,
+                UpdatedAt = flag.UpdatedAt,
+                CreatedBy = flag.CreatedBy,
+                UpdatedBy = flag.UpdatedBy,
+                FlagValues = flag.FlagValues.Select(fv => new FlagValueDto
+                {
+                    Id = fv.Id,
+                    ValueId = fv.ValueId,
+                    Value = fv.Value,
+                    FlagId = fv.FlagId,
+                    FlagName = flag.FlagName,
+                    IsDeleted = fv.IsDeleted,
+                    Sequence = fv.Sequence,
+                    Icon = fv.Icon,
+                    Languageid = fv.Languageid,
+                    CreatedAt = fv.CreatedAt,
+                    UpdatedAt = fv.UpdatedAt,
+                    CreatedBy = fv.CreatedBy,
+                    UpdatedBy = fv.UpdatedBy
+                }).ToList()
+            }).ToList();
+
+            var paginatedResponse = new PaginatedResponseDto<CombinedFlagDto>
+            {
+                Data = combinedFlags,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<CombinedFlagDto>>.SuccessResponse(paginatedResponse);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated combined flags");
+            return ApiResponseDto<PaginatedResponseDto<CombinedFlagDto>>.ErrorResponse("Error retrieving flags", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<CombinedFlagDto>> GetCombinedFlagByIdAsync(int flagId)
+    {
+        try
+        {
+            var flag = await _context.Mstflags
+                .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
+                .FirstOrDefaultAsync(f => f.Id == flagId);
+
+            if (flag == null)
+            {
+                return ApiResponseDto<CombinedFlagDto>.ErrorResponse("Flag not found", 404);
+            }
+
+            var combinedFlag = new CombinedFlagDto
+            {
+                FlagId = flag.Id,
+                FlagName = flag.FlagName,
+                Description = flag.Description,
+                IsActive = flag.IsActive,
+                CreatedAt = flag.CreatedAt,
+                UpdatedAt = flag.UpdatedAt,
+                CreatedBy = flag.CreatedBy,
+                UpdatedBy = flag.UpdatedBy,
+                FlagValues = flag.FlagValues.Select(fv => new FlagValueDto
+                {
+                    Id = fv.Id,
+                    ValueId = fv.ValueId,
+                    Value = fv.Value,
+                    FlagId = fv.FlagId,
+                    FlagName = flag.FlagName,
+                    IsDeleted = fv.IsDeleted,
+                    Sequence = fv.Sequence,
+                    Icon = fv.Icon,
+                    Languageid = fv.Languageid,
+                    CreatedAt = fv.CreatedAt,
+                    UpdatedAt = fv.UpdatedAt,
+                    CreatedBy = fv.CreatedBy,
+                    UpdatedBy = fv.UpdatedBy
+                }).ToList()
+            };
+
+            return ApiResponseDto<CombinedFlagDto>.SuccessResponse(combinedFlag);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving combined flag with ID {FlagId}", flagId);
+            return ApiResponseDto<CombinedFlagDto>.ErrorResponse("Error retrieving flag", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<CombinedFlagDto>> CreateCombinedFlagAsync(CreateCombinedFlagDto createDto)
+    {
+        try
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            // Create the flag
+            var flag = new Mstflag
+            {
+                FlagName = createDto.FlagName,
+                Description = createDto.Description,
+                IsActive = createDto.IsActive,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = "system" // TODO: Get from current user context
+            };
+
+            _context.Mstflags.Add(flag);
+            await _context.SaveChangesAsync();
+
+            // Create the flag values
+            var flagValues = new List<FlagValue>();
+            foreach (var valueDto in createDto.FlagValues)
+            {
+                var flagValue = new FlagValue
+                {
+                    ValueId = valueDto.ValueId,
+                    Value = valueDto.Value,
+                    FlagId = flag.Id,
+                    Sequence = valueDto.Sequence,
+                    Icon = valueDto.Icon,
+                    Languageid = valueDto.Languageid,
+                    IsDeleted = false,
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "system" // TODO: Get from current user context
+                };
+                flagValues.Add(flagValue);
+            }
+
+            _context.FlagValues.AddRange(flagValues);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            // Return the created combined flag
+            var result = new CombinedFlagDto
+            {
+                FlagId = flag.Id,
+                FlagName = flag.FlagName,
+                Description = flag.Description,
+                IsActive = flag.IsActive,
+                CreatedAt = flag.CreatedAt,
+                UpdatedAt = flag.UpdatedAt,
+                CreatedBy = flag.CreatedBy,
+                UpdatedBy = flag.UpdatedBy,
+                FlagValues = flagValues.Select(fv => new FlagValueDto
+                {
+                    Id = fv.Id,
+                    ValueId = fv.ValueId,
+                    Value = fv.Value,
+                    FlagId = fv.FlagId,
+                    FlagName = flag.FlagName,
+                    IsDeleted = fv.IsDeleted,
+                    Sequence = fv.Sequence,
+                    Icon = fv.Icon,
+                    Languageid = fv.Languageid,
+                    CreatedAt = fv.CreatedAt,
+                    UpdatedAt = fv.UpdatedAt,
+                    CreatedBy = fv.CreatedBy,
+                    UpdatedBy = fv.UpdatedBy
+                }).ToList()
+            };
+
+            return ApiResponseDto<CombinedFlagDto>.SuccessResponse(result, "Flag created successfully", 201);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating combined flag");
+            return ApiResponseDto<CombinedFlagDto>.ErrorResponse("Error creating flag", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<CombinedFlagDto>> UpdateCombinedFlagAsync(int flagId, UpdateCombinedFlagDto updateDto)
+    {
+        try
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var flag = await _context.Mstflags
+                .Include(f => f.FlagValues)
+                .FirstOrDefaultAsync(f => f.Id == flagId);
+
+            if (flag == null)
+            {
+                return ApiResponseDto<CombinedFlagDto>.ErrorResponse("Flag not found", 404);
+            }
+
+            // Update flag properties
+            if (!string.IsNullOrEmpty(updateDto.FlagName))
+                flag.FlagName = updateDto.FlagName;
+            if (!string.IsNullOrEmpty(updateDto.Description))
+                flag.Description = updateDto.Description;
+            if (updateDto.IsActive.HasValue)
+                flag.IsActive = updateDto.IsActive.Value;
+            flag.UpdatedAt = DateTime.UtcNow;
+            flag.UpdatedBy = "system"; // TODO: Get from current user context
+
+            // Update flag values if provided
+            if (updateDto.FlagValues != null && updateDto.FlagValues.Any())
+            {
+                // Soft delete existing values
+                foreach (var existingValue in flag.FlagValues)
+                {
+                    existingValue.IsDeleted = true;
+                    existingValue.UpdatedAt = DateTime.UtcNow;
+                    existingValue.UpdatedBy = "system";
+                }
+
+                // Add new values
+                var newFlagValues = new List<FlagValue>();
+                foreach (var valueDto in updateDto.FlagValues)
+                {
+                    var flagValue = new FlagValue
+                    {
+                        ValueId = flag.FlagValues.Count + newFlagValues.Count + 1,
+                        Value = valueDto.Value,
+                        FlagId = flag.Id,
+                        Sequence = valueDto.Sequence,
+                        Icon = valueDto.Icon,
+                        Languageid = valueDto.Languageid,
+                        IsDeleted = false,
+                        CreatedAt = DateTime.UtcNow,
+                        CreatedBy = "system"
+                    };
+                    newFlagValues.Add(flagValue);
+                }
+
+                _context.FlagValues.AddRange(newFlagValues);
+            }
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            // Return updated combined flag
+            var updatedFlag = await GetCombinedFlagByIdAsync(flagId);
+            return updatedFlag;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating combined flag with ID {FlagId}", flagId);
+            return ApiResponseDto<CombinedFlagDto>.ErrorResponse("Error updating flag", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<bool>> DeleteCombinedFlagAsync(int flagId)
+    {
+        try
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var flag = await _context.Mstflags
+                .Include(f => f.FlagValues)
+                .FirstOrDefaultAsync(f => f.Id == flagId);
+
+            if (flag == null)
+            {
+                return ApiResponseDto<bool>.ErrorResponse("Flag not found", 404);
+            }
+
+            // Soft delete all flag values
+            foreach (var flagValue in flag.FlagValues)
+            {
+                flagValue.IsDeleted = true;
+                flagValue.UpdatedAt = DateTime.UtcNow;
+                flagValue.UpdatedBy = "system";
+            }
+
+            // Soft delete the flag
+            flag.IsActive = false;
+            flag.UpdatedAt = DateTime.UtcNow;
+            flag.UpdatedBy = "system";
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return ApiResponseDto<bool>.SuccessResponse(true, "Flag deleted successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting combined flag with ID {FlagId}", flagId);
+            return ApiResponseDto<bool>.ErrorResponse("Error deleting flag", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<CombinedFlagDto>>> GetActiveCombinedFlagsAsync()
+    {
+        try
+        {
+            var flags = await _context.Mstflags
+                .Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
+                .Where(f => f.IsActive)
+                .OrderBy(f => f.Id)
+                .ToListAsync();
+
+            var combinedFlags = flags.Select(flag => new CombinedFlagDto
+            {
+                FlagId = flag.Id,
+                FlagName = flag.FlagName,
+                Description = flag.Description,
+                IsActive = flag.IsActive,
+                CreatedAt = flag.CreatedAt,
+                UpdatedAt = flag.UpdatedAt,
+                CreatedBy = flag.CreatedBy,
+                UpdatedBy = flag.UpdatedBy,
+                FlagValues = flag.FlagValues.Select(fv => new FlagValueDto
+                {
+                    Id = fv.Id,
+                    ValueId = fv.ValueId,
+                    Value = fv.Value,
+                    FlagId = fv.FlagId,
+                    FlagName = flag.FlagName,
+                    IsDeleted = fv.IsDeleted,
+                    Sequence = fv.Sequence,
+                    Icon = fv.Icon,
+                    Languageid = fv.Languageid,
+                    CreatedAt = fv.CreatedAt,
+                    UpdatedAt = fv.UpdatedAt,
+                    CreatedBy = fv.CreatedBy,
+                    UpdatedBy = fv.UpdatedBy
+                }).ToList()
+            }).ToList();
+
+            return ApiResponseDto<IEnumerable<CombinedFlagDto>>.SuccessResponse(combinedFlags);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving active combined flags");
+            return ApiResponseDto<IEnumerable<CombinedFlagDto>>.ErrorResponse("Error retrieving active flags", 500);
         }
     }
 }

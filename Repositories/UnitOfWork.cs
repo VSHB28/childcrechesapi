@@ -7,8 +7,8 @@ namespace ChildCreches.Repositories;
 public class UnitOfWork : IUnitOfWork
 {
     private readonly ApplicationDbContext _context;
-    private readonly Dictionary<Type, object> _repositories;
     private IDbContextTransaction? _transaction;
+    private readonly Dictionary<Type, object> _repositories;
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -19,10 +19,12 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<T> Repository<T>() where T : class
     {
         var type = typeof(T);
+        
         if (!_repositories.ContainsKey(type))
         {
             _repositories[type] = new GenericRepository<T>(_context);
         }
+        
         return (IGenericRepository<T>)_repositories[type];
     }
 

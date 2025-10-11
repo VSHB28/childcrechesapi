@@ -11,7 +11,7 @@ public partial class FlagValue
 
     public string Value { get; set; } = null!;
 
-    public int FlagCode { get; set; }
+    public int FlagId { get; set; }
 
     public int? Sequence { get; set; }
 
@@ -25,7 +25,9 @@ public partial class FlagValue
 
     public string? UpdatedBy { get; set; }
 
-    public virtual Mstflag FlagCodeNavigation { get; set; } = null!;
+    public string? Icon { get; set; }
 
-    public virtual ICollection<FlagValueMl> FlagValueMls { get; set; } = new List<FlagValueMl>();
+    public int? Languageid { get; set; }
+
+    public virtual Mstflag Flag { get; set; } = null!;
 }

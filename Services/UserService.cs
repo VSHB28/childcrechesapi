@@ -317,7 +317,7 @@ public class UserService : IUserService
             }
 
             var userCache = await _unitOfWork.Repository<Tblusermastercache>()
-                .GetByIdAsync(101);
+                .GetByConditionAsync(u => u.IsDeleted == false);
 
             if (userCache == null)
             {
@@ -329,7 +329,7 @@ public class UserService : IUserService
             var userDto = _mapper.Map<UserDto>(user);
 
             var obj = DeserializeAndMaybeUnwrap(userCache.CachedJson);
-            var response = new { user = userDto, Masterdate = obj };
+            var response = new { user = userDto, Masterdata = obj };
             return ApiResponseDto<object>.SuccessResponse(response, "User and cached data retrieved successfully");
         }
         catch (Exception ex)

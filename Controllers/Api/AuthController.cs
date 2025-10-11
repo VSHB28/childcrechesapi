@@ -104,8 +104,8 @@ public class AuthController : ControllerBase
     }
 
     [Authorize]
-    [HttpGet("GetUserMasterCacheById")]
-    public async Task<ActionResult<ApiResponseDto<object>>> GetUserMasterCacheById()
+    [HttpGet("GetMasterCache")]
+    public async Task<ActionResult<ApiResponseDto<object>>> GetMasterCache()
     {
         var id = User.GetUserId();
         if (id == null)

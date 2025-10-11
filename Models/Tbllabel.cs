@@ -23,5 +23,9 @@ public partial class Tbllabel
 
     public string? UpdatedBy { get; set; }
 
+    public int Languageid { get; set; }
+
+    public string? Icon { get; set; }
+
     public virtual TbllabelMaster LabelMaster { get; set; } = null!;
 }

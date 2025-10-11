@@ -5,7 +5,7 @@ namespace ChildCreches.Models;
 
 public partial class Tblusermastercache
 {
-    public int UserId { get; set; }
+    public int Id { get; set; }
 
     public string CachedJson { get; set; } = null!;
 
@@ -16,4 +16,6 @@ public partial class Tblusermastercache
     public DateTime? UpdatedOn { get; set; }
 
     public bool? IsRefreshing { get; set; }
+
+    public bool? IsDeleted { get; set; }
 }

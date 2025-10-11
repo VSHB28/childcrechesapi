@@ -61,18 +61,41 @@ public class AutoMapperProfile : Profile
 
         // FlagValue mappings
         CreateMap<FlagValue, FlagValueDto>()
-            .ForMember(dest => dest.FlagName, opt => opt.MapFrom(src => src.FlagCodeNavigation.FlagName))
-            .ForMember(dest => dest.Translations, opt => opt.MapFrom(src => src.FlagValueMls));
+            .ForMember(dest => dest.FlagName, opt => opt.MapFrom(src => src.Flag.FlagName));
         CreateMap<CreateFlagValueDto, FlagValue>();
         CreateMap<UpdateFlagValueDto, FlagValue>();
-
-        // FlagValueMl mappings
-        CreateMap<FlagValueMl, FlagValueMlDto>();
-        CreateMap<CreateFlagValueMlDto, FlagValueMl>();
-        CreateMap<UpdateFlagValueMlDto, FlagValueMl>();
 
         // Mstflag mappings
         CreateMap<Mstflag, FlagValueListDto>()
             .ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.FlagValues));
+        
+        // MstFlag mappings
+        CreateMap<Mstflag, MstFlagDto>();
+        CreateMap<CreateMstFlagDto, Mstflag>();
+        CreateMap<UpdateMstFlagDto, Mstflag>();
+        CreateMap<Mstflag, MstFlagWithValuesDto>()
+            .ForMember(dest => dest.FlagValues, opt => opt.MapFrom(src => src.FlagValues));
+
+        // Combined Flag mappings
+        CreateMap<Mstflag, CombinedFlagDto>()
+            .ForMember(dest => dest.FlagValues, opt => opt.MapFrom(src => src.FlagValues));
+        CreateMap<CreateCombinedFlagDto, Mstflag>();
+        CreateMap<UpdateCombinedFlagDto, Mstflag>();
+
+        // CenterStructure mappings
+        CreateMap<CenterStructure, CenterStructureDto>()
+            .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.State != null ? src.State.StateName : null))
+            .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.District != null ? src.District.DistrictName : null))
+            .ForMember(dest => dest.BlockName, opt => opt.MapFrom(src => src.Block != null ? src.Block.BlockName : null))
+            .ForMember(dest => dest.GpName, opt => opt.MapFrom(src => src.Gp != null ? src.Gp.GpName : null))
+            .ForMember(dest => dest.VillageName, opt => opt.MapFrom(src => src.Village != null ? src.Village.VillageName : null))
+            .ForMember(dest => dest.PartnerName, opt => opt.MapFrom(src => src.Partner != null ? src.Partner.PatnerName : null));
+        CreateMap<CreateCenterStructureDto, CenterStructure>();
+        CreateMap<UpdateCenterStructureDto, CenterStructure>();
+        CreateMap<CenterStructure, CenterStructureListDto>()
+            .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.State != null ? src.State.StateName : null))
+            .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.District != null ? src.District.DistrictName : null))
+            .ForMember(dest => dest.BlockName, opt => opt.MapFrom(src => src.Block != null ? src.Block.BlockName : null))
+            .ForMember(dest => dest.VillageName, opt => opt.MapFrom(src => src.Village != null ? src.Village.VillageName : null));
     }
 }
