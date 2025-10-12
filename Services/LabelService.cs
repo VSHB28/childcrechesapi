@@ -11,7 +11,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
 {
     private readonly IUnitOfWork _unitOfWork;
 
-    public LabelService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<LabelService> logger) 
+    public LabelService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<LabelService> logger)
         : base(unitOfWork.Repository<Tbllabel>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
@@ -29,7 +29,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             // Verify master exists
             var masterExists = await _unitOfWork.Repository<TbllabelMaster>()
                 .ExistsAsync(m => m.Id == masterId);
-            
+
             if (!masterExists)
                 return ApiResponseDto<IEnumerable<TbllabelDto>>.ErrorResponse("Label master not found", 404);
 
@@ -54,7 +54,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             // Verify parent master exists
             var masterExists = await _unitOfWork.Repository<TbllabelMaster>()
                 .ExistsAsync(m => m.Id == createDto.LabelMasterId);
-            
+
             if (!masterExists)
                 return ApiResponseDto<TbllabelDto>.ErrorResponse("Parent label master not found", 404);
 

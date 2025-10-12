@@ -64,7 +64,7 @@ public class MstRoleController : ControllerBase
         var result = await _roleService.CreateAsync(createDto);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return CreatedAtAction(nameof(GetRoleById), new { id = result.Data?.RoleId }, result);
     }
 
@@ -80,7 +80,7 @@ public class MstRoleController : ControllerBase
         var result = await _roleService.UpdateAsync(id, updateDto);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return Ok(result);
     }
 
@@ -93,7 +93,7 @@ public class MstRoleController : ControllerBase
         var result = await _roleService.DeleteAsync(id);
         if (!result.Success)
             return BadRequest(result);
-        
+
         return Ok(result);
     }
 }

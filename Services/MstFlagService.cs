@@ -11,7 +11,7 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
 {
     private readonly IUnitOfWork _unitOfWork;
 
-    public MstFlagService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<MstFlagService> logger) 
+    public MstFlagService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<MstFlagService> logger)
         : base(unitOfWork.Repository<Mstflag>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
@@ -74,7 +74,7 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
         {
             var entity = await _unitOfWork.Repository<Mstflag>()
                 .GetByConditionAsync(f => f.Id == id, q => q.Include(f => f.FlagValues));
-            
+
             if (entity == null)
                 return ApiResponseDto<bool>.ErrorResponse("Flag not found", 404);
 
@@ -83,10 +83,10 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
             {
                 _unitOfWork.Repository<FlagValue>().DeleteRange(entity.FlagValues);
             }
-            
+
             _unitOfWork.Repository<Mstflag>().Delete(entity);
             await _unitOfWork.SaveChangesAsync();
-            
+
             return ApiResponseDto<bool>.SuccessResponse(true, "Flag deleted successfully");
         }
         catch (Exception ex)

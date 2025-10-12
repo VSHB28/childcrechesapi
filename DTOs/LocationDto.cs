@@ -62,7 +62,7 @@ public class UpdateLocationStateDto
     public string? StateName { get; set; }
     public string? StateCode { get; set; }
     public bool? IsActive { get; set; }
-    
+
     /// <summary>
     /// List of translations for different languages
     /// </summary>
@@ -112,7 +112,7 @@ public class UpdateLocationDistrictDto
     public string? DistrictCode { get; set; }
     public int? StateId { get; set; }
     public bool? IsActive { get; set; }
-    
+
     /// <summary>
     /// List of translations for different languages
     /// </summary>
@@ -164,7 +164,7 @@ public class UpdateLocationBlockDto
     public string? BlockCode { get; set; }
     public int? DistrictId { get; set; }
     public bool? IsActive { get; set; }
-    
+
     /// <summary>
     /// List of translations for different languages
     /// </summary>
@@ -218,7 +218,7 @@ public class UpdateLocationGpDto
     public string? GpCode { get; set; }
     public int? BlockId { get; set; }
     public bool? IsActive { get; set; }
-    
+
     /// <summary>
     /// List of translations for different languages
     /// </summary>

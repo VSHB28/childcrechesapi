@@ -163,7 +163,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     private Expression<Func<T, bool>> GetIdPredicate(int id)
     {
         var parameter = Expression.Parameter(typeof(T), "x");
-        
+
         // Try to find the primary key property dynamically
         var primaryKeyProperty = GetPrimaryKeyProperty();
         var property = Expression.Property(parameter, primaryKeyProperty);

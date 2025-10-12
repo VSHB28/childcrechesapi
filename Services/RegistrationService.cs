@@ -6,11 +6,9 @@ using ChildCreches.Utils;
 
 namespace ChildCreches.Services;
 
-public class RegistrationService : IRegistrationService
+public class RegistrationService : BaseService<TblPendingRegistration, RegistrationStatusDto, InitialRegistrationDto, InitialRegistrationDto>, IRegistrationService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly ILogger<RegistrationService> _logger;
     private readonly IEmailService _emailService;
     private readonly ISmsService _smsService;
     private const int OTP_EXPIRY_MINUTES = 10;
@@ -21,10 +19,9 @@ public class RegistrationService : IRegistrationService
         ILogger<RegistrationService> logger,
         IEmailService emailService,
         ISmsService smsService)
+        : base(unitOfWork.Repository<TblPendingRegistration>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _logger = logger;
         _emailService = emailService;
         _smsService = smsService;
     }
@@ -89,6 +86,12 @@ public class RegistrationService : IRegistrationService
 
             // Create new pending registration
             var pendingRegistration = _mapper.Map<TblPendingRegistration>(registrationDto);
+
+            // Explicitly set the mobile number since AutoMapper ignores it
+            if (long.TryParse(registrationDto.PhoneNumber, out long mobileNumber))
+            {
+                pendingRegistration.MobileNumber = mobileNumber;
+            }
 
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(registrationDto.Password);
@@ -195,11 +198,11 @@ public class RegistrationService : IRegistrationService
             };
 
             await _unitOfWork.Repository<TblUser>().AddAsync(user);
-            
+
             // Remove from pending registration and clean up cache
             _unitOfWork.Repository<TblPendingRegistration>().Delete(pendingRegistration);
             OtpTimestampCache.RemoveOtpTimestamp(validateAndCompleteDto.Email);
-            
+
             await _unitOfWork.SaveChangesAsync();
 
             // Send welcome email

@@ -17,57 +17,33 @@ public class RegistrationController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// Step 1: Initiate registration process with email/phone and send OTP
-    /// </summary>
-    /// <param name="registrationDto">Initial registration data</param>
-    /// <returns>Registration initiation response</returns>
+
     [HttpPost("initiate")]
     public async Task<ActionResult<ApiResponseDto<InitialRegistrationResponseDto>>> InitiateRegistration(InitialRegistrationDto registrationDto)
     {
         if (!ModelState.IsValid)
         {
-            var errors = ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
-
+            var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
             var errorResponse = ApiResponseDto<InitialRegistrationResponseDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
-
         var result = await _registrationService.InitiateRegistrationAsync(registrationDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Step 2: Validate OTP and complete registration in one call
-    /// </summary>
-    /// <param name="validateAndCompleteDto">OTP validation and registration completion data</param>
-    /// <returns>Created user</returns>
     [HttpPost("validate-and-complete")]
     public async Task<ActionResult<ApiResponseDto<UserDto>>> ValidateAndCompleteRegistration(ValidateAndCompleteRegistrationDto validateAndCompleteDto)
     {
         if (!ModelState.IsValid)
         {
-            var errors = ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
-
+            var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
             var errorResponse = ApiResponseDto<UserDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
-
         var result = await _registrationService.ValidateAndCompleteRegistrationAsync(validateAndCompleteDto);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Get registration status for a given email
-    /// </summary>
-    /// <param name="email">Email address</param>
-    /// <returns>Registration status</returns>
     [HttpGet("status/{email}")]
     public async Task<ActionResult<ApiResponseDto<RegistrationStatusDto>>> GetRegistrationStatus(string email)
     {
@@ -76,40 +52,23 @@ public class RegistrationController : ControllerBase
             var errorResponse = ApiResponseDto<RegistrationStatusDto>.ErrorResponse("Email is required");
             return BadRequest(errorResponse);
         }
-
         var result = await _registrationService.GetRegistrationStatusAsync(email);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Resend OTP to email or phone
-    /// </summary>
-    /// <param name="email">Email address</param>
-    /// <param name="otpMethod">OTP method (email or sms)</param>
-    /// <returns>Success status</returns>
     [HttpPost("resend-otp")]
     public async Task<ActionResult<ApiResponseDto<bool>>> ResendOtp([FromBody] ResendOtpDto resendOtpDto)
     {
         if (!ModelState.IsValid)
         {
-            var errors = ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
-
+            var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
             var errorResponse = ApiResponseDto<bool>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
-
         var result = await _registrationService.ResendOtpAsync(resendOtpDto.Email, resendOtpDto.OtpMethod);
         return StatusCode(result.StatusCode, result);
     }
 
-    /// <summary>
-    /// Cancel pending registration
-    /// </summary>
-    /// <param name="email">Email address</param>
-    /// <returns>Success status</returns>
     [HttpDelete("cancel/{email}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> CancelRegistration(string email)
     {
@@ -118,7 +77,6 @@ public class RegistrationController : ControllerBase
             var errorResponse = ApiResponseDto<bool>.ErrorResponse("Email is required");
             return BadRequest(errorResponse);
         }
-
         var result = await _registrationService.CancelRegistrationAsync(email);
         return StatusCode(result.StatusCode, result);
     }

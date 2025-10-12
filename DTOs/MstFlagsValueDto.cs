@@ -7,6 +7,6 @@ namespace ChildCreches.DTOs
 {
     public class MstFlagsValueDto
     {
-        
+
     }
 }

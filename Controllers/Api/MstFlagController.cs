@@ -32,7 +32,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpGet("paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagDto>>>> GetAllFlagsPaginated([FromQuery] PaginationDto pagination)
     {
@@ -40,7 +40,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> GetFlag(int id)
     {
@@ -48,7 +48,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpPost]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> CreateFlag([FromBody] CreateMstFlagDto createDto)
     {
@@ -56,7 +56,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpPut("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> UpdateFlag(int id, [FromBody] UpdateMstFlagDto updateDto)
     {
@@ -64,7 +64,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpDelete("{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlag(int id)
     {
@@ -76,21 +76,21 @@ public class MstFlagController : ControllerBase
 
     #region Flag Status Operations (Not Implemented in Simplified Service)
 
-    
+
     [HttpGet("active")]
     public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> GetActiveFlags()
     {
         return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagDto>>.ErrorResponse("Get active flags not implemented in simplified service", 501));
     }
 
-   
+
     [HttpGet("inactive")]
     public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> GetInactiveFlags()
     {
         return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagDto>>.ErrorResponse("Get inactive flags not implemented in simplified service", 501));
     }
 
-   
+
     [HttpGet("search")]
     public ActionResult<ApiResponseDto<IEnumerable<MstFlagDto>>> SearchFlags([FromQuery] string searchTerm)
     {
@@ -101,42 +101,42 @@ public class MstFlagController : ControllerBase
 
     #region Flag with Values Operations (Not Implemented in Simplified Service)
 
-   
+
     [HttpGet("{flagId}/with-values")]
     public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValues(int flagId)
     {
         return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Get flag with values not implemented in simplified service", 501));
     }
 
-  
+
     [HttpGet("with-values")]
     public ActionResult<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>> GetAllFlagsWithValues()
     {
         return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values not implemented in simplified service", 501));
     }
 
-    
+
     [HttpGet("with-values/paginated")]
     public ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
     {
         return StatusCode(501, ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values paginated not implemented in simplified service", 501));
     }
 
-   
+
     [HttpPost("with-values")]
     public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> CreateFlagWithValues([FromBody] CreateMstFlagWithValuesDto createDto)
     {
         return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Create flag with values not implemented in simplified service", 501));
     }
 
-    
+
     [HttpPut("{flagId}/with-values")]
     public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> UpdateFlagWithValues(int flagId, [FromBody] UpdateMstFlagWithValuesDto updateDto)
     {
         return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Update flag with values not implemented in simplified service", 501));
     }
 
-   
+
     [HttpDelete("{flagId}/with-values")]
     public ActionResult<ApiResponseDto<bool>> DeleteFlagWithValues(int flagId)
     {
@@ -147,7 +147,7 @@ public class MstFlagController : ControllerBase
 
     #region FlagValue CRUD Operations
 
-    
+
     [HttpGet("values")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> GetAllFlagValues()
     {
@@ -155,7 +155,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpGet("values/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>>> GetAllFlagValuesPaginated([FromQuery] PaginationDto pagination)
     {
@@ -163,7 +163,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    
+
     [HttpGet("{flagId}/values")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> GetFlagValuesByFlagId(int flagId)
     {
@@ -171,7 +171,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    
+
     [HttpGet("{flagId}/values/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>>> GetFlagValuesByFlagIdPaginated(int flagId, [FromQuery] PaginationDto pagination)
     {
@@ -179,7 +179,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpGet("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> GetFlagValue(int valueId)
     {
@@ -187,7 +187,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-   
+
     [HttpPost("values")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> CreateFlagValue([FromBody] CreateFlagValueDto createDto)
     {
@@ -195,7 +195,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-  
+
     [HttpPut("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> UpdateFlagValue(int valueId, [FromBody] UpdateFlagValueDto updateDto)
     {
@@ -203,7 +203,7 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
-    
+
     [HttpDelete("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlagValue(int valueId)
     {

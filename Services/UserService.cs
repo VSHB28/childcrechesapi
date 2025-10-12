@@ -6,63 +6,44 @@ using ChildCreches.Utils;
 
 namespace ChildCreches.Services;
 
-public class UserService : IUserService
+public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUserDto>, IUserService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly ILogger<UserService> _logger;
     private readonly JwtHelper _jwtHelper;
+
+    private static bool IsValidEmail(string email)
+    {
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(email);
+            return addr.Address == email;
+        }
+        catch
+        {
+            return false;
+        }
+    }
     private readonly IMenuService _menuService;
 
     public UserService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UserService> logger, JwtHelper jwtHelper, IMenuService menuService)
+        : base(unitOfWork.Repository<TblUser>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _logger = logger;
         _jwtHelper = jwtHelper;
         _menuService = menuService;
     }
 
     public async Task<ApiResponseDto<UserDto>> GetByIdAsync(int id)
     {
-        try
-        {
-            var user = await _unitOfWork.Repository<TblUser>()
-                .GetByConditionAsync(u => u.UserId == id);
-
-            if (user == null)
-            {
-                return ApiResponseDto<UserDto>.ErrorResponse("User not found", 404);
-            }
-
-            var userDto = _mapper.Map<UserDto>(user);
-            return ApiResponseDto<UserDto>.SuccessResponse(userDto, "User retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving user with ID {UserId}", id);
-            return ApiResponseDto<UserDto>.ErrorResponse("An error occurred while retrieving the user");
-        }
+        return await base.GetByIdAsync(id);
     }
 
     public async Task<ApiResponseDto<IEnumerable<UserDto>>> GetAllAsync()
     {
-        try
-        {
-            var users = await _unitOfWork.Repository<TblUser>()
-                .GetAllAsync();
-
-            var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-            return ApiResponseDto<IEnumerable<UserDto>>.SuccessResponse(userDtos, "Users retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving all users");
-            return ApiResponseDto<IEnumerable<UserDto>>.ErrorResponse("An error occurred while retrieving users");
-        }
+        return await base.GetAllAsync();
     }
 
-    public async Task<ApiResponseDto<UserDto>> CreateAsync(CreateUserDto createUserDto)
+    public override async Task<ApiResponseDto<UserDto>> CreateAsync(CreateUserDto createUserDto)
     {
         try
         {
@@ -95,25 +76,16 @@ public class UserService : IUserService
         }
     }
 
-    public async Task<ApiResponseDto<UserDto>> UpdateAsync(int id, UpdateUserDto updateUserDto)
+    public override async Task<ApiResponseDto<UserDto>> UpdateAsync(int id, UpdateUserDto updateUserDto)
     {
         try
         {
-            var user = await _unitOfWork.Repository<TblUser>()
-                .GetByConditionAsync(u => u.UserId == id);
-
-            if (user == null)
+            var result = await base.UpdateAsync(id, updateUserDto);
+            if (result.Success)
             {
-                return ApiResponseDto<UserDto>.ErrorResponse("User not found", 404);
+                await _unitOfWork.SaveChangesAsync();
             }
-
-            _mapper.Map(updateUserDto, user);
-
-            _unitOfWork.Repository<TblUser>().Update(user);
-            await _unitOfWork.SaveChangesAsync();
-
-            var userDto = _mapper.Map<UserDto>(user);
-            return ApiResponseDto<UserDto>.SuccessResponse(userDto, "User updated successfully");
+            return result;
         }
         catch (Exception ex)
         {
@@ -122,22 +94,16 @@ public class UserService : IUserService
         }
     }
 
-    public async Task<ApiResponseDto<bool>> DeleteAsync(int id)
+    public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
         try
         {
-            var user = await _unitOfWork.Repository<TblUser>()
-                .GetByConditionAsync(u => u.UserId == id);
-
-            if (user == null)
+            var result = await base.DeleteAsync(id);
+            if (result.Success)
             {
-                return ApiResponseDto<bool>.ErrorResponse("User not found", 404);
+                await _unitOfWork.SaveChangesAsync();
             }
-
-            _unitOfWork.Repository<TblUser>().Delete(user);
-            await _unitOfWork.SaveChangesAsync();
-
-            return ApiResponseDto<bool>.SuccessResponse(true, "User deleted successfully");
+            return result;
         }
         catch (Exception ex)
         {
@@ -150,17 +116,32 @@ public class UserService : IUserService
     {
         try
         {
-            var user = await _unitOfWork.Repository<TblUser>()
-                .GetByConditionAsync(u => u.Email == loginDto.Email);
+            // Check if the input is an email or phone number
+            bool isEmail = IsValidEmail(loginDto.EmailOrPhone);
+
+            TblUser? user;
+
+            if (isEmail)
+            {
+                // Login with email
+                user = await _unitOfWork.Repository<TblUser>()
+                    .GetByConditionAsync(u => u.Email == loginDto.EmailOrPhone);
+            }
+            else
+            {
+                // Login with phone number
+                user = await _unitOfWork.Repository<TblUser>()
+                    .GetByConditionAsync(u => u.MobileNumber == loginDto.EmailOrPhone);
+            }
 
             if (user == null)
             {
-                return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
+                return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email/phone or password", 401);
             }
 
             if (!PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash ?? string.Empty, user.Salt ?? string.Empty))
             {
-                return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email or password", 401);
+                return ApiResponseDto<LoginResponseDto>.ErrorResponse("Invalid email/phone or password", 401);
             }
 
             if (user.IsActive != true)
@@ -178,7 +159,7 @@ public class UserService : IUserService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error during login for email {Email}", loginDto.Email);
+            _logger.LogError(ex, "Error during login for {EmailOrPhone}", loginDto.EmailOrPhone);
             return ApiResponseDto<LoginResponseDto>.ErrorResponse("An error occurred during login");
         }
     }
@@ -220,36 +201,12 @@ public class UserService : IUserService
 
     public async Task<ApiResponseDto<IEnumerable<UserDto>>> GetActiveUsersAsync()
     {
-        try
-        {
-            var users = await _unitOfWork.Repository<TblUser>()
-                .GetAllByConditionAsync(u => u.IsActive == true);
-
-            var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-            return ApiResponseDto<IEnumerable<UserDto>>.SuccessResponse(userDtos, "Active users retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving active users");
-            return ApiResponseDto<IEnumerable<UserDto>>.ErrorResponse("An error occurred while retrieving active users");
-        }
+        return await base.FindAsync(u => u.IsActive == true);
     }
 
     public async Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId)
     {
-        try
-        {
-            var users = await _unitOfWork.Repository<TblUser>()
-                .GetAllByConditionAsync(u => u.RoleId == RoleId);
-
-            var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-            return ApiResponseDto<IEnumerable<UserDto>>.SuccessResponse(userDtos, "Users by role retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving users by role {RoleId}", RoleId);
-            return ApiResponseDto<IEnumerable<UserDto>>.ErrorResponse("An error occurred while retrieving users by role");
-        }
+        return await base.FindAsync(u => u.RoleId == RoleId);
     }
 
     public async Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto)

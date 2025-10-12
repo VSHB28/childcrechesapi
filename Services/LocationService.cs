@@ -5,100 +5,36 @@ using ChildCreches.Models;
 
 namespace ChildCreches.Services;
 
-public class LocationService : ILocationService
+public class LocationService : BaseService<LocationState, LocationStateDto, CreateLocationStateDto, UpdateLocationStateDto>, ILocationService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly ILogger<LocationService> _logger;
 
     // Default language code - you can make this configurable
     private const int DefaultLanguageCode = 1; // English
 
     public LocationService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<LocationService> logger)
+        : base(unitOfWork.Repository<LocationState>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _logger = logger;
     }
 
     public async Task<ApiResponseDto<IEnumerable<LocationStateDto>>> GetStatesAsync()
     {
-        try
-        {
-            var states = await _unitOfWork.Repository<LocationState>()
-                .GetAllAsync();
-
-            var stateDtos = _mapper.Map<IEnumerable<LocationStateDto>>(states);
-            return ApiResponseDto<IEnumerable<LocationStateDto>>.SuccessResponse(stateDtos, "States retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving states");
-            return ApiResponseDto<IEnumerable<LocationStateDto>>.ErrorResponse("An error occurred while retrieving states", 500);
-        }
+        return await base.GetAllAsync();
     }
 
     public async Task<ApiResponseDto<PaginatedResponseDto<LocationStateDto>>> GetStatesAsync(PaginationDto pagination)
     {
-        try
-        {
-            var states = await _unitOfWork.Repository<LocationState>()
-                .GetAllAsync();
-
-            var totalRecords = states.Count();
-            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
-
-            var paginatedStates = states
-                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
-                .Take(pagination.PageSize);
-
-            var stateDtos = _mapper.Map<IEnumerable<LocationStateDto>>(paginatedStates);
-
-            var paginatedResponse = new PaginatedResponseDto<LocationStateDto>
-            {
-                Data = stateDtos,
-                TotalRecords = totalRecords,
-                TotalPages = totalPages,
-                CurrentPage = pagination.PageNumber,
-                PageSize = pagination.PageSize,
-                HasNextPage = pagination.PageNumber < totalPages,
-                HasPreviousPage = pagination.PageNumber > 1
-            };
-
-            return ApiResponseDto<PaginatedResponseDto<LocationStateDto>>.SuccessResponse(paginatedResponse, "States retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving states with pagination");
-            return ApiResponseDto<PaginatedResponseDto<LocationStateDto>>.ErrorResponse("An error occurred while retrieving states", 500);
-        }
+        return await base.GetAllPaginatedAsync(pagination);
     }
 
     public async Task<ApiResponseDto<LocationStateDto>> GetStateByIdAsync(int id)
     {
-        try
+        if (id <= 0)
         {
-            if (id <= 0)
-            {
-                return ApiResponseDto<LocationStateDto>.ErrorResponse("Valid State ID is required", 400);
-            }
-
-            var state = await _unitOfWork.Repository<LocationState>()
-                .GetByConditionAsync(s => s.StateId == id);
-
-            if (state == null)
-            {
-                return ApiResponseDto<LocationStateDto>.ErrorResponse("State not found", 404);
-            }
-
-            var stateDto = _mapper.Map<LocationStateDto>(state);
-            return ApiResponseDto<LocationStateDto>.SuccessResponse(stateDto, "State retrieved successfully");
+            return ApiResponseDto<LocationStateDto>.ErrorResponse("Valid State ID is required", 400);
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving state with ID {StateId}", id);
-            return ApiResponseDto<LocationStateDto>.ErrorResponse("An error occurred while retrieving the state", 500);
-        }
+        return await base.GetByIdAsync(id);
     }
 
     public async Task<ApiResponseDto<LocationStateDto>> CreateStateAsync(CreateLocationStateDto createDto)
@@ -130,22 +66,20 @@ public class LocationService : ILocationService
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
             }
 
-            // Map DTO to entity
-            var newState = _mapper.Map<LocationState>(createDto);
-            newState.StateName = createDto.StateName; // Assuming StateName stores the state name
-            newState.IsActive = createDto.IsActive;
+            var result = await base.CreateAsync(createDto);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
 
-            // Add to repository
-            await _unitOfWork.Repository<LocationState>().AddAsync(newState);
-            await _unitOfWork.SaveChangesAsync();
-
-            // Handle translations - save to ML table
-            await SaveStateTranslationsAsync(newState.StateId, createDto.Translations, createDto.StateName);
-
-            // Map back to DTO
-            var resultDto = _mapper.Map<LocationStateDto>(newState);
-
-            return ApiResponseDto<LocationStateDto>.SuccessResponse(resultDto, "State created successfully");
+                // Handle translations - save to ML table
+                var newState = await _unitOfWork.Repository<LocationState>()
+                    .GetByConditionAsync(s => s.StateCode == createDto.StateCode);
+                if (newState != null)
+                {
+                    await SaveStateTranslationsAsync(newState.StateId, createDto.Translations, createDto.StateName);
+                }
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -168,49 +102,30 @@ public class LocationService : ILocationService
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("Update data cannot be null", 400);
             }
 
-            var existingState = await _unitOfWork.Repository<LocationState>()
-                .GetByConditionAsync(s => s.StateId == id);
-
-            if (existingState == null)
-            {
-                return ApiResponseDto<LocationStateDto>.ErrorResponse("State not found", 404);
-            }
-
             // Check if state code already exists (if provided and different)
-            if (!string.IsNullOrWhiteSpace(updateDto.StateCode) && updateDto.StateCode != existingState.StateCode)
+            if (!string.IsNullOrWhiteSpace(updateDto.StateCode))
             {
-                var duplicateState = await _unitOfWork.Repository<LocationState>()
-                    .GetByConditionAsync(s => s.StateCode == updateDto.StateCode);
+                var existingState = await _unitOfWork.Repository<LocationState>()
+                    .GetByConditionAsync(s => s.StateId == id);
 
-                if (duplicateState != null)
+                if (existingState != null && updateDto.StateCode != existingState.StateCode)
                 {
-                    return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
+                    var duplicateState = await _unitOfWork.Repository<LocationState>()
+                        .GetByConditionAsync(s => s.StateCode == updateDto.StateCode);
+
+                    if (duplicateState != null)
+                    {
+                        return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
+                    }
                 }
             }
 
-            // Update the main entity
-            if (!string.IsNullOrWhiteSpace(updateDto.StateName))
+            var result = await base.UpdateAsync(id, updateDto);
+            if (result.Success)
             {
-                existingState.StateName = updateDto.StateName;
+                await _unitOfWork.SaveChangesAsync();
             }
-
-            if (!string.IsNullOrWhiteSpace(updateDto.StateCode))
-            {
-                existingState.StateCode = updateDto.StateCode;
-            }
-
-            if (updateDto.IsActive.HasValue)
-            {
-                existingState.IsActive = updateDto.IsActive.Value;
-            }
-
-            _unitOfWork.Repository<LocationState>().Update(existingState);
-            await _unitOfWork.SaveChangesAsync();
-
-            // Map back to DTO
-            var resultDto = _mapper.Map<LocationStateDto>(existingState);
-
-            return ApiResponseDto<LocationStateDto>.SuccessResponse(resultDto, "State updated successfully");
+            return result;
         }
         catch (Exception ex)
         {
@@ -228,14 +143,6 @@ public class LocationService : ILocationService
                 return ApiResponseDto<bool>.ErrorResponse("Valid State ID is required", 400);
             }
 
-            var state = await _unitOfWork.Repository<LocationState>()
-                .GetByConditionAsync(s => s.StateId == id);
-
-            if (state == null)
-            {
-                return ApiResponseDto<bool>.ErrorResponse("State not found", 404);
-            }
-
             // Delete related translations first
             var translations = await _unitOfWork.Repository<LocationStatesMl>()
                 .GetAllByConditionAsync(t => t.Stateid == id);
@@ -245,11 +152,12 @@ public class LocationService : ILocationService
                 _unitOfWork.Repository<LocationStatesMl>().DeleteRange(translations);
             }
 
-            // Delete the main state
-            _unitOfWork.Repository<LocationState>().Delete(state);
-            await _unitOfWork.SaveChangesAsync();
-
-            return ApiResponseDto<bool>.SuccessResponse(true, "State deleted successfully");
+            var result = await base.DeleteAsync(id);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -355,7 +263,7 @@ public class LocationService : ILocationService
         }
     }
 
-        public async Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId, PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId, PaginationDto pagination)
     {
         try
         {

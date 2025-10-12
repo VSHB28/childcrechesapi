@@ -10,7 +10,7 @@ public interface IRoleService
     Task<ApiResponseDto<RoleDto>> UpdateAsync(int id, UpdateRoleDto updateRoleDto);
     Task<ApiResponseDto<bool>> DeleteAsync(int id);
     Task<ApiResponseDto<IEnumerable<RoleDto>>> GetActiveRolesAsync();
-    
+
     // Role-Menu assignment methods
     Task<ApiResponseDto<RoleMenuAssignmentDto>> GetRoleMenuAssignmentsAsync(int RoleId);
     Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(AssignMenusToRoleDto assignmentDto);

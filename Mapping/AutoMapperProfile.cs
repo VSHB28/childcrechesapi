@@ -45,8 +45,14 @@ public class AutoMapperProfile : Profile
         CreateMap<MenuDto, MstMenu>();
 
         // Basic Pending Registration mappings
-        CreateMap<TblPendingRegistration, InitialRegistrationDto>();
-        CreateMap<InitialRegistrationDto, TblPendingRegistration>();
+        CreateMap<TblPendingRegistration, InitialRegistrationDto>()
+            .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.MobileNumber.ToString()));
+        CreateMap<InitialRegistrationDto, TblPendingRegistration>()
+            .ForMember(dest => dest.MobileNumber, opt => opt.Ignore());
+
+        // Registration Status mapping
+        CreateMap<TblPendingRegistration, RegistrationStatusDto>()
+            .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.MobileNumber.ToString()));
 
         // Tbllabel mappings
         CreateMap<Tbllabel, TbllabelDto>();
@@ -68,7 +74,7 @@ public class AutoMapperProfile : Profile
         // Mstflag mappings
         CreateMap<Mstflag, FlagValueListDto>()
             .ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.FlagValues));
-        
+
         // MstFlag mappings
         CreateMap<Mstflag, MstFlagDto>();
         CreateMap<CreateMstFlagDto, Mstflag>();

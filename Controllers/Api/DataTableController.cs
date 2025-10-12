@@ -37,7 +37,7 @@ public class DataTableController : ControllerBase
             if (!string.IsNullOrEmpty(param5)) parameters.Add(new NpgsqlParameter("@param5", param5));
 
             var dataTable = _dataTableService.ExecuteStoredProcedure(procedureName, parameters.ToArray());
-            
+
             return Ok(new
             {
                 ProcedureName = procedureName,
@@ -65,7 +65,7 @@ public class DataTableController : ControllerBase
             }
 
             var dataTable = _dataTableService.ExecuteStoredProcedure(procedureName);
-            
+
             return Ok(new
             {
                 ProcedureName = procedureName,
@@ -88,7 +88,7 @@ public class DataTableController : ControllerBase
         {
             var parameters = request.Parameters?.Select(p => new NpgsqlParameter(p.Name, p.Value)).ToArray() ?? Array.Empty<NpgsqlParameter>();
             var dataSet = _dataTableService.ExecuteQueryDataSet(request.Query, parameters);
-            
+
             return Ok(new
             {
                 Query = request.Query,

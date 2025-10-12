@@ -1,4 +1,4 @@
-  namespace ChildCreches.Interfaces;
+namespace ChildCreches.Interfaces;
 
 public interface IEmailService
 {

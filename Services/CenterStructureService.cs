@@ -40,14 +40,14 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
             var entity = _mapper.Map<CenterStructure>(createDto);
             await _repository.AddAsync(entity);
             await _unitOfWork.SaveChangesAsync();
-            
+
             // Now reload with navigation properties using the auto-generated CentreId
             var createdCenter = await _repository.GetByIdWithIncludeAsync(entity.CentreId, IncludeNavigationProperties);
             if (createdCenter == null)
             {
                 return ApiResponseDto<CenterStructureDto>.ErrorResponse("Failed to retrieve created center", 500);
             }
-            
+
             var centerDto = _mapper.Map<CenterStructureDto>(createdCenter);
             return ApiResponseDto<CenterStructureDto>.SuccessResponse(centerDto, "Center created successfully", 201);
         }

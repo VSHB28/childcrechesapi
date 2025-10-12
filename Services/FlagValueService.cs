@@ -11,7 +11,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
 {
     private readonly IUnitOfWork _unitOfWork;
 
-    public FlagValueService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<FlagValueService> logger) 
+    public FlagValueService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<FlagValueService> logger)
         : base(unitOfWork.Repository<FlagValue>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
@@ -39,7 +39,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             // Verify parent flag exists
             var flagExists = await _unitOfWork.Repository<Mstflag>()
                 .ExistsAsync(f => f.Id == createDto.FlagId);
-            
+
             if (!flagExists)
                 return ApiResponseDto<FlagValueDto>.ErrorResponse("Parent flag not found", 404);
 
@@ -100,7 +100,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             // Verify flag exists
             var flagExists = await _unitOfWork.Repository<Mstflag>()
                 .ExistsAsync(f => f.Id == flagId);
-            
+
             if (!flagExists)
                 return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Flag not found", 404);
 
@@ -120,7 +120,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             // Verify flag exists
             var flagExists = await _unitOfWork.Repository<Mstflag>()
                 .ExistsAsync(f => f.Id == flagId);
-            
+
             if (!flagExists)
                 return ApiResponseDto<PaginatedResponseDto<FlagValueDto>>.ErrorResponse("Flag not found", 404);
 
@@ -145,7 +145,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             // Verify flag exists
             var flagExists = await _unitOfWork.Repository<Mstflag>()
                 .ExistsAsync(f => f.Id == flagId);
-            
+
             if (!flagExists)
                 return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Flag not found", 404);
 
@@ -168,10 +168,10 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
 
             entity.Sequence = sequence;
             entity.UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
-            
+
             _unitOfWork.Repository<FlagValue>().Update(entity);
             await _unitOfWork.SaveChangesAsync();
-            
+
             return ApiResponseDto<bool>.SuccessResponse(true, "Sequence updated successfully");
         }
         catch (Exception ex)
@@ -188,7 +188,7 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             // Verify flag exists
             var flagExists = await _unitOfWork.Repository<Mstflag>()
                 .ExistsAsync(f => f.Id == flagId);
-            
+
             if (!flagExists)
                 return ApiResponseDto<bool>.ErrorResponse("Flag not found", 404);
 

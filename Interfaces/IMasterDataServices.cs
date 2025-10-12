@@ -150,7 +150,7 @@ public interface ILocationService
     /// Get districts by state ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationDistrictDto>>> GetDistrictsByStateIdAsync(int StateId);
-    
+
     /// <summary>
     /// Get districts by state ID with pagination
     /// </summary>
@@ -191,7 +191,7 @@ public interface ILocationService
     /// Get blocks by district ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int DistrictId);
-    
+
     /// <summary>
     /// Get blocks by district ID with pagination
     /// </summary>
@@ -232,7 +232,7 @@ public interface ILocationService
     /// Get GPs by block ID
     /// </summary>
     Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int BlockId);
-    
+
     /// <summary>
     /// Get GPs by block ID with pagination
     /// </summary>

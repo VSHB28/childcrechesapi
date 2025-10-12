@@ -9,62 +9,36 @@ namespace ChildCreches.Services;
 /// <summary>
 /// Service for Master Menu operations
 /// </summary>
-public class MstMenuservice : IMstMenuservice
+public class MstMenuservice : BaseService<MstMenu, MstMenuDto, CreateMstMenuDto, UpdateMstMenuDto>, IMstMenuservice
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly ILogger<MstMenuservice> _logger;
 
     public MstMenuservice(IUnitOfWork unitOfWork, IMapper mapper, ILogger<MstMenuservice> logger)
+        : base(unitOfWork.Repository<MstMenu>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _logger = logger;
     }
 
     public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetAllAsync()
     {
-        try
-        {
-            var menus = await _unitOfWork.Repository<MstMenu>().GetAllAsync();
-            var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus);
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, "Menus retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving all menus");
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus");
-        }
+        return await base.GetAllAsync();
     }
 
     public async Task<ApiResponseDto<MstMenuDto>> GetByIdAsync(int id)
     {
-        try
-        {
-            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
-            if (menu == null)
-                return ApiResponseDto<MstMenuDto>.ErrorResponse("Menu not found", 404);
-
-            var menuDto = _mapper.Map<MstMenuDto>(menu);
-            return ApiResponseDto<MstMenuDto>.SuccessResponse(menuDto, "Menu retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving menu {MenuId}", id);
-            return ApiResponseDto<MstMenuDto>.ErrorResponse("An error occurred while retrieving the menu");
-        }
+        return await base.GetByIdAsync(id);
     }
 
-    public async Task<ApiResponseDto<MstMenuDto>> CreateAsync(CreateMstMenuDto createDto)
+    public override async Task<ApiResponseDto<MstMenuDto>> CreateAsync(CreateMstMenuDto createDto)
     {
         try
         {
-            var menu = _mapper.Map<MstMenu>(createDto);
-            await _unitOfWork.Repository<MstMenu>().AddAsync(menu);
-            await _unitOfWork.SaveChangesAsync();
-
-            var menuDto = _mapper.Map<MstMenuDto>(menu);
-            return ApiResponseDto<MstMenuDto>.SuccessResponse(menuDto, "Menu created successfully");
+            var result = await base.CreateAsync(createDto);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -73,20 +47,16 @@ public class MstMenuservice : IMstMenuservice
         }
     }
 
-    public async Task<ApiResponseDto<MstMenuDto>> UpdateAsync(int id, UpdateMstMenuDto updateDto)
+    public override async Task<ApiResponseDto<MstMenuDto>> UpdateAsync(int id, UpdateMstMenuDto updateDto)
     {
         try
         {
-            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
-            if (menu == null)
-                return ApiResponseDto<MstMenuDto>.ErrorResponse("Menu not found", 404);
-
-            _mapper.Map(updateDto, menu);
-            _unitOfWork.Repository<MstMenu>().Update(menu);
-            await _unitOfWork.SaveChangesAsync();
-
-            var menuDto = _mapper.Map<MstMenuDto>(menu);
-            return ApiResponseDto<MstMenuDto>.SuccessResponse(menuDto, "Menu updated successfully");
+            var result = await base.UpdateAsync(id, updateDto);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -95,18 +65,16 @@ public class MstMenuservice : IMstMenuservice
         }
     }
 
-    public async Task<ApiResponseDto<bool>> DeleteAsync(int id)
+    public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
         try
         {
-            var menu = await _unitOfWork.Repository<MstMenu>().GetByIdAsync(id);
-            if (menu == null)
-                return ApiResponseDto<bool>.ErrorResponse("Menu not found", 404);
-
-            _unitOfWork.Repository<MstMenu>().Delete(menu);
-            await _unitOfWork.SaveChangesAsync();
-
-            return ApiResponseDto<bool>.SuccessResponse(true, "Menu deleted successfully");
+            var result = await base.DeleteAsync(id);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -117,42 +85,12 @@ public class MstMenuservice : IMstMenuservice
 
     public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetActiveMenuHierarchyAsync()
     {
-        try
-        {
-            var menus = await _unitOfWork.Repository<MstMenu>()
-                .GetAllByConditionAsync(m => m.IsActive == true);
-
-            var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus)
-                .OrderBy(m => m.DisplayOrder)
-                .ThenBy(m => m.MenuName);
-
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, "Active menus retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving active menu hierarchy");
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus");
-        }
+        return await base.FindAsync(m => m.IsActive == true);
     }
 
     public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByParentIdAsync(int? ParentMenuId)
     {
-        try
-        {
-            var menus = await _unitOfWork.Repository<MstMenu>()
-                .GetAllByConditionAsync(m => m.ParentMenuId == ParentMenuId && m.IsActive == true);
-
-            var menuDtos = _mapper.Map<IEnumerable<MstMenuDto>>(menus)
-                .OrderBy(m => m.DisplayOrder)
-                .ThenBy(m => m.MenuName);
-
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.SuccessResponse(menuDtos, $"Menus for parent {ParentMenuId} retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving menus by parent ID {ParentMenuId}", ParentMenuId);
-            return ApiResponseDto<IEnumerable<MstMenuDto>>.ErrorResponse("An error occurred while retrieving menus");
-        }
+        return await base.FindAsync(m => m.ParentMenuId == ParentMenuId && m.IsActive == true);
     }
 
     public async Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByRoleIdAsync(int RoleId)

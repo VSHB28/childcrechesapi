@@ -4,11 +4,12 @@ namespace ChildCreches.DTOs;
 
 public class LoginDto
 {
-    [Required(ErrorMessage = "Email is required")]
-    [EmailAddress(ErrorMessage = "Invalid email format")]
-    public string Email { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Email or Phone Number is required")]
+    [StringLength(50, ErrorMessage = "Email or Phone Number cannot exceed 50 characters")]
+    public string EmailOrPhone { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Password is required")]
+    [StringLength(100, ErrorMessage = "Password cannot exceed 100 characters")]
     public string Password { get; set; } = string.Empty;
 }
 

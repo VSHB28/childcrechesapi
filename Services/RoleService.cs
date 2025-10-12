@@ -6,59 +6,27 @@ using ChildCreches.Models;
 
 namespace ChildCreches.Services;
 
-public class RoleService : IRoleService
+public class RoleService : BaseService<MstRole, RoleDto, CreateRoleDto, UpdateRoleDto>, IRoleService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
-    private readonly ILogger<RoleService> _logger;
 
     public RoleService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<RoleService> logger)
+        : base(unitOfWork.Repository<MstRole>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
-        _logger = logger;
     }
 
     public async Task<ApiResponseDto<RoleDto>> GetByIdAsync(int id)
     {
-        try
-        {
-            var role = await _unitOfWork.Repository<MstRole>()
-                .GetByConditionAsync(r => r.RoleId == id);
-
-            if (role == null)
-            {
-                return ApiResponseDto<RoleDto>.ErrorResponse("Role not found", 404);
-            }
-
-            var roleDto = _mapper.Map<RoleDto>(role);
-            return ApiResponseDto<RoleDto>.SuccessResponse(roleDto, "Role retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving role with ID {RoleId}", id);
-            return ApiResponseDto<RoleDto>.ErrorResponse("An error occurred while retrieving the role");
-        }
+        return await base.GetByIdAsync(id);
     }
 
     public async Task<ApiResponseDto<IEnumerable<RoleDto>>> GetAllAsync()
     {
-        try
-        {
-            var roles = await _unitOfWork.Repository<MstRole>()
-                .GetAllAsync();
-
-            var roleDtos = _mapper.Map<IEnumerable<RoleDto>>(roles);
-            return ApiResponseDto<IEnumerable<RoleDto>>.SuccessResponse(roleDtos, "Roles retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving all roles");
-            return ApiResponseDto<IEnumerable<RoleDto>>.ErrorResponse("An error occurred while retrieving roles");
-        }
+        return await base.GetAllAsync();
     }
 
-    public async Task<ApiResponseDto<RoleDto>> CreateAsync(CreateRoleDto createRoleDto)
+    public override async Task<ApiResponseDto<RoleDto>> CreateAsync(CreateRoleDto createRoleDto)
     {
         try
         {
@@ -70,7 +38,7 @@ public class RoleService : IRoleService
 
             // Check if role name already exists
             var existingRole = await _unitOfWork.Repository<MstRole>()
-                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) && 
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) &&
                                          r.RoleName.ToLower() == createRoleDto.RoleName.ToLower());
 
             if (existingRole != null)
@@ -78,13 +46,12 @@ public class RoleService : IRoleService
                 return ApiResponseDto<RoleDto>.ErrorResponse("Role name already exists", 400);
             }
 
-            var role = _mapper.Map<MstRole>(createRoleDto);
-            
-            await _unitOfWork.Repository<MstRole>().AddAsync(role);
-            await _unitOfWork.SaveChangesAsync();
-
-            var roleDto = _mapper.Map<RoleDto>(role);
-            return ApiResponseDto<RoleDto>.SuccessResponse(roleDto, "Role created successfully");
+            var result = await base.CreateAsync(createRoleDto);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -93,7 +60,7 @@ public class RoleService : IRoleService
         }
     }
 
-    public async Task<ApiResponseDto<RoleDto>> UpdateAsync(int id, UpdateRoleDto updateRoleDto)
+    public override async Task<ApiResponseDto<RoleDto>> UpdateAsync(int id, UpdateRoleDto updateRoleDto)
     {
         try
         {
@@ -103,18 +70,10 @@ public class RoleService : IRoleService
                 return ApiResponseDto<RoleDto>.ErrorResponse("Role name is required", 400);
             }
 
-            var role = await _unitOfWork.Repository<MstRole>()
-                .GetByConditionAsync(r => r.RoleId == id);
-
-            if (role == null)
-            {
-                return ApiResponseDto<RoleDto>.ErrorResponse("Role not found", 404);
-            }
-
             // Check if role name already exists (excluding current role)
             var existingRole = await _unitOfWork.Repository<MstRole>()
-                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) && 
-                                         r.RoleName.ToLower() == updateRoleDto.RoleName.ToLower() && 
+                .GetByConditionAsync(r => !string.IsNullOrEmpty(r.RoleName) &&
+                                         r.RoleName.ToLower() == updateRoleDto.RoleName.ToLower() &&
                                          r.RoleId != id);
 
             if (existingRole != null)
@@ -122,13 +81,12 @@ public class RoleService : IRoleService
                 return ApiResponseDto<RoleDto>.ErrorResponse("Role name already exists", 400);
             }
 
-            _mapper.Map(updateRoleDto, role);
-            
-            _unitOfWork.Repository<MstRole>().Update(role);
-            await _unitOfWork.SaveChangesAsync();
-
-            var roleDto = _mapper.Map<RoleDto>(role);
-            return ApiResponseDto<RoleDto>.SuccessResponse(roleDto, "Role updated successfully");
+            var result = await base.UpdateAsync(id, updateRoleDto);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -137,18 +95,10 @@ public class RoleService : IRoleService
         }
     }
 
-    public async Task<ApiResponseDto<bool>> DeleteAsync(int id)
+    public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
         try
         {
-            var role = await _unitOfWork.Repository<MstRole>()
-                .GetByConditionAsync(r => r.RoleId == id);
-
-            if (role == null)
-            {
-                return ApiResponseDto<bool>.ErrorResponse("Role not found", 404);
-            }
-
             // Check if role is being used by any users
             var usersWithRole = await _unitOfWork.Repository<TblUser>()
                 .GetByConditionAsync(u => u.RoleId == id);
@@ -158,10 +108,12 @@ public class RoleService : IRoleService
                 return ApiResponseDto<bool>.ErrorResponse("Cannot delete role as it is assigned to users", 400);
             }
 
-            _unitOfWork.Repository<MstRole>().Delete(role);
-            await _unitOfWork.SaveChangesAsync();
-
-            return ApiResponseDto<bool>.SuccessResponse(true, "Role deleted successfully");
+            var result = await base.DeleteAsync(id);
+            if (result.Success)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
         }
         catch (Exception ex)
         {
@@ -172,19 +124,7 @@ public class RoleService : IRoleService
 
     public async Task<ApiResponseDto<IEnumerable<RoleDto>>> GetActiveRolesAsync()
     {
-        try
-        {
-            var roles = await _unitOfWork.Repository<MstRole>()
-                .GetAllByConditionAsync(r => r.IsActive == true);
-
-            var roleDtos = _mapper.Map<IEnumerable<RoleDto>>(roles);
-            return ApiResponseDto<IEnumerable<RoleDto>>.SuccessResponse(roleDtos, "Active roles retrieved successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving active roles");
-            return ApiResponseDto<IEnumerable<RoleDto>>.ErrorResponse("An error occurred while retrieving active roles");
-        }
+        return await base.FindAsync(r => r.IsActive == true);
     }
 
     public async Task<ApiResponseDto<RoleMenuAssignmentDto>> GetRoleMenuAssignmentsAsync(int RoleId)
@@ -213,7 +153,7 @@ public class RoleService : IRoleService
             foreach (var menu in allMenus)
             {
                 var roleMenu = roleMenus.FirstOrDefault(rm => rm.MenuId == menu.MenuId);
-                
+
                 menuPermissions.Add(new MenuPermissionDto
                 {
                     MenuId = menu.MenuId,

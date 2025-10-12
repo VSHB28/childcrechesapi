@@ -11,7 +11,7 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
 {
     private readonly IUnitOfWork _unitOfWork;
 
-    public LabelMasterService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<LabelMasterService> logger) 
+    public LabelMasterService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<LabelMasterService> logger)
         : base(unitOfWork.Repository<TbllabelMaster>(), mapper, logger)
     {
         _unitOfWork = unitOfWork;
@@ -71,7 +71,7 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
         {
             var entity = await _unitOfWork.Repository<TbllabelMaster>()
                 .GetByConditionAsync(m => m.Id == id, q => q.Include(m => m.Tbllabels));
-            
+
             if (entity == null)
                 return ApiResponseDto<bool>.ErrorResponse("Label master not found", 404);
 
@@ -80,10 +80,10 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
             {
                 _unitOfWork.Repository<Tbllabel>().DeleteRange(entity.Tbllabels);
             }
-            
+
             _unitOfWork.Repository<TbllabelMaster>().Delete(entity);
             await _unitOfWork.SaveChangesAsync();
-            
+
             return ApiResponseDto<bool>.SuccessResponse(true, "Label master deleted successfully");
         }
         catch (Exception ex)

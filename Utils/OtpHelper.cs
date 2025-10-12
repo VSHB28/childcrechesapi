@@ -13,12 +13,12 @@ public static class OtpHelper
     {
         const string digits = "0123456789";
         var otp = new char[length];
-        
+
         for (int i = 0; i < length; i++)
         {
             otp[i] = digits[_random.Next(digits.Length)];
         }
-        
+
         return new string(otp);
     }
 
@@ -31,7 +31,7 @@ public static class OtpHelper
     {
         // For testing purposes, return a fixed OTP
         return 123456;
-        
+
         // Original random generation (commented out for testing)
         // var otpString = GenerateOtp(length);
         // return decimal.Parse(otpString);
@@ -48,7 +48,7 @@ public static class OtpHelper
         if (storedOtp == null || string.IsNullOrEmpty(providedOtp))
             return false;
 
-        return decimal.TryParse(providedOtp, out var providedDecimal) && 
+        return decimal.TryParse(providedOtp, out var providedDecimal) &&
                providedDecimal == storedOtp.Value;
     }
 
@@ -74,7 +74,7 @@ public static class OtpHelper
     public static bool IsOtpExpiredFallback(DateOnly CreatedAt, int expiryMinutes = 10)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        
+
         // For DateOnly, we'll consider OTPs valid for the entire day they were created
         // This is a limitation of using DateOnly instead of DateTime
         return CreatedAt < today;

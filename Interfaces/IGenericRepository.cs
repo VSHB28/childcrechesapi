@@ -20,12 +20,12 @@ public interface IGenericRepository<T> where T : class
     Task<int> CountAsync();
     Task<int> CountAsync(Expression<Func<T, bool>> predicate);
     Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate);
-    
-        // Enhanced operations with includes
-        Task<IEnumerable<T>> GetAllWithIncludeAsync(Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
-        Task<IEnumerable<T>> FindWithIncludeAsync(Expression<Func<T, bool>> predicate, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
-        Task<T?> GetByIdWithIncludeAsync(int id, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
-    
+
+    // Enhanced operations with includes
+    Task<IEnumerable<T>> GetAllWithIncludeAsync(Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
+    Task<IEnumerable<T>> FindWithIncludeAsync(Expression<Func<T, bool>> predicate, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
+    Task<T?> GetByIdWithIncludeAsync(int id, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include);
+
     // Pagination and ordering
     Task<IEnumerable<T>> GetPagedAsync(int pageNumber, int pageSize, Expression<Func<T, bool>>? predicate = null, Func<IQueryable<T>, IIncludableQueryable<T, object?>>? include = null);
     Task<int> GetTotalCountAsync(Expression<Func<T, bool>>? predicate = null);

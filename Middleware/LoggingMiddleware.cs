@@ -66,7 +66,7 @@ namespace ChildCreches.Middleware
         private static bool ShouldSkipLogging(PathString path)
         {
             var pathValue = path.Value?.ToLowerInvariant();
-            
+
             // Skip logging for static files and common noisy requests
             return pathValue switch
             {

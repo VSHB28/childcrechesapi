@@ -19,12 +19,12 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<T> Repository<T>() where T : class
     {
         var type = typeof(T);
-        
+
         if (!_repositories.ContainsKey(type))
         {
             _repositories[type] = new GenericRepository<T>(_context);
         }
-        
+
         return (IGenericRepository<T>)_repositories[type];
     }
 

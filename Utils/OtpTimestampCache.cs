@@ -98,7 +98,7 @@ public class OtpTimestampCache
 
         var expiryTime = timestamp.Value.AddMinutes(expiryMinutes);
         var remaining = expiryTime - DateTime.UtcNow;
-        
+
         return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 }

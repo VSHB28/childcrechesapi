@@ -17,7 +17,7 @@ public class DataTableService
         _logger = logger;
     }
 
-    private string ConnectionString => _configuration.GetConnectionString("ApplicationDBContext") ?? 
+    private string ConnectionString => _configuration.GetConnectionString("ApplicationDBContext") ??
         throw new InvalidOperationException("Connection string not found");
 
     public string GetConnectionString() => ConnectionString;

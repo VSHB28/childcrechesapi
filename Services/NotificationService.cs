@@ -28,7 +28,7 @@ public class EmailService : IEmailService
 
             // Simulate email sending delay
             await Task.Delay(100);
-            
+
             return true;
         }
         catch (Exception ex)
@@ -52,7 +52,7 @@ public class EmailService : IEmailService
 
             // Simulate email sending delay
             await Task.Delay(100);
-            
+
             return true;
         }
         catch (Exception ex)
@@ -88,7 +88,7 @@ public class SmsService : ISmsService
 
             // Simulate SMS sending delay
             await Task.Delay(100);
-            
+
             return true;
         }
         catch (Exception ex)

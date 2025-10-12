@@ -21,7 +21,7 @@ public class CenterStructureDto
     public DateOnly? LastUpdatedDate { get; set; }
     public int? UpdatedBy { get; set; }
     public string? CentreStatus { get; set; }
-    
+
     // Navigation properties for display
     public string? StateName { get; set; }
     public string? DistrictName { get; set; }

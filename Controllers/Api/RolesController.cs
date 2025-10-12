@@ -56,7 +56,7 @@ public class RolesController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<RoleDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
@@ -80,7 +80,7 @@ public class RolesController : ControllerBase
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
                 .ToList();
-            
+
             var errorResponse = ApiResponseDto<RoleDto>.ErrorResponse(errors);
             return BadRequest(errorResponse);
         }
