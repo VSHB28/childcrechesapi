@@ -79,8 +79,9 @@ public static class DataTableUtils
     {
         var options = new JsonSerializerOptions
         {
-            WriteIndented = true,
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            WriteIndented = false, // Compact JSON like Program.cs
+            PropertyNamingPolicy = null, // Keep original property names like Program.cs
+            Converters = { new DateTimeConverter(), new DateTimeNullableConverter() } // Use custom DateTime formatting
         };
 
         if (includeSchema)

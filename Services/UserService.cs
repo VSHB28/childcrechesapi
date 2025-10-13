@@ -199,6 +199,7 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
 
             var token = _jwtHelper.GenerateToken(user);
             var userDto = _mapper.Map<UserDto>(user);
+            var userApiResponse = _mapper.Map<UserApiResponseDto>(userDto);
 
             // Default: no master, no menus unless requested by flag
             object? master = null;
@@ -228,7 +229,7 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
             var response = new LoginWithFlagResponseDto
             {
                 Token = token,
-                User = userDto,
+                User = userApiResponse,
                 Menus = menus,
                 Masterdata = master
             };
@@ -258,12 +259,13 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
                 return ApiResponseDto<LoginWebResponseDto>.ErrorResponse("Account is inactive", 401);
             }
             var userDto = _mapper.Map<UserDto>(user);
+            var userApiResponse = _mapper.Map<UserApiResponseDto>(userDto);
             var menusResult = await _menuService.GetMenusByRoleIdAsync((int)(user.RoleId ?? 0));
             var menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
 
             var response = new LoginWebResponseDto
             {
-                User = userDto,
+                User = userApiResponse,
                 Menus = menus
             };
 
@@ -350,20 +352,20 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
                 return ApiResponseDto<object>.ErrorResponse("User not found", 404);
             }
 
+            // Get the most recent master cache (since it's global, not user-specific)
             var userCache = await _unitOfWork.Repository<Tblusermastercache>()
-                .GetByConditionAsync(u => u.IsDeleted == false);
+                .GetByConditionAsync(u => u.IsDeleted == false && u.IsRefreshing == false);
 
             if (userCache == null)
             {
-                return ApiResponseDto<object>.ErrorResponse("User master cache not found", 404);
+                return ApiResponseDto<object>.ErrorResponse("Master cache not found", 404);
             }
 
-
-
             var userDto = _mapper.Map<UserDto>(user);
+            var userApiResponse = _mapper.Map<UserApiResponseDto>(userDto);
 
             var obj = DeserializeAndMaybeUnwrap(userCache.CachedJson);
-            var response = new { user = userDto, Masterdata = obj };
+            var response = new { user = userApiResponse, Masterdata = obj };
             return ApiResponseDto<object>.SuccessResponse(response, "User and cached data retrieved successfully");
         }
         catch (Exception ex)
@@ -375,12 +377,32 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
 
     private static object DeserializeAndMaybeUnwrap(string json)
     {
-        using var doc = System.Text.Json.JsonDocument.Parse(json);
-        var root = doc.RootElement;
-        if (root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("data", out var dataProp))
+        try
         {
-            return System.Text.Json.JsonSerializer.Deserialize<object>(dataProp.GetRawText(), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+            if (string.IsNullOrEmpty(json))
+            {
+                return new { };
+            }
+
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            
+            if (root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("data", out var dataProp))
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<object>(dataProp.GetRawText(), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new { };
+            }
+            
+            return System.Text.Json.JsonSerializer.Deserialize<object>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new { };
         }
-        return System.Text.Json.JsonSerializer.Deserialize<object>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        catch (System.Text.Json.JsonException)
+        {
+            // If JSON parsing fails, return empty object
+            return new { };
+        }
+        catch (Exception)
+        {
+            // For any other exception, return empty object
+            return new { };
+        }
     }
 }

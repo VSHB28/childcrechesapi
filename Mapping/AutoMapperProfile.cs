@@ -33,8 +33,41 @@ public class AutoMapperProfile : Profile
         CreateMap<LocationGpMl, LocationGpTranslationDto>();
 
         // Basic User mappings
-        CreateMap<TblUser, UserDto>();
+        CreateMap<TblUser, UserDto>()
+            .ForMember(dest => dest.PatnerId, opt => opt.MapFrom(src => src.PatnerId ?? 0))
+            .ForMember(dest => dest.RoleId, opt => opt.MapFrom(src => src.RoleId ?? 0))
+            .ForMember(dest => dest.IsEmailVerified, opt => opt.MapFrom(src => src.IsEmailVerified ?? false))
+            .ForMember(dest => dest.IsMobileVerfied, opt => opt.MapFrom(src => src.IsMobileVerfied ?? false))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive ?? false))
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt.HasValue ? src.CreatedAt.Value.ToDateTime(TimeOnly.MinValue) : DateTime.MinValue))
+            .ForMember(dest => dest.ModifiedOn, opt => opt.MapFrom(src => src.UpdatedAt.HasValue ? src.UpdatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null));
+        CreateMap<CreateUserDto, TblUser>()
+            .ForMember(dest => dest.PatnerId, opt => opt.MapFrom(src => (int)src.PatnerId))
+            .ForMember(dest => dest.RoleId, opt => opt.MapFrom(src => (int)src.RoleId))
+            .ForMember(dest => dest.PasswordHash, opt => opt.Ignore()) // Password will be handled separately
+            .ForMember(dest => dest.Salt, opt => opt.Ignore()) // Salt will be handled separately
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.Now)))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
+            .ForMember(dest => dest.IsEmailVerified, opt => opt.MapFrom(src => false))
+            .ForMember(dest => dest.IsMobileVerfied, opt => opt.MapFrom(src => false));
+        CreateMap<UpdateUserDto, TblUser>()
+            .ForMember(dest => dest.PatnerId, opt => opt.MapFrom(src => (int)src.PatnerId))
+            .ForMember(dest => dest.RoleId, opt => opt.MapFrom(src => (int)src.RoleId))
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.Now)))
+            .ForMember(dest => dest.UserId, opt => opt.Ignore()) // Don't update the ID
+            .ForMember(dest => dest.PasswordHash, opt => opt.Ignore()) // Don't update password
+            .ForMember(dest => dest.Salt, opt => opt.Ignore()) // Don't update salt
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore()) // Don't update creation date
+            .ForMember(dest => dest.Createdby, opt => opt.Ignore()) // Don't update creator
+            .ForMember(dest => dest.IsEmailVerified, opt => opt.Ignore()) // Don't update email verification
+            .ForMember(dest => dest.IsMobileVerfied, opt => opt.Ignore()); // Don't update mobile verification
         CreateMap<InitialRegistrationDto, TblUser>();
+        
+        // User API Response mapping (converts bool to int 0/1)
+        CreateMap<UserDto, UserApiResponseDto>()
+            .ForMember(dest => dest.IsEmailVerified, opt => opt.MapFrom(src => src.IsEmailVerified ? 1 : 0))
+            .ForMember(dest => dest.IsMobileVerfied, opt => opt.MapFrom(src => src.IsMobileVerfied ? 1 : 0))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive ? 1 : 0));
 
         // Basic Role mappings
         CreateMap<MstRole, RoleDto>();

@@ -35,15 +35,14 @@ public class LoginWithFlagDto
 public class LoginWithFlagResponseDto
 {
     public string Token { get; set; } = string.Empty;
-    public UserDto User { get; set; } = new();
+    public UserApiResponseDto User { get; set; } = new();
     public List<RoleMenuDto> Menus { get; set; } = new();
     public object? Masterdata { get; set; }
 }
 
 public class LoginWebResponseDto
 {
-
-    public UserDto User { get; set; } = new();
+    public UserApiResponseDto User { get; set; } = new();
     public List<RoleMenuDto> Menus { get; set; } = new();
 }
 
