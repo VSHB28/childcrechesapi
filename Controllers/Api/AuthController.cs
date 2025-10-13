@@ -36,9 +36,29 @@ public class AuthController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
+    [HttpPost("loginwithflag")]
+    public async Task<ActionResult<ApiResponseDto<LoginWithFlagResponseDto>>> LoginWithFlag(LoginWithFlagDto loginDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            var errors = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
 
-    [HttpPost("register")]
-    public async Task<ActionResult<ApiResponseDto<UserDto>>> Register(CreateUserDto createUserDto)
+            var errorResponse = ApiResponseDto<LoginWithFlagResponseDto>.ErrorResponse(errors);
+            return BadRequest(errorResponse);
+        }
+
+        var result = await _userService.LoginWithMasterAsync(loginDto);
+        return StatusCode(result.StatusCode, result);
+    }
+
+
+
+	[AllowAnonymous]
+	[HttpPost("register")]
+	public async Task<ActionResult<ApiResponseDto<UserDto>>> Register(CreateUserDto createUserDto)
     {
         if (!ModelState.IsValid)
         {

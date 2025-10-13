@@ -18,6 +18,28 @@ public class LoginResponseDto
     public string Token { get; set; } = string.Empty;
 }
 
+public class LoginWithFlagDto
+{
+    [Required(ErrorMessage = "Email or Phone Number is required")]
+    [StringLength(50, ErrorMessage = "Email or Phone Number cannot exceed 50 characters")]
+    public string EmailOrPhone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Password is required")]
+    [StringLength(100, ErrorMessage = "Password cannot exceed 100 characters")]
+    public string Password { get; set; } = string.Empty;
+
+    // 1 => include master cache, 0 => skip
+    public int Flag { get; set; } = 0;
+}
+
+public class LoginWithFlagResponseDto
+{
+    public string Token { get; set; } = string.Empty;
+    public UserDto User { get; set; } = new();
+    public List<RoleMenuDto> Menus { get; set; } = new();
+    public object? Masterdata { get; set; }
+}
+
 public class LoginWebResponseDto
 {
 

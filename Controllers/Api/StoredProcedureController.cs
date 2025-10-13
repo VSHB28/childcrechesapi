@@ -6,8 +6,7 @@ using System.Data;
 
 namespace ChildCreches.Controllers.Api;
 
-[ApiController]
-[Route("api/[controller]")]
+
 public class StoredProcedureController : ControllerBase
 {
     private readonly DataTableService _dataTableService;

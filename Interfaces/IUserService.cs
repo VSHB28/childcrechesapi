@@ -10,6 +10,7 @@ public interface IUserService
     Task<ApiResponseDto<UserDto>> UpdateAsync(int id, UpdateUserDto updateUserDto);
     Task<ApiResponseDto<bool>> DeleteAsync(int id);
     Task<ApiResponseDto<LoginResponseDto>> LoginAsync(LoginDto loginDto);
+    Task<ApiResponseDto<LoginWithFlagResponseDto>> LoginWithMasterAsync(LoginWithFlagDto loginDto);
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetActiveUsersAsync();
     Task<ApiResponseDto<IEnumerable<UserDto>>> GetUsersByRoleAsync(int RoleId);
     Task<ApiResponseDto<bool>> ChangePasswordAsync(int UserId, ChangePasswordDto changePasswordDto);

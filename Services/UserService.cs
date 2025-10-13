@@ -164,6 +164,83 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
         }
     }
 
+    public async Task<ApiResponseDto<LoginWithFlagResponseDto>> LoginWithMasterAsync(LoginWithFlagDto loginDto)
+    {
+        try
+        {
+            bool isEmail = IsValidEmail(loginDto.EmailOrPhone);
+            TblUser? user;
+
+            if (isEmail)
+            {
+                user = await _unitOfWork.Repository<TblUser>()
+                    .GetByConditionAsync(u => u.Email == loginDto.EmailOrPhone);
+            }
+            else
+            {
+                user = await _unitOfWork.Repository<TblUser>()
+                    .GetByConditionAsync(u => u.MobileNumber == loginDto.EmailOrPhone);
+            }
+
+            if (user == null)
+            {
+                return ApiResponseDto<LoginWithFlagResponseDto>.ErrorResponse("Invalid email/phone or password", 401);
+            }
+
+            if (!PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash ?? string.Empty, user.Salt ?? string.Empty))
+            {
+                return ApiResponseDto<LoginWithFlagResponseDto>.ErrorResponse("Invalid email/phone or password", 401);
+            }
+
+            if (user.IsActive != true)
+            {
+                return ApiResponseDto<LoginWithFlagResponseDto>.ErrorResponse("Account is inactive", 401);
+            }
+
+            var token = _jwtHelper.GenerateToken(user);
+            var userDto = _mapper.Map<UserDto>(user);
+
+            // Default: no master, no menus unless requested by flag
+            object? master = null;
+            var menus = new List<RoleMenuDto>();
+            if (loginDto.Flag == 1)
+            {
+                var cache = await _unitOfWork.Repository<Tblusermastercache>()
+                    .GetByConditionAsync(u => u.IsDeleted == false);
+                if (cache != null)
+                {
+                    master = DeserializeAndMaybeUnwrap(cache.CachedJson);
+                }
+            }
+
+            if (loginDto.Flag == 2)
+            {
+                var menusResult = await _menuService.GetMenusByRoleIdAsync((int)(user.RoleId ?? 0));
+                menus = menusResult.Success && menusResult.Data != null ? menusResult.Data.ToList() : new List<RoleMenuDto>();
+                var cache = await _unitOfWork.Repository<Tblusermastercache>()
+                    .GetByConditionAsync(u => u.IsDeleted == false);
+                if (cache != null)
+                {
+                    master = DeserializeAndMaybeUnwrap(cache.CachedJson);
+                }
+            }
+
+            var response = new LoginWithFlagResponseDto
+            {
+                Token = token,
+                User = userDto,
+                Menus = menus,
+                Masterdata = master
+            };
+
+            return ApiResponseDto<LoginWithFlagResponseDto>.SuccessResponse(response, "Login successful");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during login for {EmailOrPhone}", loginDto.EmailOrPhone);
+            return ApiResponseDto<LoginWithFlagResponseDto>.ErrorResponse("An error occurred during login");
+        }
+    }
 
     public async Task<ApiResponseDto<LoginWebResponseDto>> WebMasterDataAsync(int? userId)
     {
