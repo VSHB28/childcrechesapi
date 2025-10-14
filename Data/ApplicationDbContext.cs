@@ -42,6 +42,8 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<MstMenu> MstMenus { get; set; }
 
+    public virtual DbSet<MstMobileMenu> MstMobileMenus { get; set; }
+
     public virtual DbSet<MstRole> MstRoles { get; set; }
 
     public virtual DbSet<Mstflag> Mstflags { get; set; }
@@ -324,9 +326,8 @@ public partial class ApplicationDbContext : DbContext
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
             entity.Property(e => e.CreatedBy).HasMaxLength(100);
-            entity.Property(e => e.Icon).HasColumnName("icon");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
-            entity.Property(e => e.Languageid).HasColumnName("languageid");
+            entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
             entity.Property(e => e.UpdatedBy).HasMaxLength(100);
             entity.Property(e => e.Value).HasMaxLength(500);
@@ -544,6 +545,22 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedBy)
                 .HasPrecision(18)
                 .HasColumnName("updatedBy");
+        });
+
+        modelBuilder.Entity<MstMobileMenu>(entity =>
+        {
+            entity.HasKey(e => e.Valueid).HasName("mstmobilemenus_pk");
+
+            entity.ToTable("mstMobileMenus");
+
+            entity.Property(e => e.Valueid).UseIdentityAlwaysColumn();
+            entity.Property(e => e.LanguageId)
+                .HasDefaultValue(1)
+                .HasColumnName("languageId");
+            entity.Property(e => e.MenuIcon).HasMaxLength(100);
+            entity.Property(e => e.MenuId).ValueGeneratedOnAdd();
+            entity.Property(e => e.MenuName).HasMaxLength(100);
+            entity.Property(e => e.MenuUrl).HasMaxLength(255);
         });
 
         modelBuilder.Entity<MstRole>(entity =>
@@ -1112,25 +1129,15 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.Id).HasDefaultValueSql("nextval('tbllabel_id_seq'::regclass)");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("createdAt");
-            entity.Property(e => e.CreatedBy)
-                .HasMaxLength(100)
-                .HasColumnName("createdBy");
-            entity.Property(e => e.Icon).HasColumnName("icon");
-            entity.Property(e => e.IsActive)
-                .HasDefaultValue(true)
-                .HasColumnName("isActive");
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LabelMasterId).HasColumnName("labelMasterId");
             entity.Property(e => e.LabelValue).HasColumnName("labelValue");
-            entity.Property(e => e.Languageid).HasColumnName("languageid");
+            entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
-            entity.Property(e => e.UpdatedAt)
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("updatedAt");
-            entity.Property(e => e.UpdatedBy)
-                .HasMaxLength(100)
-                .HasColumnName("updatedBy");
+            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
+            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
 
             entity.HasOne(d => d.LabelMaster).WithMany(p => p.Tbllabels)
                 .HasPrincipalKey(p => p.ScreenId)
@@ -1150,24 +1157,14 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.Id).HasDefaultValueSql("nextval('\"tbllabelMaster_id_seq\"'::regclass)");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("createdAt");
-            entity.Property(e => e.CreatedBy)
-                .HasMaxLength(100)
-                .HasColumnName("createdBy");
-            entity.Property(e => e.Icon).HasColumnName("icon");
-            entity.Property(e => e.IsActive)
-                .HasDefaultValue(true)
-                .HasColumnName("isActive");
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.LblText).HasColumnName("lblText");
-            entity.Property(e => e.ScreenId).HasColumnName("screenID");
-            entity.Property(e => e.UpdatedAt)
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("updatedAt");
-            entity.Property(e => e.UpdatedBy)
-                .HasMaxLength(100)
-                .HasColumnName("updatedBy");
+            entity.Property(e => e.ScreenId).HasColumnName("ScreenID");
+            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
+            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
         });
 
         modelBuilder.Entity<Tblusermastercache>(entity =>

@@ -19,6 +19,10 @@ public partial class LocationGp
 
     public int? RegionId { get; set; }
 
+    public int? StateId { get; set; }
+
+    public int? DistrictId { get; set; }
+
     public virtual LocationBlock? Block { get; set; }
 
     public virtual ICollection<LocationGpMl> LocationGpMls { get; set; } = new List<LocationGpMl>();

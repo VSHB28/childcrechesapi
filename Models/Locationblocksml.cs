@@ -15,6 +15,8 @@ public partial class LocationBlocksMl
 
     public int? DistrictId { get; set; }
 
+    public int? StateId { get; set; }
+
     public virtual LocationBlock? Block { get; set; }
 
     public virtual LocationDistrict? District { get; set; }

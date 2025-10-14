@@ -19,11 +19,13 @@ public partial class LocationVillage
 
     public int? RegionId { get; set; }
 
-    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
+    public int? StateId { get; set; }
+
+    public int? DistrictId { get; set; }
+
+    public int? BlockId { get; set; }
 
     public virtual LocationGp? Gp { get; set; }
 
     public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
-
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

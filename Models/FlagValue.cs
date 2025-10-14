@@ -27,7 +27,7 @@ public partial class FlagValue
 
     public string? Icon { get; set; }
 
-    public int? Languageid { get; set; }
+    public int? LanguageId { get; set; }
 
     public virtual Mstflag Flag { get; set; } = null!;
 }
