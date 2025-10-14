@@ -1,6 +1,5 @@
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChildCreches.Controllers.Api;
@@ -524,9 +523,7 @@ public class LocationController : ControllerBase
 
     #region GP Endpoints
 
-    /// <summary>
-    /// Get all GPs
-    /// </summary>
+
     [HttpGet("gps")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationGpDto>>>> GetGps()
     {
@@ -743,7 +740,9 @@ public class LocationController : ControllerBase
     /// <summary>
     /// Get villages by GP ID
     /// </summary>
-    [HttpGet("villages/gp/{GpId}")]
+
+    [HttpGet("villages/{GpId}/gps")]
+
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationVillageDto>>>> GetVillagesByGp(int GpId)
     {
         try
@@ -761,7 +760,8 @@ public class LocationController : ControllerBase
     /// <summary>
     /// Get villages by GP ID with pagination
     /// </summary>
-    [HttpGet("villages/gp/{GpId}/paginated")]
+    /// 
+    [HttpGet("villages/{GpId}/gps/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>>> GetVillagesByGpPaginated(int GpId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
         try
