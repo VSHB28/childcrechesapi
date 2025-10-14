@@ -639,7 +639,7 @@ public class LocationController : ControllerBase
                 return BadRequest(response);
             }
 
-            return CreatedAtAction(nameof(GetGp), new { id = response.Data!.VillageId }, response);
+            return CreatedAtAction(nameof(GetGp), new { id = response.Data!.GpId }, response);
         }
         catch (Exception ex)
         {
@@ -695,6 +695,185 @@ public class LocationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting GP with ID {VillageId}", id);
+            return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    #endregion
+
+    #region Village Endpoints
+
+    /// <summary>
+    /// Get all villages
+    /// </summary>
+    [HttpGet("villages")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationVillageDto>>>> GetVillages()
+    {
+        try
+        {
+            var response = await _locationService.GetVillagesAsync();
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving villages");
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationVillageDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get all villages with pagination
+    /// </summary>
+    [HttpGet("villages/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>>> GetVillagesPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        try
+        {
+            var pagination = new PaginationDto { PageNumber = pageNumber, PageSize = pageSize };
+            var response = await _locationService.GetVillagesAsync(pagination);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated villages");
+            return StatusCode(500, ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get villages by GP ID
+    /// </summary>
+    [HttpGet("villages/gp/{GpId}")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationVillageDto>>>> GetVillagesByGp(int GpId)
+    {
+        try
+        {
+            var response = await _locationService.GetVillagesByGpIdAsync(GpId);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving villages for GP {GpId}", GpId);
+            return StatusCode(500, ApiResponseDto<IEnumerable<LocationVillageDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get villages by GP ID with pagination
+    /// </summary>
+    [HttpGet("villages/gp/{GpId}/paginated")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>>> GetVillagesByGpPaginated(int GpId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        try
+        {
+            var pagination = new PaginationDto { PageNumber = pageNumber, PageSize = pageSize };
+            var response = await _locationService.GetVillagesByGpIdAsync(GpId, pagination);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated villages for GP {GpId}", GpId);
+            return StatusCode(500, ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Get village by ID
+    /// </summary>
+    [HttpGet("villages/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> GetVillage(int id)
+    {
+        try
+        {
+            var response = await _locationService.GetVillageByIdAsync(id);
+            if (!response.Success)
+            {
+                return NotFound(response);
+            }
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving village with ID {VillageId}", id);
+            return StatusCode(500, ApiResponseDto<LocationVillageDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Create new village
+    /// </summary>
+    [HttpPost("villages")]
+    public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> CreateVillage([FromBody] CreateLocationVillageDto createDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.CreateVillageAsync(createDto);
+            if (!response.Success)
+            {
+                return BadRequest(response);
+            }
+
+            return CreatedAtAction(nameof(GetVillage), new { id = response.Data!.VillageId }, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating village");
+            return StatusCode(500, ApiResponseDto<LocationVillageDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Update village
+    /// </summary>
+    [HttpPut("villages/{id}")]
+    public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> UpdateVillage(int id, [FromBody] UpdateLocationVillageDto updateDto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _locationService.UpdateVillageAsync(id, updateDto);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating village with ID {VillageId}", id);
+            return StatusCode(500, ApiResponseDto<LocationVillageDto>.ErrorResponse("Internal server error"));
+        }
+    }
+
+    /// <summary>
+    /// Delete village (soft delete)
+    /// </summary>
+    [HttpDelete("villages/{id}")]
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteVillage(int id)
+    {
+        try
+        {
+            var response = await _locationService.DeleteVillageAsync(id);
+            if (!response.Success)
+            {
+                return response.Message.Contains("not found") ? NotFound(response) : BadRequest(response);
+            }
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting village with ID {VillageId}", id);
             return StatusCode(500, ApiResponseDto<bool>.ErrorResponse("Internal server error"));
         }
     }

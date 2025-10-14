@@ -95,4 +95,99 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
             return ApiResponseDto<bool>.ErrorResponse("Failed to delete flag");
         }
     }
+
+    // New methods for nested JSON structure
+    public async Task<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValuesByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.Id == id, q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted)));
+
+            if (entity == null)
+                return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Flag not found", 404);
+
+            var dto = _mapper.Map<MstFlagWithValuesDto>(entity);
+            return ApiResponseDto<MstFlagWithValuesDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving flag with values for ID {Id}", id);
+            return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Failed to retrieve flag with values");
+        }
+    }
+
+    public async Task<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValuesByNameAsync(string flagName)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(flagName))
+                return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Flag name is required", 400);
+
+            var entity = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.FlagName.ToLower() == flagName.ToLower(), 
+                    q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted)));
+
+            if (entity == null)
+                return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Flag not found", 404);
+
+            var dto = _mapper.Map<MstFlagWithValuesDto>(entity);
+            return ApiResponseDto<MstFlagWithValuesDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving flag with values for name {FlagName}", flagName);
+            return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Failed to retrieve flag with values");
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>> GetAllFlagsWithValuesAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<Mstflag>()
+                .GetAllWithIncludeAsync(q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted)));
+
+            var activeEntities = entities.Where(f => f.IsActive);
+            var dtos = _mapper.Map<IEnumerable<MstFlagWithValuesDto>>(activeEntities);
+            return ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>.SuccessResponse(dtos);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all flags with values");
+            return ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>.ErrorResponse("Failed to retrieve flags with values");
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>> GetAllFlagsWithValuesPaginatedAsync(PaginationDto pagination)
+    {
+        try
+        {
+            var result = await GetAllPaginatedAsync(pagination, 
+                f => f.IsActive, 
+                q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted)));
+
+            if (!result.Success)
+                return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse(result.Message, result.StatusCode);
+
+            var mappedData = _mapper.Map<IEnumerable<MstFlagWithValuesDto>>(result.Data?.Data ?? new List<MstFlagDto>());
+            var paginatedResponse = new PaginatedResponseDto<MstFlagWithValuesDto>
+            {
+                Data = mappedData,
+                TotalRecords = result.Data?.TotalRecords ?? 0,
+                CurrentPage = result.Data?.CurrentPage ?? 1,
+                PageSize = result.Data?.PageSize ?? pagination.PageSize,
+                TotalPages = result.Data?.TotalPages ?? 0,
+                HasNextPage = result.Data?.HasNextPage ?? false,
+                HasPreviousPage = result.Data?.HasPreviousPage ?? false
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.SuccessResponse(paginatedResponse);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated flags with values");
+            return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse("Failed to retrieve paginated flags with values");
+        }
+    }
 }

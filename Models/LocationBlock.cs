@@ -17,8 +17,6 @@ public partial class LocationBlock
 
     public int? DistrictId { get; set; }
 
-    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
-
     public virtual LocationDistrict? District { get; set; }
 
     public virtual ICollection<LocationBlocksMl> LocationBlocksMls { get; set; } = new List<LocationBlocksMl>();
@@ -28,6 +26,4 @@ public partial class LocationBlock
     public virtual ICollection<LocationGp> LocationGps { get; set; } = new List<LocationGp>();
 
     public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
-
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

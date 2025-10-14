@@ -35,9 +35,5 @@ public partial class TblChildTransfer
 
     public virtual TblChildCategory? CurrentCategoryNavigation { get; set; }
 
-    public virtual CenterStructure? CurrentCenter { get; set; }
-
     public virtual TblChildCategory? NewCategoryNavigation { get; set; }
-
-    public virtual CenterStructure? NewCenter { get; set; }
 }

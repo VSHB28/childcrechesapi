@@ -23,7 +23,7 @@ public partial class Tbllabel
 
     public string? UpdatedBy { get; set; }
 
-    public int Languageid { get; set; } = 1; // Default language ID
+    public int Languageid { get; set; }
 
     public string? Icon { get; set; }
 

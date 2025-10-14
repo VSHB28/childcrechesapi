@@ -172,11 +172,11 @@ public class UpdateLocationBlockDto
 }
 
 /// <summary>
-/// DTO for Location GP (Gram Panchayat/Village)
+/// DTO for Location GP (Gram Panchayat)
 /// </summary>
 public class LocationGpDto
 {
-    public int VillageId { get; set; }
+    public int GpId { get; set; }
     public string? GpName { get; set; }
     public string? GpCode { get; set; }
     public int? BlockId { get; set; }
@@ -223,4 +223,66 @@ public class UpdateLocationGpDto
     /// List of translations for different languages
     /// </summary>
     public List<LocationGpTranslationDto>? Translations { get; set; }
+}
+
+/// <summary>
+/// DTO for Location Village
+/// </summary>
+public class LocationVillageDto
+{
+    public int VillageId { get; set; }
+    public string? VillageName { get; set; }
+    public string? VillageCode { get; set; }
+    public int? GpId { get; set; }
+    public string? GpName { get; set; }
+    public int? BlockId { get; set; }
+    public string? BlockName { get; set; }
+    public int? DistrictId { get; set; }
+    public string? DistrictName { get; set; }
+    public int? StateId { get; set; }
+    public string? StateName { get; set; }
+    public string? PinCode { get; set; }
+    public bool? IsActive { get; set; }
+    public int? RegionId { get; set; }
+}
+
+/// <summary>
+/// DTO for location village translation
+/// </summary>
+public class LocationVillageTranslationDto
+{
+    public int LanguageCode { get; set; }
+    public string VillageName { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// DTO for creating new village
+/// </summary>
+public class CreateLocationVillageDto
+{
+    public string VillageName { get; set; } = string.Empty;
+    public string VillageCode { get; set; } = string.Empty;
+    public int GpId { get; set; }
+    public string? PinCode { get; set; }
+    public bool IsActive { get; set; } = true;
+    public int? RegionId { get; set; }
+    public List<LocationVillageTranslationDto> Translations { get; set; } = new List<LocationVillageTranslationDto>();
+}
+
+/// <summary>
+/// DTO for updating village
+/// </summary>
+public class UpdateLocationVillageDto
+{
+    public string? VillageName { get; set; }
+    public string? VillageCode { get; set; }
+    public int? GpId { get; set; }
+    public string? PinCode { get; set; }
+    public bool? IsActive { get; set; }
+    public int? RegionId { get; set; }
+
+    /// <summary>
+    /// List of translations for different languages
+    /// </summary>
+    public List<LocationVillageTranslationDto>? Translations { get; set; }
 }

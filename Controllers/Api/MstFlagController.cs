@@ -99,27 +99,35 @@ public class MstFlagController : ControllerBase
 
     #endregion
 
-    #region Flag with Values Operations (Not Implemented in Simplified Service)
+    #region Flag with Values Operations
 
 
     [HttpGet("{flagId}/with-values")]
-    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValues(int flagId)
+    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> GetFlagWithValues(int flagId)
     {
-        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Get flag with values not implemented in simplified service", 501));
+        var result = await _mstFlagService.GetFlagWithValuesByIdAsync(flagId);
+        return StatusCode(result.StatusCode, result);
     }
 
+    [HttpGet("by-name/{flagName}/with-values")]
+    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> GetFlagWithValuesByName(string flagName)
+    {
+        var result = await _mstFlagService.GetFlagWithValuesByNameAsync(flagName);
+        return StatusCode(result.StatusCode, result);
+    }
 
     [HttpGet("with-values")]
-    public ActionResult<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>> GetAllFlagsWithValues()
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>>> GetAllFlagsWithValues()
     {
-        return StatusCode(501, ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values not implemented in simplified service", 501));
+        var result = await _mstFlagService.GetAllFlagsWithValuesAsync();
+        return StatusCode(result.StatusCode, result);
     }
 
-
     [HttpGet("with-values/paginated")]
-    public ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
     {
-        return StatusCode(501, ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse("Get all flags with values paginated not implemented in simplified service", 501));
+        var result = await _mstFlagService.GetAllFlagsWithValuesPaginatedAsync(pagination);
+        return StatusCode(result.StatusCode, result);
     }
 
 

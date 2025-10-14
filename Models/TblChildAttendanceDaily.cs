@@ -41,7 +41,5 @@ public partial class TblChildAttendanceDaily
 
     public string CentreStatus { get; set; } = null!;
 
-    public virtual CenterStructure? Centre { get; set; }
-
     public virtual ChildRegistrationAdmission Child { get; set; } = null!;
 }

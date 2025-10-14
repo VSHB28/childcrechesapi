@@ -21,13 +21,9 @@ public partial class LocationGp
 
     public virtual LocationBlock? Block { get; set; }
 
-    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
-
     public virtual ICollection<LocationGpMl> LocationGpMls { get; set; } = new List<LocationGpMl>();
 
     public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
 
     public virtual ICollection<LocationVillage> LocationVillages { get; set; } = new List<LocationVillage>();
-
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

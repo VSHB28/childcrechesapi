@@ -106,7 +106,7 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<CenterStructure>(entity =>
         {
-            entity.HasKey(e => e.CentreId).HasName("PK__centerSt__0AE73BD87759840F");
+            entity.HasKey(e => e.CentreId).HasName("centerStructure_pkey");
 
             entity.ToTable("centerStructure");
 
@@ -123,7 +123,7 @@ public partial class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.VillageId, "IX_centerStructure_villageId");
 
             entity.Property(e => e.CentreId)
-                .ValueGeneratedOnAdd()
+                .UseIdentityAlwaysColumn()
                 .HasColumnName("centreId");
             entity.Property(e => e.BlockId).HasColumnName("blockId");
             entity.Property(e => e.CenterCapacity).HasColumnName("centerCapacity");
@@ -150,29 +150,10 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
             entity.Property(e => e.VillageId).HasColumnName("villageId");
 
-            entity.HasOne(d => d.Block).WithMany(p => p.CenterStructures)
-                .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK__centerStr__block__6477ECF3");
-
-            entity.HasOne(d => d.District).WithMany(p => p.CenterStructures)
-                .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("FK__centerStr__distr__6383C8BA");
-
-            entity.HasOne(d => d.Gp).WithMany(p => p.CenterStructures)
-                .HasForeignKey(d => d.GpId)
-                .HasConstraintName("FK__centerStru__gpId__656C112C");
-
             entity.HasOne(d => d.Partner).WithMany(p => p.CenterStructures)
                 .HasForeignKey(d => d.PartnerId)
-                .HasConstraintName("FK__centerStr__partn__03F0984C");
-
-            entity.HasOne(d => d.State).WithMany(p => p.CenterStructures)
-                .HasForeignKey(d => d.StateId)
-                .HasConstraintName("FK__centerStr__state__628FA481");
-
-            entity.HasOne(d => d.Village).WithMany(p => p.CenterStructures)
-                .HasForeignKey(d => d.VillageId)
-                .HasConstraintName("FK__centerStr__villa__66603565");
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_centerStructure_partnerId");
         });
 
         modelBuilder.Entity<ChildRegistrationAdmission>(entity =>
@@ -333,22 +314,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.YoungerSiblingPresent)
                 .HasMaxLength(50)
                 .HasColumnName("youngerSiblingPresent");
-
-            entity.HasOne(d => d.BirthDistrict).WithMany(p => p.ChildRegistrationAdmissionBirthDistricts)
-                .HasForeignKey(d => d.BirthDistrictId)
-                .HasConstraintName("FK__childRegi__birth__4E1E9780");
-
-            entity.HasOne(d => d.BirthState).WithMany(p => p.ChildRegistrationAdmissionBirthStates)
-                .HasForeignKey(d => d.BirthStateId)
-                .HasConstraintName("FK__childRegi__birth__4D2A7347");
-
-            entity.HasOne(d => d.NativeDistrict).WithMany(p => p.ChildRegistrationAdmissionNativeDistricts)
-                .HasForeignKey(d => d.NativeDistrictId)
-                .HasConstraintName("FK__childRegi__nativ__5006DFF2");
-
-            entity.HasOne(d => d.NativeState).WithMany(p => p.ChildRegistrationAdmissionNativeStates)
-                .HasForeignKey(d => d.NativeStateId)
-                .HasConstraintName("FK__childRegi__nativ__4F12BBB9");
         });
 
         modelBuilder.Entity<FlagValue>(entity =>
@@ -362,281 +327,194 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.Icon).HasColumnName("icon");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.Languageid).HasColumnName("languageid");
-            entity.Property(e => e.FlagId).HasColumnName("FlagId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
             entity.Property(e => e.UpdatedBy).HasMaxLength(100);
             entity.Property(e => e.Value).HasMaxLength(500);
 
             entity.HasOne(d => d.Flag).WithMany(p => p.FlagValues)
                 .HasForeignKey(d => d.FlagId)
-                .HasPrincipalKey(f => f.Id)
                 .HasConstraintName("FK_FlagValues_mstflag");
         });
 
         modelBuilder.Entity<LocationBlock>(entity =>
         {
-            entity.HasKey(e => e.BlockId).HasName("PK__location__17B8445ADCA53FFC");
+            entity.HasKey(e => e.BlockId).HasName("locationBlocks_pkey");
 
             entity.ToTable("locationBlocks");
 
-            entity.HasIndex(e => e.DistrictId, "IX_locationBlocks_districtId");
+            entity.HasIndex(e => e.DistrictId, "IX_locationBlocks_DistrictId");
 
-            entity.Property(e => e.BlockId)
-                .ValueGeneratedNever()
-                .HasColumnName("blockId");
-            entity.Property(e => e.BlockCode)
-                .HasMaxLength(50)
-                .HasColumnName("blockCode");
-            entity.Property(e => e.BlockName)
-                .HasMaxLength(50)
-                .HasColumnName("blockName");
-            entity.Property(e => e.DistrictId).HasColumnName("districtId");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
+            entity.Property(e => e.BlockCode).HasMaxLength(50);
+            entity.Property(e => e.BlockName).HasMaxLength(50);
 
             entity.HasOne(d => d.District).WithMany(p => p.LocationBlocks)
                 .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("FK__locationB__distr__3B75D760");
+                .HasConstraintName("locationBlocks_DistrictId_fkey");
         });
 
         modelBuilder.Entity<LocationBlocksMl>(entity =>
         {
-            entity.HasKey(e => e.Blocktranslationid).HasName("PK__location__BC9FB7D2E1FB2807");
+            entity.HasKey(e => e.BlockTranslationId).HasName("locationBlocks_ML_pkey");
 
             entity.ToTable("locationBlocks_ML");
 
-            entity.HasIndex(e => e.BlockId, "IX_locationBlocks_ML_blockId");
+            entity.HasIndex(e => e.BlockId, "IX_locationBlocks_ML_BlockId");
 
-            entity.HasIndex(e => e.DistrictId, "IX_locationBlocks_ML_districtId");
+            entity.HasIndex(e => e.DistrictId, "IX_locationBlocks_ML_DistrictId");
 
-            entity.Property(e => e.Blocktranslationid)
-                .ValueGeneratedNever()
-                .HasColumnName("blocktranslationid");
-            entity.Property(e => e.BlockId).HasColumnName("blockId");
-            entity.Property(e => e.BlockName)
-                .HasMaxLength(50)
-                .HasColumnName("blockName");
-            entity.Property(e => e.DistrictId).HasColumnName("districtId");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+            entity.Property(e => e.BlockName).HasMaxLength(50);
 
             entity.HasOne(d => d.Block).WithMany(p => p.LocationBlocksMls)
                 .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK__locationB__block__4AB81AF0");
+                .HasConstraintName("locationBlocks_ML_BlockId_fkey");
 
             entity.HasOne(d => d.District).WithMany(p => p.LocationBlocksMls)
                 .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("FK__locationB__distr__4BAC3F29");
+                .HasConstraintName("locationBlocks_ML_DistrictId_fkey");
         });
 
         modelBuilder.Entity<LocationDistrict>(entity =>
         {
-            entity.HasKey(e => e.DistrictId).HasName("PK__location__2BAEF7102781BC57");
+            entity.HasKey(e => e.DistrictId).HasName("locationDistricts_pkey");
 
             entity.ToTable("locationDistricts");
 
-            entity.HasIndex(e => e.StateId, "IX_locationDistricts_stateId");
+            entity.HasIndex(e => e.StateId, "IX_locationDistricts_StateId");
 
-            entity.Property(e => e.DistrictId).HasColumnName("districtId");
-            entity.Property(e => e.DistrictCode)
-                .HasMaxLength(50)
-                .HasColumnName("districtCode");
-            entity.Property(e => e.DistrictName)
-                .HasMaxLength(50)
-                .HasColumnName("districtName");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
-            entity.Property(e => e.StateId).HasColumnName("stateId");
+            entity.Property(e => e.DistrictCode).HasMaxLength(50);
+            entity.Property(e => e.DistrictName).HasMaxLength(50);
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationDistricts)
                 .HasForeignKey(d => d.StateId)
-                .HasConstraintName("FK__locationD__state__38996AB5");
+                .HasConstraintName("locationDistricts_StateId_fkey");
         });
 
         modelBuilder.Entity<LocationDistrictsMl>(entity =>
         {
-            entity.HasKey(e => e.Districttranslationid).HasName("PK__location__6B00D94147BFD6D0");
+            entity.HasKey(e => e.DistrictTranslationId).HasName("locationDistricts_ML_pkey");
 
             entity.ToTable("locationDistricts_ML");
 
-            entity.HasIndex(e => e.DistrictId, "IX_locationDistricts_ML_districtId");
+            entity.HasIndex(e => e.DistrictId, "IX_locationDistricts_ML_DistrictId");
 
-            entity.HasIndex(e => e.StateId, "IX_locationDistricts_ML_stateId");
+            entity.HasIndex(e => e.StateId, "IX_locationDistricts_ML_StateId");
 
-            entity.Property(e => e.Districttranslationid)
-                .ValueGeneratedNever()
-                .HasColumnName("districttranslationid");
-            entity.Property(e => e.DistrictId).HasColumnName("districtId");
-            entity.Property(e => e.DistrictName)
-                .HasMaxLength(50)
-                .HasColumnName("districtName");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
-            entity.Property(e => e.StateId).HasColumnName("stateId");
+            entity.Property(e => e.DistrictName).HasMaxLength(50);
 
             entity.HasOne(d => d.District).WithMany(p => p.LocationDistrictsMls)
                 .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("FK__locationD__distr__46E78A0C");
+                .HasConstraintName("locationDistricts_ML_DistrictId_fkey");
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationDistrictsMls)
                 .HasForeignKey(d => d.StateId)
-                .HasConstraintName("FK__locationD__state__47DBAE45");
+                .HasConstraintName("locationDistricts_ML_StateId_fkey");
         });
 
         modelBuilder.Entity<LocationGp>(entity =>
         {
-            entity.HasKey(e => e.GpId).HasName("PK__location__45BD6F7C3FA1BFAF");
+            entity.HasKey(e => e.GpId).HasName("locationGP_pkey");
 
             entity.ToTable("locationGP");
 
-            entity.HasIndex(e => e.BlockId, "IX_locationGP_blockId");
+            entity.HasIndex(e => e.BlockId, "IX_locationGP_BlockId");
 
-            entity.Property(e => e.GpId)
-                .ValueGeneratedNever()
-                .HasColumnName("gpId");
-            entity.Property(e => e.BlockId).HasColumnName("blockId");
-            entity.Property(e => e.GpCode)
-                .HasMaxLength(50)
-                .HasColumnName("gpCode");
-            entity.Property(e => e.GpName)
-                .HasMaxLength(50)
-                .HasColumnName("gpName");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
-            entity.Property(e => e.PinCode)
-                .HasMaxLength(50)
-                .HasColumnName("pinCode");
+            entity.Property(e => e.GpCode).HasMaxLength(50);
+            entity.Property(e => e.GpName).HasMaxLength(50);
+            entity.Property(e => e.PinCode).HasMaxLength(50);
 
             entity.HasOne(d => d.Block).WithMany(p => p.LocationGps)
                 .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK__locationG__block__3E52440B");
+                .HasConstraintName("locationGP_BlockId_fkey");
         });
 
         modelBuilder.Entity<LocationGpMl>(entity =>
         {
-            entity.HasKey(e => e.Gptranslationid);
+            entity.HasKey(e => e.GpTranslationId).HasName("locationGP_ML_pkey");
 
             entity.ToTable("locationGP_ML");
 
-            entity.HasIndex(e => e.BlockId, "IX_locationGP_ML_blockId");
+            entity.HasIndex(e => e.BlockId, "IX_locationGP_ML_BlockId");
 
-            entity.HasIndex(e => e.GpId, "IX_locationGP_ML_gpId");
+            entity.HasIndex(e => e.GpId, "IX_locationGP_ML_GpId");
 
-            entity.Property(e => e.Gptranslationid)
-                .ValueGeneratedNever()
-                .HasColumnName("gptranslationid");
-            entity.Property(e => e.BlockId).HasColumnName("blockId");
-            entity.Property(e => e.GpId).HasColumnName("gpId");
-            entity.Property(e => e.GpName)
-                .HasMaxLength(50)
-                .HasColumnName("gpName");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
+            entity.Property(e => e.GpName).HasMaxLength(50);
 
             entity.HasOne(d => d.Block).WithMany(p => p.LocationGpMls)
                 .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK_locationGP_ML_locationBlocks");
+                .HasConstraintName("locationGP_ML_BlockId_fkey");
 
             entity.HasOne(d => d.Gp).WithMany(p => p.LocationGpMls)
                 .HasForeignKey(d => d.GpId)
-                .HasConstraintName("FK_locationGP_ML_locationGP");
+                .HasConstraintName("locationGP_ML_GpId_fkey");
         });
 
         modelBuilder.Entity<LocationState>(entity =>
         {
-            entity.HasKey(e => e.StateId).HasName("PK__location__A667B9E173E60670");
+            entity.HasKey(e => e.StateId).HasName("locationStates_pkey");
 
             entity.ToTable("locationStates");
 
-            entity.Property(e => e.StateId).HasColumnName("stateId");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
-            entity.Property(e => e.StateCode)
-                .HasMaxLength(50)
-                .HasColumnName("stateCode");
-            entity.Property(e => e.StateName)
-                .HasMaxLength(50)
-                .HasColumnName("stateName");
+            entity.Property(e => e.StateCode).HasMaxLength(50);
+            entity.Property(e => e.StateName).HasMaxLength(50);
         });
 
         modelBuilder.Entity<LocationStatesMl>(entity =>
         {
-            entity.HasKey(e => e.Statetranslationid).HasName("PK__location__6266204CC828DE42");
+            entity.HasKey(e => e.StateTranslationId).HasName("locationStates_ML_pkey");
 
             entity.ToTable("locationStates_ML");
 
-            entity.HasIndex(e => e.Stateid, "IX_locationStates_ML_stateid");
+            entity.HasIndex(e => e.StateId, "IX_locationStates_ML_StateId");
 
-            entity.Property(e => e.Statetranslationid)
-                .ValueGeneratedNever()
-                .HasColumnName("statetranslationid");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
-            entity.Property(e => e.StateName)
-                .HasMaxLength(50)
-                .HasColumnName("stateName");
-            entity.Property(e => e.Stateid).HasColumnName("stateid");
+            entity.Property(e => e.StateName).HasMaxLength(50);
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationStatesMls)
-                .HasForeignKey(d => d.Stateid)
-                .HasConstraintName("FK__locationS__state__440B1D61");
+                .HasForeignKey(d => d.StateId)
+                .HasConstraintName("locationStates_ML_StateId_fkey");
         });
 
         modelBuilder.Entity<LocationVillage>(entity =>
         {
-            entity.HasKey(e => e.VillageId).HasName("PK__location__C53B3E88F424F372");
+            entity.HasKey(e => e.VillageId).HasName("locationVillage_pkey");
 
             entity.ToTable("locationVillage");
 
-            entity.HasIndex(e => e.GpId, "IX_locationVillage_gpId");
+            entity.HasIndex(e => e.GpId, "IX_locationVillage_GpId");
 
-            entity.Property(e => e.VillageId)
-                .ValueGeneratedNever()
-                .HasColumnName("villageId");
-            entity.Property(e => e.GpId).HasColumnName("gpId");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
-            entity.Property(e => e.PinCode)
-                .HasMaxLength(50)
-                .HasColumnName("pinCode");
-            entity.Property(e => e.VillageCode)
-                .HasMaxLength(50)
-                .HasColumnName("villageCode");
-            entity.Property(e => e.VillageName)
-                .HasMaxLength(50)
-                .HasColumnName("villageName");
+            entity.Property(e => e.PinCode).HasMaxLength(50);
+            entity.Property(e => e.VillageCode).HasMaxLength(50);
+            entity.Property(e => e.VillageName).HasMaxLength(50);
 
             entity.HasOne(d => d.Gp).WithMany(p => p.LocationVillages)
                 .HasForeignKey(d => d.GpId)
-                .HasConstraintName("FK__locationVi__gpId__412EB0B6");
+                .HasConstraintName("locationVillage_GpId_fkey");
         });
 
         modelBuilder.Entity<LocationVillageMl>(entity =>
         {
-            entity.HasKey(e => e.Villagetranslationid);
+            entity.HasKey(e => e.VillageTranslationId).HasName("locationVillage_ML_pkey");
 
             entity.ToTable("locationVillage_ML");
 
-            entity.HasIndex(e => e.BlockId, "IX_locationVillage_ML_blockId");
+            entity.HasIndex(e => e.BlockId, "IX_locationVillage_ML_BlockId");
 
-            entity.HasIndex(e => e.GpId, "IX_locationVillage_ML_gpId");
+            entity.HasIndex(e => e.GpId, "IX_locationVillage_ML_GpId");
 
-            entity.HasIndex(e => e.VillageId, "IX_locationVillage_ML_villageId");
+            entity.HasIndex(e => e.VillageId, "IX_locationVillage_ML_VillageId");
 
-            entity.Property(e => e.Villagetranslationid)
-                .ValueGeneratedNever()
-                .HasColumnName("villagetranslationid");
-            entity.Property(e => e.BlockId).HasColumnName("blockId");
-            entity.Property(e => e.GpId).HasColumnName("gpId");
-            entity.Property(e => e.Languagecode).HasColumnName("languagecode");
-            entity.Property(e => e.VillageId).HasColumnName("villageId");
-            entity.Property(e => e.VillageName)
-                .HasMaxLength(50)
-                .HasColumnName("villageName");
+            entity.Property(e => e.VillageName).HasMaxLength(50);
 
             entity.HasOne(d => d.Block).WithMany(p => p.LocationVillageMls)
                 .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK_locationVillage_ML_locationBlocks");
+                .HasConstraintName("locationVillage_ML_BlockId_fkey");
 
             entity.HasOne(d => d.Gp).WithMany(p => p.LocationVillageMls)
                 .HasForeignKey(d => d.GpId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_locationVillage_ML_locationGP");
+                .HasConstraintName("locationVillage_ML_GpId_fkey");
 
             entity.HasOne(d => d.Village).WithMany(p => p.LocationVillageMls)
                 .HasForeignKey(d => d.VillageId)
-                .HasConstraintName("FK_locationVillage_ML_locationVillage");
+                .HasConstraintName("locationVillage_ML_VillageId_fkey");
         });
 
         modelBuilder.Entity<MstMenu>(entity =>
@@ -762,10 +640,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.VerifiedBy)
                 .HasMaxLength(100)
                 .HasColumnName("verifiedBy");
-
-            entity.HasOne(d => d.Centre).WithMany(p => p.TblChildAttendanceDailies)
-                .HasForeignKey(d => d.CentreId)
-                .HasConstraintName("FK__tblChildA__centr__30C33EC3");
 
             entity.HasOne(d => d.Child).WithMany(p => p.TblChildAttendanceDailies)
                 .HasPrincipalKey(p => p.ChildId)
@@ -911,17 +785,9 @@ public partial class ApplicationDbContext : DbContext
                 .HasForeignKey(d => d.CurrentCategory)
                 .HasConstraintName("FK__tblChildT__curre__1DB06A4F");
 
-            entity.HasOne(d => d.CurrentCenter).WithMany(p => p.TblChildTransferCurrentCenters)
-                .HasForeignKey(d => d.CurrentCenterId)
-                .HasConstraintName("FK__tblChildT__curre__1BC821DD");
-
             entity.HasOne(d => d.NewCategoryNavigation).WithMany(p => p.TblChildTransferNewCategoryNavigations)
                 .HasForeignKey(d => d.NewCategory)
                 .HasConstraintName("FK__tblChildT__newCa__1EA48E88");
-
-            entity.HasOne(d => d.NewCenter).WithMany(p => p.TblChildTransferNewCenters)
-                .HasForeignKey(d => d.NewCenterId)
-                .HasConstraintName("FK__tblChildT__newCe__1CBC4616");
         });
 
         modelBuilder.Entity<TblGrowthMonitoringDaily>(entity =>
@@ -1235,29 +1101,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
             entity.Property(e => e.UserId).HasColumnName("userId");
             entity.Property(e => e.VillageId).HasColumnName("villageId");
-
-            entity.HasOne(d => d.Block).WithMany(p => p.TblUsersGeographies)
-                .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("FK_tblUsersGeography_locationBlocks");
-
-            entity.HasOne(d => d.Center).WithMany(p => p.TblUsersGeographies)
-                .HasForeignKey(d => d.CenterId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_tblUsersGeography_centerStructure");
-
-            entity.HasOne(d => d.Gp).WithMany(p => p.TblUsersGeographies)
-                .HasForeignKey(d => d.GpId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_tblUsersGeography_locationGP");
-
-            entity.HasOne(d => d.State).WithMany(p => p.TblUsersGeographies)
-                .HasForeignKey(d => d.StateId)
-                .HasConstraintName("FK_tblUsersGeography_locationStates");
-
-            entity.HasOne(d => d.Village).WithMany(p => p.TblUsersGeographies)
-                .HasForeignKey(d => d.VillageId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_tblUsersGeography_locationVillage");
         });
 
         modelBuilder.Entity<Tbllabel>(entity =>
@@ -1266,7 +1109,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("tbllabel");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).HasDefaultValueSql("nextval('tbllabel_id_seq'::regclass)");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone")
@@ -1304,7 +1147,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.ScreenId, "tbllabelmaster_screenid_unique").IsUnique();
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).HasDefaultValueSql("nextval('\"tbllabelMaster_id_seq\"'::regclass)");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone")

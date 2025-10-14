@@ -43,23 +43,15 @@ public partial class CenterStructure
 
     public string? CentreStatus { get; set; }
 
-    public virtual LocationBlock? Block { get; set; }
-
-    public virtual LocationDistrict? District { get; set; }
-
-    public virtual LocationGp? Gp { get; set; }
-
     public virtual TblPatnerOrganitation? Partner { get; set; }
 
     public virtual LocationState? State { get; set; }
 
-    public virtual ICollection<TblChildAttendanceDaily> TblChildAttendanceDailies { get; set; } = new List<TblChildAttendanceDaily>();
+    public virtual LocationDistrict? District { get; set; }
 
-    public virtual ICollection<TblChildTransfer> TblChildTransferCurrentCenters { get; set; } = new List<TblChildTransfer>();
+    public virtual LocationBlock? Block { get; set; }
 
-    public virtual ICollection<TblChildTransfer> TblChildTransferNewCenters { get; set; } = new List<TblChildTransfer>();
-
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+    public virtual LocationGp? Gp { get; set; }
 
     public virtual LocationVillage? Village { get; set; }
 }

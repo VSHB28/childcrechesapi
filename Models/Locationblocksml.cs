@@ -5,11 +5,11 @@ namespace ChildCreches.Models;
 
 public partial class LocationBlocksMl
 {
-    public int Blocktranslationid { get; set; }
+    public int BlockTranslationId { get; set; }
 
     public string? BlockName { get; set; }
 
-    public int? Languagecode { get; set; }
+    public int? LanguageCode { get; set; }
 
     public int? BlockId { get; set; }
 

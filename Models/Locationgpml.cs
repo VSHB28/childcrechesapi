@@ -5,11 +5,11 @@ namespace ChildCreches.Models;
 
 public partial class LocationGpMl
 {
-    public int Gptranslationid { get; set; }
+    public int GpTranslationId { get; set; }
 
     public string? GpName { get; set; }
 
-    public int? Languagecode { get; set; }
+    public int? LanguageCode { get; set; }
 
     public int? GpId { get; set; }
 

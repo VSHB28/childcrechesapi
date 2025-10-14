@@ -32,6 +32,13 @@ public class AutoMapperProfile : Profile
         CreateMap<LocationGpTranslationDto, LocationGpMl>();
         CreateMap<LocationGpMl, LocationGpTranslationDto>();
 
+        // Location Village mappings
+        CreateMap<LocationVillage, LocationVillageDto>();
+        CreateMap<CreateLocationVillageDto, LocationVillage>();
+        CreateMap<UpdateLocationVillageDto, LocationVillage>();
+        CreateMap<LocationVillageTranslationDto, LocationVillageMl>();
+        CreateMap<LocationVillageMl, LocationVillageTranslationDto>();
+
         // Basic User mappings
         CreateMap<TblUser, UserDto>()
             .ForMember(dest => dest.PatnerId, opt => opt.MapFrom(src => src.PatnerId ?? 0))

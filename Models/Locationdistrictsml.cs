@@ -5,11 +5,11 @@ namespace ChildCreches.Models;
 
 public partial class LocationDistrictsMl
 {
-    public int Districttranslationid { get; set; }
+    public int DistrictTranslationId { get; set; }
 
     public string? DistrictName { get; set; }
 
-    public int? Languagecode { get; set; }
+    public int? LanguageCode { get; set; }
 
     public int? DistrictId { get; set; }
 

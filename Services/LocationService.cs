@@ -2,6 +2,7 @@ using AutoMapper;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
 using ChildCreches.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Services;
 
@@ -145,7 +146,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
 
             // Delete related translations first
             var translations = await _unitOfWork.Repository<LocationStatesMl>()
-                .GetAllByConditionAsync(t => t.Stateid == id);
+                .GetAllByConditionAsync(t => t.StateId == id);
 
             if (translations.Any())
             {
@@ -829,14 +830,98 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         }
     }
 
-    public Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsAsync()
+    public async Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsAsync()
     {
-        throw new NotImplementedException();
+        try
+        {
+            var gps = await _unitOfWork.Repository<LocationGp>()
+                .GetAllWithIncludeAsync(q => q.Include(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (gps == null || !gps.Any())
+            {
+                var emptyGpDtos = new List<LocationGpDto>();
+                return ApiResponseDto<IEnumerable<LocationGpDto>>.SuccessResponse(emptyGpDtos, "No GPs found");
+            }
+
+            // Map GPs to DTOs
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(gps).ToList();
+
+            // Populate block, district and state information for each GP
+            foreach (var gpDto in gpDtos)
+            {
+                var gp = gps.FirstOrDefault(g => g.GpId == gpDto.GpId);
+                if (gp?.Block != null)
+                {
+                    gpDto.BlockName = gp.Block.BlockName;
+                    gpDto.DistrictId = gp.Block.DistrictId;
+                    gpDto.DistrictName = gp.Block.District?.DistrictName;
+                    gpDto.StateId = gp.Block.District?.StateId;
+                    gpDto.StateName = gp.Block.District?.State?.StateName;
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<LocationGpDto>>.SuccessResponse(gpDtos, "GPs retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all GPs");
+            return ApiResponseDto<IEnumerable<LocationGpDto>>.ErrorResponse("An error occurred while retrieving GPs", 500);
+        }
     }
 
-    public Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsAsync(PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>> GetGpsAsync(PaginationDto pagination)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var gps = await _unitOfWork.Repository<LocationGp>()
+                .GetAllWithIncludeAsync(q => q.Include(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            var totalRecords = gps.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedGps = gps
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            // Map GPs to DTOs
+            var gpDtos = _mapper.Map<IEnumerable<LocationGpDto>>(paginatedGps).ToList();
+
+            // Populate block, district and state information for each GP
+            foreach (var gpDto in gpDtos)
+            {
+                var gp = paginatedGps.FirstOrDefault(g => g.GpId == gpDto.GpId);
+                if (gp?.Block != null)
+                {
+                    gpDto.BlockName = gp.Block.BlockName;
+                    gpDto.DistrictId = gp.Block.DistrictId;
+                    gpDto.DistrictName = gp.Block.District?.DistrictName;
+                    gpDto.StateId = gp.Block.District?.StateId;
+                    gpDto.StateName = gp.Block.District?.State?.StateName;
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<LocationGpDto>
+            {
+                Data = gpDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.SuccessResponse(paginatedResponse, "GPs retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated GPs");
+            return ApiResponseDto<PaginatedResponseDto<LocationGpDto>>.ErrorResponse("An error occurred while retrieving GPs", 500);
+        }
     }
 
     public async Task<ApiResponseDto<IEnumerable<LocationGpDto>>> GetGpsByBlockIdAsync(int BlockId)
@@ -979,9 +1064,45 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         }
     }
 
-    public Task<ApiResponseDto<LocationGpDto>> GetGpByIdAsync(int id)
+    public async Task<ApiResponseDto<LocationGpDto>> GetGpByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationGpDto>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            var gp = await _unitOfWork.Repository<LocationGp>()
+                .GetByConditionAsync(g => g.GpId == id, q => q.Include(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (gp == null)
+            {
+                return ApiResponseDto<LocationGpDto>.ErrorResponse("GP not found", 404);
+            }
+
+            // Map GP to DTO
+            var gpDto = _mapper.Map<LocationGpDto>(gp);
+
+            // Populate block, district and state information
+            if (gp.Block != null)
+            {
+                gpDto.BlockName = gp.Block.BlockName;
+                gpDto.DistrictId = gp.Block.DistrictId;
+                gpDto.DistrictName = gp.Block.District?.DistrictName;
+                gpDto.StateId = gp.Block.District?.StateId;
+                gpDto.StateName = gp.Block.District?.State?.StateName;
+            }
+
+            return ApiResponseDto<LocationGpDto>.SuccessResponse(gpDto, "GP retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GP with ID {GpId}", id);
+            return ApiResponseDto<LocationGpDto>.ErrorResponse("An error occurred while retrieving the GP", 500);
+        }
     }
 
     public async Task<ApiResponseDto<LocationGpDto>> CreateGpAsync(CreateLocationGpDto createDto)
@@ -1172,7 +1293,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
     {
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<LocationStatesMl>()
-            .GetAllByConditionAsync(t => t.Stateid == StateId);
+            .GetAllByConditionAsync(t => t.StateId == StateId);
 
         if (existingTranslations.Any())
         {
@@ -1185,8 +1306,8 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         {
             var defaultTranslation = new LocationStatesMl
             {
-                Stateid = StateId,
-                Languagecode = DefaultLanguageCode,
+                StateId = StateId,
+                LanguageCode = DefaultLanguageCode,
                 StateName = defaultStateName
             };
             await _unitOfWork.Repository<LocationStatesMl>().AddAsync(defaultTranslation);
@@ -1196,7 +1317,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         foreach (var translationDto in translations)
         {
             var translation = _mapper.Map<LocationStatesMl>(translationDto);
-            translation.Stateid = StateId;
+            translation.StateId = StateId;
             await _unitOfWork.Repository<LocationStatesMl>().AddAsync(translation);
         }
 
@@ -1222,7 +1343,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             {
                 DistrictId = DistrictId,
                 StateId = StateId,
-                Languagecode = DefaultLanguageCode,
+                LanguageCode = DefaultLanguageCode,
                 DistrictName = defaultDistrictName
             };
             await _unitOfWork.Repository<LocationDistrictsMl>().AddAsync(defaultTranslation);
@@ -1259,7 +1380,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             {
                 BlockId = BlockId,
                 DistrictId = DistrictId,
-                Languagecode = DefaultLanguageCode,
+                LanguageCode = DefaultLanguageCode,
                 BlockName = defaultBlockName
             };
             await _unitOfWork.Repository<LocationBlocksMl>().AddAsync(defaultTranslation);
@@ -1296,7 +1417,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             {
                 GpId = GpId,
                 BlockId = BlockId,
-                Languagecode = DefaultLanguageCode,
+                LanguageCode = DefaultLanguageCode,
                 GpName = defaultGpName
             };
             await _unitOfWork.Repository<LocationGpMl>().AddAsync(defaultTranslation);
@@ -1313,4 +1434,511 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
 
         await _unitOfWork.SaveChangesAsync();
     }
+
+    #region Village Methods
+
+    public async Task<ApiResponseDto<IEnumerable<LocationVillageDto>>> GetVillagesAsync()
+    {
+        try
+        {
+            // First, try to get villages without complex includes to isolate the issue
+            var villages = await _unitOfWork.Repository<LocationVillage>()
+                .GetAllAsync();
+
+            if (villages == null || !villages.Any())
+            {
+                var emptyVillageDtos = new List<LocationVillageDto>();
+                return ApiResponseDto<IEnumerable<LocationVillageDto>>.SuccessResponse(emptyVillageDtos, "No villages found");
+            }
+
+            // Map villages to DTOs
+            var villageDtos = _mapper.Map<IEnumerable<LocationVillageDto>>(villages).ToList();
+
+            // Populate GP, block, district and state information for each village
+            foreach (var villageDto in villageDtos)
+            {
+                var village = villages.FirstOrDefault(v => v.VillageId == villageDto.VillageId);
+                if (village?.GpId != null)
+                {
+                    // Get GP information separately to avoid complex include issues
+                    var gp = await _unitOfWork.Repository<LocationGp>()
+                        .GetByConditionAsync(g => g.GpId == village.GpId, q => q.Include(g => g.Block!)
+                            .ThenInclude(b => b.District!)
+                            .ThenInclude(d => d.State));
+                    
+                    if (gp != null)
+                    {
+                        villageDto.GpName = gp.GpName;
+                        villageDto.BlockId = gp.BlockId;
+                        villageDto.BlockName = gp.Block?.BlockName;
+                        villageDto.DistrictId = gp.Block?.DistrictId;
+                        villageDto.DistrictName = gp.Block?.District?.DistrictName;
+                        villageDto.StateId = gp.Block?.District?.StateId;
+                        villageDto.StateName = gp.Block?.District?.State?.StateName;
+                    }
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<LocationVillageDto>>.SuccessResponse(villageDtos, "Villages retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all villages: {Message}", ex.Message);
+            return ApiResponseDto<IEnumerable<LocationVillageDto>>.ErrorResponse($"An error occurred while retrieving villages: {ex.Message}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>> GetVillagesAsync(PaginationDto pagination)
+    {
+        try
+        {
+            var villages = await _unitOfWork.Repository<LocationVillage>()
+                .GetAllWithIncludeAsync(q => q.Include(v => v.Gp!)
+                    .ThenInclude(g => g.Block!)
+                    .ThenInclude(b => b.District!)
+                    .ThenInclude(d => d.State));
+
+            var totalRecords = villages.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedVillages = villages
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            // Map villages to DTOs
+            var villageDtos = _mapper.Map<IEnumerable<LocationVillageDto>>(paginatedVillages).ToList();
+
+            // Populate GP, block, district and state information for each village
+            foreach (var villageDto in villageDtos)
+            {
+                var village = paginatedVillages.FirstOrDefault(v => v.VillageId == villageDto.VillageId);
+                if (village?.Gp != null)
+                {
+                    villageDto.GpName = village.Gp.GpName;
+                    villageDto.BlockId = village.Gp.BlockId;
+                    villageDto.BlockName = village.Gp.Block?.BlockName;
+                    villageDto.DistrictId = village.Gp.Block?.DistrictId;
+                    villageDto.DistrictName = village.Gp.Block?.District?.DistrictName;
+                    villageDto.StateId = village.Gp.Block?.District?.StateId;
+                    villageDto.StateName = village.Gp.Block?.District?.State?.StateName;
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<LocationVillageDto>
+            {
+                Data = villageDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.SuccessResponse(paginatedResponse, "Villages retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated villages");
+            return ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.ErrorResponse("An error occurred while retrieving villages", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<LocationVillageDto>>> GetVillagesByGpIdAsync(int GpId)
+    {
+        try
+        {
+            if (GpId <= 0)
+            {
+                return ApiResponseDto<IEnumerable<LocationVillageDto>>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            // Get villages for the GP
+            var villages = await _unitOfWork.Repository<LocationVillage>()
+                .GetAllByConditionAsync(v => v.GpId == GpId);
+
+            if (villages == null || !villages.Any())
+            {
+                var emptyVillageDtos = new List<LocationVillageDto>();
+                return ApiResponseDto<IEnumerable<LocationVillageDto>>.SuccessResponse(emptyVillageDtos, "No villages found for this GP");
+            }
+
+            // Get GP information to get block/district/state details
+            var gp = await _unitOfWork.Repository<LocationGp>()
+                .GetByConditionAsync(g => g.GpId == GpId, q => q.Include(g => g.Block!)
+                    .ThenInclude(b => b.District!)
+                    .ThenInclude(d => d.State));
+
+            // Map villages to DTOs
+            var villageDtos = _mapper.Map<IEnumerable<LocationVillageDto>>(villages).ToList();
+
+            // Populate GP, block, district and state information for each village
+            foreach (var villageDto in villageDtos)
+            {
+                if (gp != null)
+                {
+                    villageDto.GpName = gp.GpName;
+                    villageDto.BlockId = gp.BlockId;
+                    villageDto.BlockName = gp.Block?.BlockName;
+                    villageDto.DistrictId = gp.Block?.DistrictId;
+                    villageDto.DistrictName = gp.Block?.District?.DistrictName;
+                    villageDto.StateId = gp.Block?.District?.StateId;
+                    villageDto.StateName = gp.Block?.District?.State?.StateName;
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<LocationVillageDto>>.SuccessResponse(villageDtos, "Villages retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving villages for GP ID {GpId}", GpId);
+            return ApiResponseDto<IEnumerable<LocationVillageDto>>.ErrorResponse($"An error occurred while retrieving villages for GP ID {GpId}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>> GetVillagesByGpIdAsync(int GpId, PaginationDto pagination)
+    {
+        try
+        {
+            if (GpId <= 0)
+            {
+                return ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            // Get villages for the GP
+            var villages = await _unitOfWork.Repository<LocationVillage>()
+                .GetAllByConditionAsync(v => v.GpId == GpId);
+
+            // Get GP information to get block/district/state details
+            var gp = await _unitOfWork.Repository<LocationGp>()
+                .GetByConditionAsync(g => g.GpId == GpId, q => q.Include(g => g.Block!)
+                    .ThenInclude(b => b.District!)
+                    .ThenInclude(d => d.State));
+
+            var totalRecords = villages.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedVillages = villages
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            // Map villages to DTOs
+            var villageDtos = _mapper.Map<IEnumerable<LocationVillageDto>>(paginatedVillages).ToList();
+
+            // Populate GP, block, district and state information for each village
+            foreach (var villageDto in villageDtos)
+            {
+                if (gp != null)
+                {
+                    villageDto.GpName = gp.GpName;
+                    villageDto.BlockId = gp.BlockId;
+                    villageDto.BlockName = gp.Block?.BlockName;
+                    villageDto.DistrictId = gp.Block?.DistrictId;
+                    villageDto.DistrictName = gp.Block?.District?.DistrictName;
+                    villageDto.StateId = gp.Block?.District?.StateId;
+                    villageDto.StateName = gp.Block?.District?.State?.StateName;
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<LocationVillageDto>
+            {
+                Data = villageDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.SuccessResponse(paginatedResponse, "Villages retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving villages for GP ID {GpId} with pagination", GpId);
+            return ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>.ErrorResponse($"An error occurred while retrieving villages for GP ID {GpId}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<LocationVillageDto>> GetVillageByIdAsync(int id)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Valid Village ID is required", 400);
+            }
+
+            var village = await _unitOfWork.Repository<LocationVillage>()
+                .GetByConditionAsync(v => v.VillageId == id, q => q.Include(v => v.Gp)
+                    .ThenInclude(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (village == null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village not found", 404);
+            }
+
+            // Map village to DTO
+            var villageDto = _mapper.Map<LocationVillageDto>(village);
+
+            // Populate GP, block, district and state information
+            if (village.Gp != null)
+            {
+                villageDto.GpName = village.Gp.GpName;
+                villageDto.BlockId = village.Gp.BlockId;
+                villageDto.BlockName = village.Gp.Block?.BlockName;
+                villageDto.DistrictId = village.Gp.Block?.DistrictId;
+                villageDto.DistrictName = village.Gp.Block?.District?.DistrictName;
+                villageDto.StateId = village.Gp.Block?.District?.StateId;
+                villageDto.StateName = village.Gp.Block?.District?.State?.StateName;
+            }
+
+            return ApiResponseDto<LocationVillageDto>.SuccessResponse(villageDto, "Village retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving village with ID {VillageId}", id);
+            return ApiResponseDto<LocationVillageDto>.ErrorResponse("An error occurred while retrieving the village", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<LocationVillageDto>> CreateVillageAsync(CreateLocationVillageDto createDto)
+    {
+        try
+        {
+            // Validate input
+            if (createDto == null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Create data cannot be null", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.VillageName))
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village name is required", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.VillageCode))
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village code is required", 400);
+            }
+
+            if (createDto.GpId <= 0)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            // Check if GP exists and get block/district/state IDs
+            var gp = await _unitOfWork.Repository<LocationGp>()
+                .GetByConditionAsync(g => g.GpId == createDto.GpId, q => q.Include(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (gp == null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("GP not found", 404);
+            }
+
+            // Check if village code already exists
+            var existingVillage = await _unitOfWork.Repository<LocationVillage>()
+                .GetByConditionAsync(v => v.VillageCode == createDto.VillageCode);
+
+            if (existingVillage != null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village code already exists", 409);
+            }
+
+            // Map DTO to entity
+            var newVillage = _mapper.Map<LocationVillage>(createDto);
+
+            // Add to repository
+            await _unitOfWork.Repository<LocationVillage>().AddAsync(newVillage);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Handle translations - save to ML table
+            await SaveVillageTranslationsAsync(newVillage.VillageId, createDto.GpId, gp.BlockId, gp.Block?.DistrictId, gp.Block?.District?.StateId, createDto.Translations, createDto.VillageName);
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationVillageDto>(newVillage);
+
+            return ApiResponseDto<LocationVillageDto>.SuccessResponse(resultDto, "Village created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating village: {VillageName}", createDto?.VillageName);
+            return ApiResponseDto<LocationVillageDto>.ErrorResponse("An error occurred while creating the village", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<LocationVillageDto>> UpdateVillageAsync(int id, UpdateLocationVillageDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Valid Village ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingVillage = await _unitOfWork.Repository<LocationVillage>()
+                .GetByConditionAsync(v => v.VillageId == id);
+
+            if (existingVillage == null)
+            {
+                return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village not found", 404);
+            }
+
+            // Check if village code already exists (if provided and different)
+            if (!string.IsNullOrWhiteSpace(updateDto.VillageCode) && updateDto.VillageCode != existingVillage.VillageCode)
+            {
+                var duplicateVillage = await _unitOfWork.Repository<LocationVillage>()
+                    .GetByConditionAsync(v => v.VillageCode == updateDto.VillageCode);
+
+                if (duplicateVillage != null)
+                {
+                    return ApiResponseDto<LocationVillageDto>.ErrorResponse("Village code already exists", 409);
+                }
+            }
+
+            // Update the main entity
+            if (!string.IsNullOrWhiteSpace(updateDto.VillageName))
+            {
+                existingVillage.VillageName = updateDto.VillageName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(updateDto.VillageCode))
+            {
+                existingVillage.VillageCode = updateDto.VillageCode;
+            }
+
+            if (updateDto.GpId.HasValue)
+            {
+                existingVillage.GpId = updateDto.GpId.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(updateDto.PinCode))
+            {
+                existingVillage.PinCode = updateDto.PinCode;
+            }
+
+            if (updateDto.IsActive.HasValue)
+            {
+                existingVillage.IsActive = updateDto.IsActive.Value;
+            }
+
+            if (updateDto.RegionId.HasValue)
+            {
+                existingVillage.RegionId = updateDto.RegionId.Value;
+            }
+
+            _unitOfWork.Repository<LocationVillage>().Update(existingVillage);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Handle translations if provided
+            if (updateDto.Translations != null && updateDto.Translations.Any())
+            {
+                await UpdateVillageTranslationsAsync(id, updateDto.Translations);
+            }
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationVillageDto>(existingVillage);
+
+            return ApiResponseDto<LocationVillageDto>.SuccessResponse(resultDto, "Village updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating village with ID {VillageId}", id);
+            return ApiResponseDto<LocationVillageDto>.ErrorResponse("An error occurred while updating the village", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<bool>> DeleteVillageAsync(int id)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<bool>.ErrorResponse("Valid Village ID is required", 400);
+            }
+
+            var village = await _unitOfWork.Repository<LocationVillage>()
+                .GetByConditionAsync(v => v.VillageId == id);
+
+            if (village == null)
+            {
+                return ApiResponseDto<bool>.ErrorResponse("Village not found", 404);
+            }
+
+            // Soft delete - set IsActive to false
+            village.IsActive = false;
+            _unitOfWork.Repository<LocationVillage>().Update(village);
+            await _unitOfWork.SaveChangesAsync();
+
+            return ApiResponseDto<bool>.SuccessResponse(true, "Village deleted successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting village with ID {VillageId}", id);
+            return ApiResponseDto<bool>.ErrorResponse("An error occurred while deleting the village", 500);
+        }
+    }
+
+    private async Task SaveVillageTranslationsAsync(int VillageId, int GpId, int? BlockId, int? DistrictId, int? StateId, List<LocationVillageTranslationDto> translations, string defaultVillageName)
+    {
+        // Add default language translation if not provided
+        bool hasDefaultLang = translations.Any(t => t.LanguageCode == DefaultLanguageCode);
+        if (!hasDefaultLang)
+        {
+            var defaultTranslation = new LocationVillageMl
+            {
+                VillageId = VillageId,
+                LanguageCode = DefaultLanguageCode,
+                VillageName = defaultVillageName,
+                GpId = GpId,
+                BlockId = BlockId
+            };
+            await _unitOfWork.Repository<LocationVillageMl>().AddAsync(defaultTranslation);
+        }
+
+        // Add provided translations
+        foreach (var translationDto in translations)
+        {
+            var translation = _mapper.Map<LocationVillageMl>(translationDto);
+            translation.VillageId = VillageId;
+            translation.GpId = GpId;
+            translation.BlockId = BlockId;
+            await _unitOfWork.Repository<LocationVillageMl>().AddAsync(translation);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task UpdateVillageTranslationsAsync(int VillageId, List<LocationVillageTranslationDto> translations)
+    {
+        // Delete existing translations
+        var existingTranslations = await _unitOfWork.Repository<LocationVillageMl>()
+            .GetAllByConditionAsync(t => t.VillageId == VillageId);
+
+        if (existingTranslations.Any())
+        {
+            _unitOfWork.Repository<LocationVillageMl>().DeleteRange(existingTranslations);
+        }
+
+        // Add new translations
+        foreach (var translationDto in translations)
+        {
+            var translation = _mapper.Map<LocationVillageMl>(translationDto);
+            translation.VillageId = VillageId;
+            await _unitOfWork.Repository<LocationVillageMl>().AddAsync(translation);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    #endregion
 }

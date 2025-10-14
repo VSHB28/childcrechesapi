@@ -145,14 +145,6 @@ public partial class ChildRegistrationAdmission
 
     public string? CentreStatus { get; set; }
 
-    public virtual LocationDistrict? BirthDistrict { get; set; }
-
-    public virtual LocationState? BirthState { get; set; }
-
-    public virtual LocationDistrict? NativeDistrict { get; set; }
-
-    public virtual LocationState? NativeState { get; set; }
-
     public virtual ICollection<TblChildAttendanceDaily> TblChildAttendanceDailies { get; set; } = new List<TblChildAttendanceDaily>();
 
     public virtual ICollection<TblChildAttendanceMonthly> TblChildAttendanceMonthlies { get; set; } = new List<TblChildAttendanceMonthly>();
