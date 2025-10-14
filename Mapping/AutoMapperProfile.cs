@@ -32,6 +32,11 @@ public class AutoMapperProfile : Profile
         CreateMap<LocationGpTranslationDto, LocationGpMl>();
         CreateMap<LocationGpMl, LocationGpTranslationDto>();
 
+        // Partner mappings
+        CreateMap<TblPatnerOrganitation, PartnerDto>();
+        CreateMap<CreatePartnerDto, TblPatnerOrganitation>();
+        CreateMap<UpdatePartnerDto, TblPatnerOrganitation>();
+
         // Location Village mappings
         CreateMap<LocationVillage, LocationVillageDto>();
         CreateMap<CreateLocationVillageDto, LocationVillage>();

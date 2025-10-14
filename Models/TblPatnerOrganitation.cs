@@ -27,7 +27,7 @@ public partial class TblPatnerOrganitation
 
     public int? UpdatedBy { get; set; }
 
-    public string? CentreStatus { get; set; }
+    public int? CentreStatus { get; set; }
 
     public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
 }

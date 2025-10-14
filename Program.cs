@@ -49,6 +49,7 @@ builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddScoped<IFlagValueService, FlagValueService>();
 builder.Services.AddScoped<IMstFlagService, MstFlagService>();
 builder.Services.AddScoped<DataTableService>();
+builder.Services.AddScoped<IPartnerService, PartnerService>();
 
 
 // Generic Repository and Unit of Work

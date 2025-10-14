@@ -949,9 +949,7 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.PatnerId)
                 .ValueGeneratedNever()
                 .HasColumnName("patnerId");
-            entity.Property(e => e.CentreStatus)
-                .HasMaxLength(20)
-                .HasColumnName("centreStatus");
+            entity.Property(e => e.CentreStatus).HasColumnName("centreStatus");
             entity.Property(e => e.CreatedBy).HasColumnName("createdBy");
             entity.Property(e => e.CreatedDate).HasColumnName("createdDate");
             entity.Property(e => e.Email)
