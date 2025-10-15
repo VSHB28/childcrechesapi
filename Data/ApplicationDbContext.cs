@@ -62,6 +62,8 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<TblGrowthMonitoringDaily> TblGrowthMonitoringDailies { get; set; }
 
+    public virtual DbSet<TblHouseholdRegistration> TblHouseholdRegistrations { get; set; }
+
     public virtual DbSet<TblImmunizationList> TblImmunizationLists { get; set; }
 
     public virtual DbSet<TblNutritionTrackingDaily> TblNutritionTrackingDailies { get; set; }
@@ -83,6 +85,8 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<TbllabelMaster> TbllabelMasters { get; set; }
 
     public virtual DbSet<Tblusermastercache> Tblusermastercaches { get; set; }
+
+    public virtual DbSet<VwLocationHierarchy> VwLocationHierarchies { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -326,6 +330,9 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.Id1)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("Id");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
@@ -841,6 +848,54 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__tblGrowth__child__7EF6D905");
         });
 
+        modelBuilder.Entity<TblHouseholdRegistration>(entity =>
+        {
+            entity.HasKey(e => e.HouseholdId).HasName("tblHouseholdRegistration_pkey");
+
+            entity.ToTable("tblHouseholdRegistration");
+
+            entity.Property(e => e.HouseholdId).UseIdentityAlwaysColumn();
+            entity.Property(e => e.AdultsAbove18).HasDefaultValue(1);
+            entity.Property(e => e.Children3to6).HasDefaultValue(0);
+            entity.Property(e => e.Children6to18).HasDefaultValue(0);
+            entity.Property(e => e.ChildrenUnder3).HasDefaultValue(0);
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.HouseholdHeadName).HasMaxLength(100);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+            entity.Property(e => e.MigratedFromVillage).HasMaxLength(10);
+            entity.Property(e => e.OtherReligion).HasMaxLength(100);
+            entity.Property(e => e.Phone).HasMaxLength(12);
+            entity.Property(e => e.PregnantWomen).HasDefaultValue(0);
+            entity.Property(e => e.PvtgName).HasMaxLength(100);
+            entity.Property(e => e.RespondentName).HasMaxLength(100);
+            entity.Property(e => e.UpdatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("timestamp without time zone");
+
+            entity.HasOne(d => d.Block).WithMany(p => p.TblHouseholdRegistrations)
+                .HasForeignKey(d => d.BlockId)
+                .HasConstraintName("tblhouseholdregistration_locationblocks_fk");
+
+            entity.HasOne(d => d.District).WithMany(p => p.TblHouseholdRegistrations)
+                .HasForeignKey(d => d.DistrictId)
+                .HasConstraintName("tblhouseholdregistration_locationdistricts_fk");
+
+            entity.HasOne(d => d.GramPanchayatNavigation).WithMany(p => p.TblHouseholdRegistrations)
+                .HasForeignKey(d => d.GramPanchayat)
+                .HasConstraintName("tblhouseholdregistration_locationgp_fk");
+
+            entity.HasOne(d => d.State).WithMany(p => p.TblHouseholdRegistrations)
+                .HasForeignKey(d => d.StateId)
+                .HasConstraintName("tblhouseholdregistration_locationstates_fk");
+
+            entity.HasOne(d => d.VillageNavigation).WithMany(p => p.TblHouseholdRegistrations)
+                .HasForeignKey(d => d.Village)
+                .HasConstraintName("tblhouseholdregistration_locationvillage_fk");
+        });
+
         modelBuilder.Entity<TblImmunizationList>(entity =>
         {
             entity.HasKey(e => e.VaccinationId).HasName("PK__tblImmun__BF4AE609EDBE777F");
@@ -1122,44 +1177,30 @@ public partial class ApplicationDbContext : DbContext
             entity.ToTable("tbllabel");
 
             entity.Property(e => e.Id).HasDefaultValueSql("nextval('tbllabel_id_seq'::regclass)");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.CreatedBy).HasMaxLength(100);
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LabelMasterId).HasColumnName("labelMasterId");
             entity.Property(e => e.LabelValue).HasColumnName("labelValue");
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
-            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
 
             entity.HasOne(d => d.LabelMaster).WithMany(p => p.Tbllabels)
-                .HasPrincipalKey(p => p.ScreenId)
                 .HasForeignKey(d => d.LabelMasterId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("tbllabel_tbllabelmaster_screenid_fk");
+                .HasConstraintName("tbllabel_tbllabelmaster_fk");
         });
 
         modelBuilder.Entity<TbllabelMaster>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("tbllabelMaster_pkey");
+            entity.HasKey(e => e.LabelMasterId).HasName("tbllabelMaster_pkey");
 
             entity.ToTable("tbllabelMaster");
 
-            entity.HasIndex(e => e.ScreenId, "tbllabelmaster_screenid_unique").IsUnique();
-
-            entity.Property(e => e.Id).HasDefaultValueSql("nextval('\"tbllabelMaster_id_seq\"'::regclass)");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.CreatedBy).HasMaxLength(100);
+            entity.Property(e => e.LabelMasterId)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("labelMasterId");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.LblText).HasColumnName("lblText");
-            entity.Property(e => e.ScreenId).HasColumnName("ScreenID");
-            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
         });
 
         modelBuilder.Entity<Tblusermastercache>(entity =>
@@ -1183,6 +1224,19 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedOn)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
+        });
+
+        modelBuilder.Entity<VwLocationHierarchy>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("vw_LocationHierarchy");
+
+            entity.Property(e => e.BlockName).HasMaxLength(50);
+            entity.Property(e => e.DistrictName).HasMaxLength(50);
+            entity.Property(e => e.GpName).HasMaxLength(50);
+            entity.Property(e => e.StateName).HasMaxLength(50);
+            entity.Property(e => e.VillageName).HasMaxLength(50);
         });
 
         OnModelCreatingPartial(modelBuilder);

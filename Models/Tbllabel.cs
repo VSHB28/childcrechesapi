@@ -15,14 +15,6 @@ public partial class Tbllabel
 
     public bool IsActive { get; set; }
 
-    public DateTime CreatedAt { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
-
-    public string? CreatedBy { get; set; }
-
-    public string? UpdatedBy { get; set; }
-
     public int LanguageId { get; set; }
 
     public string? Icon { get; set; }

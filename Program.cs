@@ -48,6 +48,7 @@ builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddScoped<IFlagValueService, FlagValueService>();
 builder.Services.AddScoped<IMstFlagService, MstFlagService>();
+builder.Services.AddScoped<IHouseholdRegistrationService, HouseholdRegistrationService>();
 builder.Services.AddScoped<DataTableService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
 

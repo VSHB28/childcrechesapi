@@ -18,4 +18,6 @@ public partial class LocationState
     public virtual ICollection<LocationDistrictsMl> LocationDistrictsMls { get; set; } = new List<LocationDistrictsMl>();
 
     public virtual ICollection<LocationStatesMl> LocationStatesMls { get; set; } = new List<LocationStatesMl>();
+
+    public virtual ICollection<TblHouseholdRegistration> TblHouseholdRegistrations { get; set; } = new List<TblHouseholdRegistration>();
 }

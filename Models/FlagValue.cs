@@ -29,5 +29,7 @@ public partial class FlagValue
 
     public int Id { get; set; }
 
+    public int Id1 { get; set; }
+
     public virtual Mstflag Flag { get; set; } = null!;
 }

@@ -10,10 +10,6 @@ public record TbllabelDto
     string LblKey,
     string LabelValue,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt,
-    string? CreatedBy,
-    string? UpdatedBy,
     int Languageid,
     string? Icon
 );
@@ -31,8 +27,6 @@ public record CreateTbllabelDto
 
     public bool IsActive { get; init; } = true;
 
-    public string? CreatedBy { get; init; }
-
     public int Languageid { get; init; } = 1;
 
     public string? Icon { get; init; }
@@ -48,8 +42,6 @@ public record UpdateTbllabelDto
 
     public bool IsActive { get; init; } = true;
 
-    public string? UpdatedBy { get; init; }
-
     public int Languageid { get; init; } = 1;
 
     public string? Icon { get; init; }
@@ -57,23 +49,16 @@ public record UpdateTbllabelDto
 
 public record TbllabelMasterDto
 (
-    int Id,
-    int? ScreenId,
+    int LabelMasterId,
     string LblKey,
     string LblText,
     string? Icon,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt,
-    string? CreatedBy,
-    string? UpdatedBy,
     IEnumerable<TbllabelDto> Tbllabels
 );
 
 public record CreateTbllabelMasterDto
 {
-    public int? ScreenId { get; init; }
-
     [Required]
     public string LblKey { get; init; } = string.Empty;
 
@@ -83,14 +68,10 @@ public record CreateTbllabelMasterDto
     public string? Icon { get; init; }
 
     public bool IsActive { get; init; } = true;
-
-    public string? CreatedBy { get; init; }
 }
 
 public record UpdateTbllabelMasterDto
 {
-    public int? ScreenId { get; init; }
-
     [Required]
     public string LblKey { get; init; } = string.Empty;
 
@@ -100,8 +81,6 @@ public record UpdateTbllabelMasterDto
     public string? Icon { get; init; }
 
     public bool IsActive { get; init; } = true;
-
-    public string? UpdatedBy { get; init; }
 }
 
 

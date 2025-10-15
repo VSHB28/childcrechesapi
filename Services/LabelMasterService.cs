@@ -32,7 +32,6 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
         try
         {
             var entity = _mapper.Map<TbllabelMaster>(createDto);
-            entity.CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
 
             await _unitOfWork.Repository<TbllabelMaster>().AddAsync(entity);
             await _unitOfWork.SaveChangesAsync();
@@ -70,7 +69,7 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
         try
         {
             var entity = await _unitOfWork.Repository<TbllabelMaster>()
-                .GetByConditionAsync(m => m.Id == id, q => q.Include(m => m.Tbllabels));
+                .GetByConditionAsync(m => m.LabelMasterId == id, q => q.Include(m => m.Tbllabels));
 
             if (entity == null)
                 return ApiResponseDto<bool>.ErrorResponse("Label master not found", 404);

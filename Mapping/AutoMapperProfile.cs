@@ -110,6 +110,11 @@ public class AutoMapperProfile : Profile
 
         CreateMap<Tblusermastercache, UserMasterCacheDto>();
 
+        // Household Registration mappings
+        CreateMap<TblHouseholdRegistration, HouseholdRegistrationDto>();
+        CreateMap<CreateHouseholdRegistrationDto, TblHouseholdRegistration>();
+        CreateMap<UpdateHouseholdRegistrationDto, TblHouseholdRegistration>();
+
         // FlagValue mappings
         CreateMap<FlagValue, FlagValueDto>()
             .ForMember(dest => dest.FlagName, opt => opt.MapFrom(src => src.Flag.FlagName));

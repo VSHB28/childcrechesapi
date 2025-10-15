@@ -28,4 +28,6 @@ public partial class LocationVillage
     public virtual LocationGp? Gp { get; set; }
 
     public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
+
+    public virtual ICollection<TblHouseholdRegistration> TblHouseholdRegistrations { get; set; } = new List<TblHouseholdRegistration>();
 }
