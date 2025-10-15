@@ -17,9 +17,9 @@ public partial class Mstflag
 
     public DateTime? UpdatedAt { get; set; }
 
-    public string? CreatedBy { get; set; }
+    public int? CreatedBy { get; set; }
 
-    public string? UpdatedBy { get; set; }
+    public int? UpdatedBy { get; set; }
 
     public virtual ICollection<FlagValue> FlagValues { get; set; } = new List<FlagValue>();
 }

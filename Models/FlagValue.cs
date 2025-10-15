@@ -5,8 +5,6 @@ namespace ChildCreches.Models;
 
 public partial class FlagValue
 {
-    public int Id { get; set; }
-
     public int ValueId { get; set; }
 
     public string Value { get; set; } = null!;
@@ -21,13 +19,15 @@ public partial class FlagValue
 
     public DateTime? UpdatedAt { get; set; }
 
-    public string? CreatedBy { get; set; }
+    public int? CreatedBy { get; set; }
 
-    public string? UpdatedBy { get; set; }
+    public int? UpdatedBy { get; set; }
 
     public string? Icon { get; set; }
 
     public int? LanguageId { get; set; }
+
+    public int Id { get; set; }
 
     public virtual Mstflag Flag { get; set; } = null!;
 }

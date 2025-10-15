@@ -126,6 +126,10 @@ public class AutoMapperProfile : Profile
         CreateMap<UpdateMstFlagDto, Mstflag>();
         CreateMap<Mstflag, MstFlagWithValuesDto>()
             .ForMember(dest => dest.FlagValues, opt => opt.MapFrom(src => src.FlagValues));
+        
+        // Add mapping from MstFlagDto to MstFlagWithValuesDto
+        CreateMap<MstFlagDto, MstFlagWithValuesDto>()
+            .ForMember(dest => dest.FlagValues, opt => opt.Ignore()); // FlagValues will be populated separately
 
         // Combined Flag mappings
         CreateMap<Mstflag, CombinedFlagDto>()

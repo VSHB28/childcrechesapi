@@ -320,16 +320,15 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<FlagValue>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("FlagValues_pkey");
+            entity.HasKey(e => e.Id).HasName("flagvalues_pk");
 
+            entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.CreatedBy).HasMaxLength(100);
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
             entity.Property(e => e.Value).HasMaxLength(500);
 
             entity.HasOne(d => d.Flag).WithMany(p => p.FlagValues)
@@ -585,12 +584,10 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.CreatedBy).HasMaxLength(100);
             entity.Property(e => e.Description).HasMaxLength(500);
             entity.Property(e => e.FlagName).HasMaxLength(200);
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.UpdatedBy).HasMaxLength(100);
         });
 
         modelBuilder.Entity<OtpCache>(entity =>

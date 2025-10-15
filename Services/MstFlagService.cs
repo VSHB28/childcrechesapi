@@ -163,23 +163,26 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
     {
         try
         {
-            var result = await GetAllPaginatedAsync(pagination, 
-                f => f.IsActive, 
-                q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted)));
+            var totalRecords = await _unitOfWork.Repository<Mstflag>().GetTotalCountAsync(f => f.IsActive);
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
 
-            if (!result.Success)
-                return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse(result.Message, result.StatusCode);
+            var entities = await _unitOfWork.Repository<Mstflag>().GetPagedAsync(
+                pagination.PageNumber,
+                pagination.PageSize,
+                f => f.IsActive,
+                q => q.Include(f => f.FlagValues.Where(fv => !fv.IsDeleted))
+            );
 
-            var mappedData = _mapper.Map<IEnumerable<MstFlagWithValuesDto>>(result.Data?.Data ?? new List<MstFlagDto>());
+            var mappedData = _mapper.Map<IEnumerable<MstFlagWithValuesDto>>(entities);
             var paginatedResponse = new PaginatedResponseDto<MstFlagWithValuesDto>
             {
                 Data = mappedData,
-                TotalRecords = result.Data?.TotalRecords ?? 0,
-                CurrentPage = result.Data?.CurrentPage ?? 1,
-                PageSize = result.Data?.PageSize ?? pagination.PageSize,
-                TotalPages = result.Data?.TotalPages ?? 0,
-                HasNextPage = result.Data?.HasNextPage ?? false,
-                HasPreviousPage = result.Data?.HasPreviousPage ?? false
+                TotalRecords = totalRecords,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalPages = totalPages,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
             };
 
             return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.SuccessResponse(paginatedResponse);
