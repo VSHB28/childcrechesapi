@@ -186,7 +186,7 @@ public class MstMenuservice : BaseService<MstMenu, MstMenuDto, CreateMstMenuDto,
                     CanEdit = assignment.CanEdit,
                     CanDelete = assignment.CanDelete,
                     CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
-                    Createdby = UserId
+                    CreatedBy = UserId
                 };
                 await _unitOfWork.Repository<TblRoleMenu>().AddAsync(newRoleMenu);
             }

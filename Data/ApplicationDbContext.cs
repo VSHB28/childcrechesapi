@@ -532,7 +532,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.MenuId).HasColumnName("menu_id");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
-            entity.Property(e => e.Createdby)
+            entity.Property(e => e.CreatedBy)
                 .HasPrecision(18)
                 .HasColumnName("createdby");
             entity.Property(e => e.DisplayOrder).HasColumnName("display_order");
@@ -1068,7 +1068,7 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CanEdit).HasColumnName("canEdit");
             entity.Property(e => e.CanView).HasColumnName("canView");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
-            entity.Property(e => e.Createdby)
+            entity.Property(e => e.CreatedBy)
                 .HasPrecision(18)
                 .HasColumnName("createdby");
             entity.Property(e => e.MenuId).HasColumnName("menuId");

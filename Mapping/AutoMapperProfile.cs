@@ -84,10 +84,36 @@ public class AutoMapperProfile : Profile
         // Basic Role mappings
         CreateMap<MstRole, RoleDto>();
         CreateMap<RoleDto, MstRole>();
+        
+        // MstRole mappings
+        CreateMap<MstRole, MstRoleDto>()
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt.HasValue ? src.CreatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null))
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt.HasValue ? src.UpdatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null));
+        CreateMap<CreateMstRoleDto, MstRole>()
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive));
+        CreateMap<UpdateMstRoleDto, MstRole>()
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.RoleId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedBy, opt => opt.Ignore());
 
         // Basic Menu mappings
         CreateMap<MstMenu, MenuDto>();
         CreateMap<MenuDto, MstMenu>();
+        
+        // MstMenu mappings
+        CreateMap<MstMenu, MstMenuDto>()
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt.HasValue ? src.CreatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null))
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => src.UpdatedAt.HasValue ? src.UpdatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null));
+        CreateMap<CreateMstMenuDto, MstMenu>()
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive));
+        CreateMap<UpdateMstMenuDto, MstMenu>()
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.UtcNow)))
+            .ForMember(dest => dest.MenuId, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedBy, opt => opt.Ignore());
 
         // Basic Pending Registration mappings
         CreateMap<TblPendingRegistration, InitialRegistrationDto>()
