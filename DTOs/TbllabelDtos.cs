@@ -53,6 +53,7 @@ public record TbllabelMasterDto
     string LblKey,
     string LblText,
     string? Icon,
+    int? ScreenId,
     bool IsActive,
     IEnumerable<TbllabelDto> Tbllabels
 );
@@ -67,6 +68,8 @@ public record CreateTbllabelMasterDto
 
     public string? Icon { get; init; }
 
+    public int? ScreenId { get; init; }
+
     public bool IsActive { get; init; } = true;
 }
 
@@ -79,6 +82,8 @@ public record UpdateTbllabelMasterDto
     public string LblText { get; init; } = string.Empty;
 
     public string? Icon { get; init; }
+
+    public int? ScreenId { get; init; }
 
     public bool IsActive { get; init; } = true;
 }

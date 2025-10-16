@@ -1195,12 +1195,15 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("tbllabelMaster");
 
+            entity.HasIndex(e => e.ScreenId, "tbllabelmaster_screenid_unique").IsUnique();
+
             entity.Property(e => e.LabelMasterId)
                 .UseIdentityAlwaysColumn()
                 .HasColumnName("labelMasterId");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.LblText).HasColumnName("lblText");
+            entity.Property(e => e.ScreenId).HasColumnName("ScreenID");
         });
 
         modelBuilder.Entity<Tblusermastercache>(entity =>

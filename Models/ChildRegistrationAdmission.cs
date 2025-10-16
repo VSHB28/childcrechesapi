@@ -43,11 +43,11 @@ public partial class ChildRegistrationAdmission
 
     public string? ChildReligion { get; set; }
 
-    public int? AgeYears { get; set; }
-
     public int? AgeMonths { get; set; }
 
     public int? AgeDays { get; set; }
+
+    public int? AgeYears { get; set; }
 
     public int? AdmissionCategory { get; set; }
 
@@ -135,6 +135,8 @@ public partial class ChildRegistrationAdmission
 
     public string? EmergencyContact { get; set; }
 
+    public DateOnly? CreatedAt { get; set; }
+
     public DateOnly? CreatedDate { get; set; }
 
     public int? CreatedBy { get; set; }
@@ -144,6 +146,16 @@ public partial class ChildRegistrationAdmission
     public int? UpdatedBy { get; set; }
 
     public string? CentreStatus { get; set; }
+
+    public string? HouseholdGuid { get; set; }
+
+    public string? ChildGuid { get; set; }
+
+    public DateTime? EnrollmentDate { get; set; }
+
+    public DateTime? Mortalitydate { get; set; }
+
+    public bool? Ismortality { get; set; }
 
     public virtual ICollection<TblChildAttendanceDaily> TblChildAttendanceDailies { get; set; } = new List<TblChildAttendanceDaily>();
 

@@ -85,6 +85,10 @@ public partial class TblHouseholdRegistration
 
     public bool? IsDeleted { get; set; }
 
+    public string? Householdguid { get; set; }
+
+    public string? Hhcode { get; set; }
+
     public virtual LocationBlock? Block { get; set; }
 
     public virtual LocationDistrict? District { get; set; }

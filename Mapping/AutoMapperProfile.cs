@@ -74,7 +74,7 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.IsEmailVerified, opt => opt.Ignore()) // Don't update email verification
             .ForMember(dest => dest.IsMobileVerfied, opt => opt.Ignore()); // Don't update mobile verification
         CreateMap<InitialRegistrationDto, TblUser>();
-        
+
         // User API Response mapping (converts bool to int 0/1)
         CreateMap<UserDto, UserApiResponseDto>()
             .ForMember(dest => dest.IsEmailVerified, opt => opt.MapFrom(src => src.IsEmailVerified ? 1 : 0))
@@ -84,7 +84,7 @@ public class AutoMapperProfile : Profile
         // Basic Role mappings
         CreateMap<MstRole, RoleDto>();
         CreateMap<RoleDto, MstRole>();
-        
+
         // MstRole mappings
         CreateMap<MstRole, MstRoleDto>();
         CreateMap<CreateMstRoleDto, MstRole>();
@@ -94,7 +94,7 @@ public class AutoMapperProfile : Profile
         // Basic Menu mappings
         CreateMap<MstMenu, MenuDto>();
         CreateMap<MenuDto, MstMenu>();
-        
+
         // MstMenu mappings
         CreateMap<MstMenu, MstMenuDto>()
             .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt.HasValue ? src.CreatedAt.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null))
@@ -150,7 +150,7 @@ public class AutoMapperProfile : Profile
         CreateMap<UpdateMstFlagDto, Mstflag>();
         CreateMap<Mstflag, MstFlagWithValuesDto>()
             .ForMember(dest => dest.FlagValues, opt => opt.MapFrom(src => src.FlagValues));
-        
+
         // Add mapping from MstFlagDto to MstFlagWithValuesDto
         CreateMap<MstFlagDto, MstFlagWithValuesDto>()
             .ForMember(dest => dest.FlagValues, opt => opt.Ignore()); // FlagValues will be populated separately
