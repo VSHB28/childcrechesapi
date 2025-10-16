@@ -13,6 +13,8 @@ public partial class TbllabelMaster
 
     public string? Icon { get; set; }
 
+    public int? ScreenId { get; set; }
+
     public bool IsActive { get; set; }
 
     public virtual ICollection<Tbllabel> Tbllabels { get; set; } = new List<Tbllabel>();
