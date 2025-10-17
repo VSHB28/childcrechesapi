@@ -185,9 +185,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasColumnName("id");
             entity.Property(e => e.AdmissionCategory).HasColumnName("admissionCategory");
             entity.Property(e => e.AdmissionDate).HasColumnName("admissionDate");
-            entity.Property(e => e.AgeDays).HasColumnName("ageDays");
             entity.Property(e => e.AgeMonths).HasColumnName("ageMonths");
-            entity.Property(e => e.AgeYears).HasColumnName("ageYears");
             entity.Property(e => e.BirthDistrictId).HasColumnName("birthDistrictId");
             entity.Property(e => e.BirthOrder)
                 .HasMaxLength(50)
@@ -226,7 +224,6 @@ public partial class ApplicationDbContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("continuedBreastfeeding");
             entity.Property(e => e.CreatedBy).HasColumnName("createdBy");
-            entity.Property(e => e.CreatedDate).HasColumnName("createdDate");
             entity.Property(e => e.CurrentDietItems)
                 .HasMaxLength(255)
                 .HasColumnName("currentDietItems");
@@ -459,10 +456,20 @@ public partial class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.StateId).HasName("locationStates_pkey");
 
-            entity.ToTable("locationStates");
+            entity.ToTable("locationStates")
+                .HasAnnotation("Relational:Schema", "public");
 
-            entity.Property(e => e.StateCode).HasMaxLength(50);
-            entity.Property(e => e.StateName).HasMaxLength(50);
+            entity.Property(e => e.StateId)
+                .HasColumnName("StateId")
+                .UseIdentityByDefaultColumn();
+            entity.Property(e => e.StateCode)
+                .HasColumnName("StateCode")
+                .HasMaxLength(50);
+            entity.Property(e => e.StateName)
+                .HasColumnName("StateName")
+                .HasMaxLength(50);
+            entity.Property(e => e.IsActive)
+                .HasColumnName("IsActive");
         });
 
         modelBuilder.Entity<LocationStatesMl>(entity =>
@@ -473,7 +480,16 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.StateId, "IX_locationStates_ML_StateId");
 
-            entity.Property(e => e.StateName).HasMaxLength(50);
+            entity.Property(e => e.StateTranslationId)
+                .HasColumnName("StateTranslationId")
+                .UseIdentityByDefaultColumn();
+            entity.Property(e => e.StateName)
+                .HasColumnName("StateName")
+                .HasMaxLength(50);
+            entity.Property(e => e.LanguageCode)
+                .HasColumnName("LanguageCode");
+            entity.Property(e => e.StateId)
+                .HasColumnName("StateId");
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationStatesMls)
                 .HasForeignKey(d => d.StateId)
@@ -875,25 +891,6 @@ public partial class ApplicationDbContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone");
 
-            entity.HasOne(d => d.Block).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("tblhouseholdregistration_locationblocks_fk");
-
-            entity.HasOne(d => d.District).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("tblhouseholdregistration_locationdistricts_fk");
-
-            entity.HasOne(d => d.GramPanchayatNavigation).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.GramPanchayat)
-                .HasConstraintName("tblhouseholdregistration_locationgp_fk");
-
-            entity.HasOne(d => d.State).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.StateId)
-                .HasConstraintName("tblhouseholdregistration_locationstates_fk");
-
-            entity.HasOne(d => d.VillageNavigation).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.Village)
-                .HasConstraintName("tblhouseholdregistration_locationvillage_fk");
         });
 
         modelBuilder.Entity<TblImmunizationList>(entity =>

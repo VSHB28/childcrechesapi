@@ -85,8 +85,6 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<Tblusermastercache> Tblusermastercaches { get; set; }
 
-    public virtual DbSet<VwLocationHierarchy> VwLocationHierarchies { get; set; }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("pgagent", "pgagent");
@@ -880,26 +878,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone");
-
-            entity.HasOne(d => d.Block).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.BlockId)
-                .HasConstraintName("tblhouseholdregistration_locationblocks_fk");
-
-            entity.HasOne(d => d.District).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.DistrictId)
-                .HasConstraintName("tblhouseholdregistration_locationdistricts_fk");
-
-            entity.HasOne(d => d.GramPanchayatNavigation).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.GramPanchayat)
-                .HasConstraintName("tblhouseholdregistration_locationgp_fk");
-
-            entity.HasOne(d => d.State).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.StateId)
-                .HasConstraintName("tblhouseholdregistration_locationstates_fk");
-
-            entity.HasOne(d => d.VillageNavigation).WithMany(p => p.TblHouseholdRegistrations)
-                .HasForeignKey(d => d.Village)
-                .HasConstraintName("tblhouseholdregistration_locationvillage_fk");
         });
 
         modelBuilder.Entity<TblImmunizationList>(entity =>
@@ -1233,19 +1211,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedOn)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
-        });
-
-        modelBuilder.Entity<VwLocationHierarchy>(entity =>
-        {
-            entity
-                .HasNoKey()
-                .ToView("vw_LocationHierarchy");
-
-            entity.Property(e => e.BlockName).HasMaxLength(50);
-            entity.Property(e => e.DistrictName).HasMaxLength(50);
-            entity.Property(e => e.GpName).HasMaxLength(50);
-            entity.Property(e => e.StateName).HasMaxLength(50);
-            entity.Property(e => e.VillageName).HasMaxLength(50);
         });
 
         OnModelCreatingPartial(modelBuilder);

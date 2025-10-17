@@ -98,7 +98,7 @@ public class LocationController : ControllerBase
             var response = await _locationService.CreateStateAsync(createDto);
             if (!response.Success)
             {
-                return BadRequest(response);
+                return StatusCode(response.StatusCode, response);
             }
 
             return CreatedAtAction(nameof(GetState), new { id = response.Data!.StateId }, response);
@@ -277,7 +277,7 @@ public class LocationController : ControllerBase
             var response = await _locationService.CreateDistrictAsync(createDto);
             if (!response.Success)
             {
-                return BadRequest(response);
+                return StatusCode(response.StatusCode, response);
             }
 
             return CreatedAtAction(nameof(GetDistrict), new { id = response.Data!.DistrictId }, response);
@@ -456,7 +456,7 @@ public class LocationController : ControllerBase
             var response = await _locationService.CreateBlockAsync(createDto);
             if (!response.Success)
             {
-                return BadRequest(response);
+                return StatusCode(response.StatusCode, response);
             }
 
             return CreatedAtAction(nameof(GetBlock), new { id = response.Data!.BlockId }, response);
@@ -633,7 +633,7 @@ public class LocationController : ControllerBase
             var response = await _locationService.CreateGpAsync(createDto);
             if (!response.Success)
             {
-                return BadRequest(response);
+                return StatusCode(response.StatusCode, response);
             }
 
             return CreatedAtAction(nameof(GetGp), new { id = response.Data!.GpId }, response);
@@ -815,7 +815,7 @@ public class LocationController : ControllerBase
             var response = await _locationService.CreateVillageAsync(createDto);
             if (!response.Success)
             {
-                return BadRequest(response);
+                return StatusCode(response.StatusCode, response);
             }
 
             return CreatedAtAction(nameof(GetVillage), new { id = response.Data!.VillageId }, response);

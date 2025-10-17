@@ -10,7 +10,8 @@ public class AutoMapperProfile : Profile
     {
         // Location State mappings
         CreateMap<LocationState, LocationStateDto>();
-        CreateMap<CreateLocationStateDto, LocationState>();
+        CreateMap<CreateLocationStateDto, LocationState>()
+            .ForMember(dest => dest.StateId, opt => opt.Ignore());
         CreateMap<LocationStateTranslationDto, LocationStatesMl>();
         CreateMap<LocationStatesMl, LocationStateTranslationDto>();
 

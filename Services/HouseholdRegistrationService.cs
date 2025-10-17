@@ -19,12 +19,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
 
     public async Task<ApiResponseDto<IEnumerable<HouseholdRegistrationDto>>> GetAllAsync()
     {
-        var entities = await _repository.GetAllWithIncludeAsync(q => q
-            .Include(h => h.State)
-            .Include(h => h.District)
-            .Include(h => h.Block)
-            .Include(h => h.GramPanchayatNavigation)
-            .Include(h => h.VillageNavigation));
+        var entities = await _repository.GetAllAsync();
 
         // Filter out deleted records
         var filteredEntities = entities.Where(h => h.IsDeleted != true);
@@ -34,12 +29,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
 
     public async Task<ApiResponseDto<HouseholdRegistrationDto>> GetByIdAsync(int id)
     {
-        var entity = await _repository.GetByIdWithIncludeAsync(id, q => q
-            .Include(h => h.State)
-            .Include(h => h.District)
-            .Include(h => h.Block)
-            .Include(h => h.GramPanchayatNavigation)
-            .Include(h => h.VillageNavigation));
+        var entity = await _repository.GetByIdAsync(id);
 
         if (entity == null || entity.IsDeleted == true)
             return ApiResponseDto<HouseholdRegistrationDto>.ErrorResponse("Household registration not found", 404);
@@ -48,7 +38,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
         return ApiResponseDto<HouseholdRegistrationDto>.SuccessResponse(result);
     }
 
-    public async Task<ApiResponseDto<HouseholdRegistrationDto>> CreateAsync(CreateHouseholdRegistrationDto createDto)
+    public override async Task<ApiResponseDto<HouseholdRegistrationDto>> CreateAsync(CreateHouseholdRegistrationDto createDto)
     {
         try
         {
@@ -70,7 +60,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
         }
     }
 
-    public async Task<ApiResponseDto<HouseholdRegistrationDto>> UpdateAsync(int id, UpdateHouseholdRegistrationDto updateDto)
+    public override async Task<ApiResponseDto<HouseholdRegistrationDto>> UpdateAsync(int id, UpdateHouseholdRegistrationDto updateDto)
     {
         try
         {
@@ -96,7 +86,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
         }
     }
 
-    public async Task<ApiResponseDto<bool>> DeleteAsync(int id)
+    public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
         try
         {
@@ -129,13 +119,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
             var entities = await _repository.GetPagedAsync(
                 searchDto.PageNumber,
                 searchDto.PageSize,
-                h => h.IsDeleted != true,
-                q => q
-                    .Include(h => h.State)
-                    .Include(h => h.District)
-                    .Include(h => h.Block)
-                    .Include(h => h.GramPanchayatNavigation)
-                    .Include(h => h.VillageNavigation)
+                h => h.IsDeleted != true
             );
 
             var totalCount = await _repository.CountAsync(h => h.IsDeleted != true);
@@ -163,12 +147,7 @@ public class HouseholdRegistrationService : BaseService<TblHouseholdRegistration
     {
         try
         {
-            var entities = await _repository.GetAllWithIncludeAsync(q => q
-                .Include(h => h.State)
-                .Include(h => h.District)
-                .Include(h => h.Block)
-                .Include(h => h.GramPanchayatNavigation)
-                .Include(h => h.VillageNavigation));
+            var entities = await _repository.GetAllAsync();
 
             // Filter out deleted records
             var filteredEntities = entities.Where(h => h.IsDeleted != true);

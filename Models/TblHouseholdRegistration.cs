@@ -88,14 +88,4 @@ public partial class TblHouseholdRegistration
     public string? Householdguid { get; set; }
 
     public string? Hhcode { get; set; }
-
-    public virtual LocationBlock? Block { get; set; }
-
-    public virtual LocationDistrict? District { get; set; }
-
-    public virtual LocationGp? GramPanchayatNavigation { get; set; }
-
-    public virtual LocationState? State { get; set; }
-
-    public virtual LocationVillage? VillageNavigation { get; set; }
 }

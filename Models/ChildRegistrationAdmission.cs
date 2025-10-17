@@ -45,10 +45,6 @@ public partial class ChildRegistrationAdmission
 
     public int? AgeMonths { get; set; }
 
-    public int? AgeDays { get; set; }
-
-    public int? AgeYears { get; set; }
-
     public int? AdmissionCategory { get; set; }
 
     public bool? IsAnganwadiRegistered { get; set; }
@@ -136,8 +132,6 @@ public partial class ChildRegistrationAdmission
     public string? EmergencyContact { get; set; }
 
     public DateOnly? CreatedAt { get; set; }
-
-    public DateOnly? CreatedDate { get; set; }
 
     public int? CreatedBy { get; set; }
 

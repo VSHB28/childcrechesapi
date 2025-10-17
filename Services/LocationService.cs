@@ -77,15 +77,16 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
                     .GetByConditionAsync(s => s.StateCode == createDto.StateCode);
                 if (newState != null)
                 {
-                    await SaveStateTranslationsAsync(newState.StateId, createDto.Translations, createDto.StateName);
+                    var safeTranslations = createDto.Translations ?? new List<LocationStateTranslationDto>();
+                    await SaveStateTranslationsAsync(newState.StateId, safeTranslations, createDto.StateName);
                 }
             }
             return result;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating state: {StateName}", createDto?.StateName);
-            return ApiResponseDto<LocationStateDto>.ErrorResponse("An error occurred while creating the state", 500);
+            _logger.LogError(ex, "Error creating state: {StateName}. Full exception: {Exception}", createDto?.StateName, ex.ToString());
+            return ApiResponseDto<LocationStateDto>.ErrorResponse($"An error occurred while creating the state: {ex.Message}", 500);
         }
     }
 
@@ -1291,6 +1292,8 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
     // Helper methods for handling ML translations
     private async Task SaveStateTranslationsAsync(int StateId, List<LocationStateTranslationDto> translations, string defaultStateName)
     {
+        translations ??= new List<LocationStateTranslationDto>();
+
         // Remove existing translations
         var existingTranslations = await _unitOfWork.Repository<LocationStatesMl>()
             .GetAllByConditionAsync(t => t.StateId == StateId);
