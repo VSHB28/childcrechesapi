@@ -522,14 +522,92 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         }
     }
 
-    public Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksAsync()
+    public async Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksAsync()
     {
-        throw new NotImplementedException();
+        try
+        {
+            var blocks = await _unitOfWork.Repository<LocationBlock>()
+                .GetAllWithIncludeAsync(q => q.Include(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (blocks == null || !blocks.Any())
+            {
+                var emptyBlockDtos = new List<LocationBlockDto>();
+                return ApiResponseDto<IEnumerable<LocationBlockDto>>.SuccessResponse(emptyBlockDtos, "No blocks found");
+            }
+
+            // Map blocks to DTOs
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(blocks).ToList();
+
+            // Populate district and state information for each block
+            foreach (var blockDto in blockDtos)
+            {
+                var block = blocks.FirstOrDefault(b => b.BlockId == blockDto.BlockId);
+                if (block?.District != null)
+                {
+                    blockDto.DistrictName = block.District.DistrictName;
+                    blockDto.StateId = block.District.StateId;
+                    blockDto.StateName = block.District.State?.StateName;
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<LocationBlockDto>>.SuccessResponse(blockDtos, "Blocks retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all blocks");
+            return ApiResponseDto<IEnumerable<LocationBlockDto>>.ErrorResponse("An error occurred while retrieving blocks", 500);
+        }
     }
 
-    public Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksAsync(PaginationDto pagination)
+    public async Task<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>> GetBlocksAsync(PaginationDto pagination)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var blocks = await _unitOfWork.Repository<LocationBlock>()
+                .GetAllWithIncludeAsync(q => q.Include(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            var totalRecords = blocks.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+
+            var paginatedBlocks = blocks
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize);
+
+            // Map blocks to DTOs
+            var blockDtos = _mapper.Map<IEnumerable<LocationBlockDto>>(paginatedBlocks).ToList();
+
+            // Populate district and state information for each block
+            foreach (var blockDto in blockDtos)
+            {
+                var block = paginatedBlocks.FirstOrDefault(b => b.BlockId == blockDto.BlockId);
+                if (block?.District != null)
+                {
+                    blockDto.DistrictName = block.District.DistrictName;
+                    blockDto.StateId = block.District.StateId;
+                    blockDto.StateName = block.District.State?.StateName;
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<LocationBlockDto>
+            {
+                Data = blockDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.SuccessResponse(paginatedResponse, "Blocks retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated blocks");
+            return ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>.ErrorResponse("An error occurred while retrieving blocks", 500);
+        }
     }
 
     public async Task<ApiResponseDto<IEnumerable<LocationBlockDto>>> GetBlocksByDistrictIdAsync(int DistrictId)
@@ -652,9 +730,41 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         }
     }
 
-    public Task<ApiResponseDto<LocationBlockDto>> GetBlockByIdAsync(int id)
+    public async Task<ApiResponseDto<LocationBlockDto>> GetBlockByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationBlockDto>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            var block = await _unitOfWork.Repository<LocationBlock>()
+                .GetByConditionAsync(b => b.BlockId == id, q => q.Include(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (block == null)
+            {
+                return ApiResponseDto<LocationBlockDto>.ErrorResponse("Block not found", 404);
+            }
+
+            var blockDto = _mapper.Map<LocationBlockDto>(block);
+
+            // Populate district and state information
+            if (block.District != null)
+            {
+                blockDto.DistrictName = block.District.DistrictName;
+                blockDto.StateId = block.District.StateId;
+                blockDto.StateName = block.District.State?.StateName;
+            }
+
+            return ApiResponseDto<LocationBlockDto>.SuccessResponse(blockDto, "Block retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving block with ID {BlockId}", id);
+            return ApiResponseDto<LocationBlockDto>.ErrorResponse("An error occurred while retrieving the block", 500);
+        }
     }
 
     public async Task<ApiResponseDto<LocationBlockDto>> CreateBlockAsync(CreateLocationBlockDto createDto)
