@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using ChildCreches.Models;
 using Microsoft.EntityFrameworkCore;
+using ChildCreches.Models;
 
 namespace ChildCreches.Data;
 
@@ -85,8 +85,6 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<TbllabelMaster> TbllabelMasters { get; set; }
 
     public virtual DbSet<Tblusermastercache> Tblusermastercaches { get; set; }
-
-    public virtual DbSet<VwLocationHierarchy> VwLocationHierarchies { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -201,6 +199,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasMaxLength(20)
                 .HasColumnName("centreStatus");
             entity.Property(e => e.ChildDob).HasColumnName("childDob");
+            entity.Property(e => e.ChildGuid).HasColumnName("child_guid");
             entity.Property(e => e.ChildId)
                 .HasMaxLength(50)
                 .HasColumnName("childId");
@@ -223,6 +222,7 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.ContinuedBreastfeeding)
                 .HasMaxLength(255)
                 .HasColumnName("continuedBreastfeeding");
+            entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
             entity.Property(e => e.CreatedBy).HasColumnName("createdBy");
             entity.Property(e => e.CurrentDietItems)
                 .HasMaxLength(255)
@@ -235,6 +235,7 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.EmergencyContact)
                 .HasMaxLength(100)
                 .HasColumnName("emergencyContact");
+            entity.Property(e => e.EnrollmentDate).HasColumnType("timestamp without time zone");
             entity.Property(e => e.ExclusiveBreastfeeding)
                 .HasMaxLength(255)
                 .HasColumnName("exclusiveBreastfeeding");
@@ -266,17 +267,22 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.HomeLanguage)
                 .HasMaxLength(50)
                 .HasColumnName("homeLanguage");
+            entity.Property(e => e.HouseholdGuid).HasColumnName("household_guid");
             entity.Property(e => e.ImmunizationsReceived)
                 .HasMaxLength(255)
                 .HasColumnName("immunizationsReceived");
             entity.Property(e => e.IsAnganwadiRegistered).HasColumnName("isAnganwadiRegistered");
             entity.Property(e => e.IsChronicIllnessDetails).HasColumnName("isChronicIllnessDetails");
             entity.Property(e => e.IsMesurmentTaken).HasColumnName("isMesurmentTaken");
+            entity.Property(e => e.Ismortality).HasColumnName("ismortality");
             entity.Property(e => e.LastUpdatedDate).HasColumnName("lastUpdatedDate");
             entity.Property(e => e.MealsLast24h)
                 .HasMaxLength(255)
                 .HasColumnName("mealsLast24h");
             entity.Property(e => e.MesurmentEquipmentId).HasColumnName("mesurmentEquipmentId");
+            entity.Property(e => e.Mortalitydate)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("mortalitydate");
             entity.Property(e => e.MotherContact)
                 .HasMaxLength(50)
                 .HasColumnName("motherContact");
@@ -456,20 +462,10 @@ public partial class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.StateId).HasName("locationStates_pkey");
 
-            entity.ToTable("locationStates")
-                .HasAnnotation("Relational:Schema", "public");
+            entity.ToTable("locationStates");
 
-            entity.Property(e => e.StateId)
-                .HasColumnName("StateId")
-                .UseIdentityByDefaultColumn();
-            entity.Property(e => e.StateCode)
-                .HasColumnName("StateCode")
-                .HasMaxLength(50);
-            entity.Property(e => e.StateName)
-                .HasColumnName("StateName")
-                .HasMaxLength(50);
-            entity.Property(e => e.IsActive)
-                .HasColumnName("IsActive");
+            entity.Property(e => e.StateCode).HasMaxLength(50);
+            entity.Property(e => e.StateName).HasMaxLength(50);
         });
 
         modelBuilder.Entity<LocationStatesMl>(entity =>
@@ -480,16 +476,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.StateId, "IX_locationStates_ML_StateId");
 
-            entity.Property(e => e.StateTranslationId)
-                .HasColumnName("StateTranslationId")
-                .UseIdentityByDefaultColumn();
-            entity.Property(e => e.StateName)
-                .HasColumnName("StateName")
-                .HasMaxLength(50);
-            entity.Property(e => e.LanguageCode)
-                .HasColumnName("LanguageCode");
-            entity.Property(e => e.StateId)
-                .HasColumnName("StateId");
+            entity.Property(e => e.StateName).HasMaxLength(50);
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationStatesMls)
                 .HasForeignKey(d => d.StateId)
@@ -878,7 +865,9 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone");
+            entity.Property(e => e.Hhcode).HasColumnName("hhcode");
             entity.Property(e => e.HouseholdHeadName).HasMaxLength(100);
+            entity.Property(e => e.Householdguid).HasColumnName("householdguid");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.MigratedFromVillage).HasMaxLength(10);
@@ -890,7 +879,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone");
-
         });
 
         modelBuilder.Entity<TblImmunizationList>(entity =>
@@ -1224,19 +1212,6 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.UpdatedOn)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
-        });
-
-        modelBuilder.Entity<VwLocationHierarchy>(entity =>
-        {
-            entity
-                .HasNoKey()
-                .ToView("vw_LocationHierarchy");
-
-            entity.Property(e => e.BlockName).HasMaxLength(50);
-            entity.Property(e => e.DistrictName).HasMaxLength(50);
-            entity.Property(e => e.GpName).HasMaxLength(50);
-            entity.Property(e => e.StateName).HasMaxLength(50);
-            entity.Property(e => e.VillageName).HasMaxLength(50);
         });
 
         OnModelCreatingPartial(modelBuilder);

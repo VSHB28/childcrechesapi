@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.Extensions.Logging;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
+using ChildCreches.Data;
 using ChildCreches.Models;
 
 namespace ChildCreches.Services;

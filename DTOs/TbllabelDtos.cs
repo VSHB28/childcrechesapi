@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using ChildCreches.Models;
+using ChildCreches.Data;
 
 namespace ChildCreches.DTOs;
 
@@ -10,7 +10,7 @@ public record TbllabelDto
     string LblKey,
     string LabelValue,
     bool IsActive,
-    int Languageid,
+    int LanguageId,
     string? Icon
 );
 
@@ -27,7 +27,7 @@ public record CreateTbllabelDto
 
     public bool IsActive { get; init; } = true;
 
-    public int Languageid { get; init; } = 1;
+    public int LanguageId { get; init; } = 1;
 
     public string? Icon { get; init; }
 }
@@ -42,7 +42,7 @@ public record UpdateTbllabelDto
 
     public bool IsActive { get; init; } = true;
 
-    public int Languageid { get; init; } = 1;
+    public int LanguageId { get; init; } = 1;
 
     public string? Icon { get; init; }
 }

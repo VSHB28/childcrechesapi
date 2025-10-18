@@ -1,5 +1,6 @@
 using AutoMapper;
 using ChildCreches.DTOs;
+using ChildCreches.Data;
 using ChildCreches.Models;
 
 namespace ChildCreches.Mapping;
