@@ -133,9 +133,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    // TODO: These methods should be removed and use the RolesController endpoints instead
-    /*
-    // Interface methods
+    // Role-Menu Assignment methods
     [HttpGet("role-menu-assignments")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<RoleMenuDto>>>> GetRoleMenuAssignments([FromQuery] int RoleId)
     {
@@ -163,5 +161,4 @@ public class MstMenuController : ControllerBase
         var result = await _menuService.GetAllRoleMenuAssignmentsPaginatedAsync(pagination);
         return Ok(result);
     }
-    */
 }

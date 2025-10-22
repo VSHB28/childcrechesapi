@@ -28,6 +28,12 @@ public interface IMstMenuservice
     Task<ApiResponseDto<IEnumerable<MstMenuDto>>> GetMenusByUserIdAsync(int UserId);
 
     Task<ApiResponseDto<bool>> AssignMenusToRoleAsync(List<CreateRoleMenuDto> assignments, int RoleId, decimal UserId);
+
+    // Role-Menu Assignment methods
+    Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetRoleMenuAssignmentsAsync(int RoleId);
+    Task<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>> GetRoleMenuAssignmentsPaginatedAsync(int RoleId, PaginationDto pagination);
+    Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetAllRoleMenuAssignmentsAsync();
+    Task<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>> GetAllRoleMenuAssignmentsPaginatedAsync(PaginationDto pagination);
 }
 
 

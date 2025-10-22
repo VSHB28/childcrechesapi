@@ -228,4 +228,274 @@ public class MstMenuservice : BaseService<MstMenu, MstMenuDto, CreateMstMenuDto,
             return ApiResponseDto<bool>.ErrorResponse("An error occurred while assigning menus to the role");
         }
     }
+
+    /// <summary>
+    /// Get role menu assignments for a specific role
+    /// </summary>
+    public async Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetRoleMenuAssignmentsAsync(int RoleId)
+    {
+        try
+        {
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId);
+
+            if (!roleMenus.Any())
+            {
+                return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(
+                    new List<RoleMenuDto>(), "No menu assignments found for this role");
+            }
+
+            // Get menu details for each role-menu assignment
+            var menuIds = roleMenus.Select(rm => rm.MenuId).ToList();
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId));
+
+            var roleMenuDtos = new List<RoleMenuDto>();
+            foreach (var roleMenu in roleMenus)
+            {
+                var menu = menus.FirstOrDefault(m => m.MenuId == roleMenu.MenuId);
+                if (menu != null)
+                {
+                    roleMenuDtos.Add(new RoleMenuDto
+                    {
+                        RoleMenuId = roleMenu.RoleMenuId,
+                        RoleId = roleMenu.RoleId,
+                        MenuId = roleMenu.MenuId,
+                        MenuName = menu.MenuName,
+                        MenuUrl = menu.MenuUrl,
+                        MenuIcon = menu.MenuIcon,
+                        DisplayOrder = menu.DisplayOrder,
+                        ParentMenuId = menu.ParentMenuId,
+                        CanView = roleMenu.CanView,
+                        CanCreate = roleMenu.CanCreate,
+                        CanEdit = roleMenu.CanEdit,
+                        CanDelete = roleMenu.CanDelete,
+                        IsActive = menu.IsActive
+                    });
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(roleMenuDtos, "Role menu assignments retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving role menu assignments for role ID {RoleId}", RoleId);
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving role menu assignments");
+        }
+    }
+
+    /// <summary>
+    /// Get role menu assignments for a specific role with pagination
+    /// </summary>
+    public async Task<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>> GetRoleMenuAssignmentsPaginatedAsync(int RoleId, PaginationDto pagination)
+    {
+        try
+        {
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>()
+                .GetAllByConditionAsync(rm => rm.RoleId == RoleId);
+
+            var totalRecords = roleMenus.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+            var skip = (pagination.PageNumber - 1) * pagination.PageSize;
+
+            var pagedRoleMenus = roleMenus.Skip(skip).Take(pagination.PageSize).ToList();
+
+            if (!pagedRoleMenus.Any())
+            {
+                var emptyResponse = new PaginatedResponseDto<RoleMenuDto>
+                {
+                    Data = new List<RoleMenuDto>(),
+                    TotalRecords = 0,
+                    TotalPages = 0,
+                    CurrentPage = pagination.PageNumber,
+                    PageSize = pagination.PageSize,
+                    HasNextPage = false,
+                    HasPreviousPage = false
+                };
+                return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.SuccessResponse(emptyResponse, "No menu assignments found for this role");
+            }
+
+            // Get menu details for each role-menu assignment
+            var menuIds = pagedRoleMenus.Select(rm => rm.MenuId).ToList();
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId));
+
+            var roleMenuDtos = new List<RoleMenuDto>();
+            foreach (var roleMenu in pagedRoleMenus)
+            {
+                var menu = menus.FirstOrDefault(m => m.MenuId == roleMenu.MenuId);
+                if (menu != null)
+                {
+                    roleMenuDtos.Add(new RoleMenuDto
+                    {
+                        RoleMenuId = roleMenu.RoleMenuId,
+                        RoleId = roleMenu.RoleId,
+                        MenuId = roleMenu.MenuId,
+                        MenuName = menu.MenuName,
+                        MenuUrl = menu.MenuUrl,
+                        MenuIcon = menu.MenuIcon,
+                        DisplayOrder = menu.DisplayOrder,
+                        ParentMenuId = menu.ParentMenuId,
+                        CanView = roleMenu.CanView,
+                        CanCreate = roleMenu.CanCreate,
+                        CanEdit = roleMenu.CanEdit,
+                        CanDelete = roleMenu.CanDelete,
+                        IsActive = menu.IsActive
+                    });
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<RoleMenuDto>
+            {
+                Data = roleMenuDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.SuccessResponse(paginatedResponse, "Role menu assignments retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated role menu assignments for role ID {RoleId}", RoleId);
+            return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving role menu assignments");
+        }
+    }
+
+    /// <summary>
+    /// Get all role menu assignments across all roles
+    /// </summary>
+    public async Task<ApiResponseDto<IEnumerable<RoleMenuDto>>> GetAllRoleMenuAssignmentsAsync()
+    {
+        try
+        {
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>().GetAllAsync();
+
+            if (!roleMenus.Any())
+            {
+                return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(
+                    new List<RoleMenuDto>(), "No menu assignments found");
+            }
+
+            // Get menu details for each role-menu assignment
+            var menuIds = roleMenus.Select(rm => rm.MenuId).ToList();
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId));
+
+            var roleMenuDtos = new List<RoleMenuDto>();
+            foreach (var roleMenu in roleMenus)
+            {
+                var menu = menus.FirstOrDefault(m => m.MenuId == roleMenu.MenuId);
+                if (menu != null)
+                {
+                    roleMenuDtos.Add(new RoleMenuDto
+                    {
+                        RoleMenuId = roleMenu.RoleMenuId,
+                        RoleId = roleMenu.RoleId,
+                        MenuId = roleMenu.MenuId,
+                        MenuName = menu.MenuName,
+                        MenuUrl = menu.MenuUrl,
+                        MenuIcon = menu.MenuIcon,
+                        DisplayOrder = menu.DisplayOrder,
+                        ParentMenuId = menu.ParentMenuId,
+                        CanView = roleMenu.CanView,
+                        CanCreate = roleMenu.CanCreate,
+                        CanEdit = roleMenu.CanEdit,
+                        CanDelete = roleMenu.CanDelete,
+                        IsActive = menu.IsActive
+                    });
+                }
+            }
+
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.SuccessResponse(roleMenuDtos, "All role menu assignments retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all role menu assignments");
+            return ApiResponseDto<IEnumerable<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving all role menu assignments");
+        }
+    }
+
+    /// <summary>
+    /// Get all role menu assignments across all roles with pagination
+    /// </summary>
+    public async Task<ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>> GetAllRoleMenuAssignmentsPaginatedAsync(PaginationDto pagination)
+    {
+        try
+        {
+            var roleMenus = await _unitOfWork.Repository<TblRoleMenu>().GetAllAsync();
+
+            var totalRecords = roleMenus.Count();
+            var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+            var skip = (pagination.PageNumber - 1) * pagination.PageSize;
+
+            var pagedRoleMenus = roleMenus.Skip(skip).Take(pagination.PageSize).ToList();
+
+            if (!pagedRoleMenus.Any())
+            {
+                var emptyResponse = new PaginatedResponseDto<RoleMenuDto>
+                {
+                    Data = new List<RoleMenuDto>(),
+                    TotalRecords = 0,
+                    TotalPages = 0,
+                    CurrentPage = pagination.PageNumber,
+                    PageSize = pagination.PageSize,
+                    HasNextPage = false,
+                    HasPreviousPage = false
+                };
+                return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.SuccessResponse(emptyResponse, "No menu assignments found");
+            }
+
+            // Get menu details for each role-menu assignment
+            var menuIds = pagedRoleMenus.Select(rm => rm.MenuId).ToList();
+            var menus = await _unitOfWork.Repository<MstMenu>()
+                .GetAllByConditionAsync(m => menuIds.Contains(m.MenuId));
+
+            var roleMenuDtos = new List<RoleMenuDto>();
+            foreach (var roleMenu in pagedRoleMenus)
+            {
+                var menu = menus.FirstOrDefault(m => m.MenuId == roleMenu.MenuId);
+                if (menu != null)
+                {
+                    roleMenuDtos.Add(new RoleMenuDto
+                    {
+                        RoleMenuId = roleMenu.RoleMenuId,
+                        RoleId = roleMenu.RoleId,
+                        MenuId = roleMenu.MenuId,
+                        MenuName = menu.MenuName,
+                        MenuUrl = menu.MenuUrl,
+                        MenuIcon = menu.MenuIcon,
+                        DisplayOrder = menu.DisplayOrder,
+                        ParentMenuId = menu.ParentMenuId,
+                        CanView = roleMenu.CanView,
+                        CanCreate = roleMenu.CanCreate,
+                        CanEdit = roleMenu.CanEdit,
+                        CanDelete = roleMenu.CanDelete,
+                        IsActive = menu.IsActive
+                    });
+                }
+            }
+
+            var paginatedResponse = new PaginatedResponseDto<RoleMenuDto>
+            {
+                Data = roleMenuDtos,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages,
+                CurrentPage = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                HasNextPage = pagination.PageNumber < totalPages,
+                HasPreviousPage = pagination.PageNumber > 1
+            };
+
+            return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.SuccessResponse(paginatedResponse, "All role menu assignments retrieved successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving paginated all role menu assignments");
+            return ApiResponseDto<PaginatedResponseDto<RoleMenuDto>>.ErrorResponse("An error occurred while retrieving all role menu assignments");
+        }
+    }
 }
