@@ -327,15 +327,14 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<FlagValue>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("flagvalues_pk");
+            entity.HasKey(e => e.Id).HasName("FlagValues_pkey");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.ToTable("FlagValues");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.Id1)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("Id");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
@@ -592,6 +591,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("mstflag");
 
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnType("timestamp without time zone");

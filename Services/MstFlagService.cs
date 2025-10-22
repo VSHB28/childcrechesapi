@@ -37,17 +37,44 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
     {
         try
         {
-            var result = await CreateAsync(createDto);
-            if (result.Success)
-            {
-                await _unitOfWork.SaveChangesAsync();
-            }
-            return result;
+            _logger.LogInformation("Starting flag creation with data: {@CreateDto}", createDto);
+
+            // Get the next Id (max + 1) for manual ID assignment
+            var flags = await _unitOfWork.Repository<Mstflag>().GetAllAsync();
+            var maxId = flags.Any() ? flags.Max(f => f.Id) : 0;
+            var nextId = maxId + 1;
+            _logger.LogInformation("Next flag Id will be: {NextId}", nextId);
+
+            // Map the DTO to entity
+            var flag = _mapper.Map<Mstflag>(createDto);
+            flag.Id = nextId; // Set the ID manually
+            flag.CreatedAt = DateTime.UtcNow;
+            flag.CreatedBy = null; // Set to null to avoid constraint issues
+
+            _logger.LogInformation("Adding flag to repository");
+            await _unitOfWork.Repository<Mstflag>().AddAsync(flag);
+
+            _logger.LogInformation("Saving changes to database...");
+            await _unitOfWork.SaveChangesAsync();
+            _logger.LogInformation("Changes saved successfully");
+
+            var flagDto = _mapper.Map<MstFlagDto>(flag);
+            return ApiResponseDto<MstFlagDto>.SuccessResponse(flagDto, "Flag created successfully", 201);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating flag");
-            return ApiResponseDto<MstFlagDto>.ErrorResponse("Failed to create flag");
+            _logger.LogError(ex, "Error creating flag: {Message}", ex.Message);
+            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
+
+            var innerEx = ex.InnerException;
+            if (innerEx != null)
+            {
+                _logger.LogError("Inner exception: {InnerMessage}", innerEx.Message);
+                _logger.LogError("Inner stack trace: {InnerStackTrace}", innerEx.StackTrace);
+            }
+
+            var detailedMessage = ex.InnerException?.Message ?? ex.Message;
+            return ApiResponseDto<MstFlagDto>.ErrorResponse($"An error occurred while creating the flag: {detailedMessage}");
         }
     }
 
@@ -55,17 +82,48 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
     {
         try
         {
-            var result = await UpdateAsync(id, updateDto);
-            if (result.Success)
+            _logger.LogInformation("Starting flag update for ID {Id} with data: {@UpdateDto}", id, updateDto);
+
+            // Get the existing flag
+            var existingFlag = await _unitOfWork.Repository<Mstflag>().GetByConditionAsync(f => f.Id == id);
+            if (existingFlag == null)
             {
-                await _unitOfWork.SaveChangesAsync();
+                _logger.LogWarning("Flag with ID {Id} not found", id);
+                return ApiResponseDto<MstFlagDto>.ErrorResponse("Flag not found", 404);
             }
-            return result;
+
+            // Map the DTO to entity, preserving the ID and timestamps
+            var flag = _mapper.Map<Mstflag>(updateDto);
+            flag.Id = id; // Preserve the original ID
+            flag.CreatedAt = existingFlag.CreatedAt; // Preserve original creation timestamp
+            flag.CreatedBy = existingFlag.CreatedBy; // Preserve original creator
+            flag.UpdatedAt = DateTime.UtcNow; // Set update timestamp
+            flag.UpdatedBy = null; // Set to null to avoid constraint issues
+
+            _logger.LogInformation("Updating flag in repository");
+            _unitOfWork.Repository<Mstflag>().Update(flag);
+
+            _logger.LogInformation("Saving changes to database...");
+            await _unitOfWork.SaveChangesAsync();
+            _logger.LogInformation("Changes saved successfully");
+
+            var flagDto = _mapper.Map<MstFlagDto>(flag);
+            return ApiResponseDto<MstFlagDto>.SuccessResponse(flagDto, "Flag updated successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating flag {Id}", id);
-            return ApiResponseDto<MstFlagDto>.ErrorResponse("Failed to update flag");
+            _logger.LogError(ex, "Error updating flag {Id}: {Message}", id, ex.Message);
+            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
+
+            var innerEx = ex.InnerException;
+            if (innerEx != null)
+            {
+                _logger.LogError("Inner exception: {InnerMessage}", innerEx.Message);
+                _logger.LogError("Inner stack trace: {InnerStackTrace}", innerEx.StackTrace);
+            }
+
+            var detailedMessage = ex.InnerException?.Message ?? ex.Message;
+            return ApiResponseDto<MstFlagDto>.ErrorResponse($"An error occurred while updating the flag: {detailedMessage}");
         }
     }
 
