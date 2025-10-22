@@ -4,9 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ChildCreches.Controllers.Api;
 
-/// <summary>
-/// API Controller for Master Menu operations
-/// </summary>
+
 [ApiController]
 [Route("api/[controller]")]
 public class MstMenuController : ControllerBase
@@ -18,9 +16,7 @@ public class MstMenuController : ControllerBase
         _menuService = menuService;
     }
 
-    /// <summary>
-    /// Assign menus to a role
-    /// </summary>
+    
     [HttpPost("assign-role-menus")]
     public async Task<ActionResult<ApiResponseDto<bool>>> AssignMenusToRole([FromBody] List<CreateRoleMenuDto> assignments, [FromQuery] int RoleId, [FromQuery] decimal UserId)
     {
@@ -38,9 +34,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get all menus
-    /// </summary>
+   
     [HttpGet]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetAllMenus()
     {
@@ -48,9 +42,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get menu by ID
-    /// </summary>
+    
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> GetMenuById(int id)
     {
@@ -60,9 +52,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get active menu hierarchy
-    /// </summary>
+    
     [HttpGet("active-hierarchy")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetActiveMenuHierarchy()
     {
@@ -70,9 +60,6 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get menus by parent menu ID
-    /// </summary>
     [HttpGet("by-parent/{ParentMenuId?}")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByParentId(int? ParentMenuId)
     {
@@ -80,9 +67,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get menus by role ID
-    /// </summary>
+   
     [HttpGet("by-role/{RoleId}")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByRoleId(int RoleId)
     {
@@ -90,9 +75,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get menus by user ID (based on user's assigned role)
-    /// </summary>
+   
     [HttpGet("by-user/{UserId}")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetMenusByUserId(int UserId)
     {
@@ -100,9 +83,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Get menus for current logged-in user (pass UserId in query parameter after login)
-    /// </summary>
+    
     [HttpGet("my-menus")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<MstMenuDto>>>> GetCurrentUserMenus([FromQuery] int UserId)
     {
@@ -115,9 +96,6 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Create new menu
-    /// </summary>
     [HttpPost]
     public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> CreateMenu([FromBody] CreateMstMenuDto createDto)
     {
@@ -131,9 +109,6 @@ public class MstMenuController : ControllerBase
         return CreatedAtAction(nameof(GetMenuById), new { id = result.Data?.MenuId }, result);
     }
 
-    /// <summary>
-    /// Update menu
-    /// </summary>
     [HttpPut("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstMenuDto>>> UpdateMenu(int id, [FromBody] UpdateMstMenuDto updateDto)
     {
@@ -147,9 +122,7 @@ public class MstMenuController : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Delete menu
-    /// </summary>
+   
     [HttpDelete("{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteMenu(int id)
     {

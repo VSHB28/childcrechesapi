@@ -52,24 +52,54 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
     {
         try
         {
+            _logger.LogInformation("Starting label creation with data: {@CreateDto}", createDto);
+            
             // Verify parent master exists
             var masterExists = await _unitOfWork.Repository<TbllabelMaster>()
                 .ExistsAsync(m => m.LabelMasterId == createDto.LabelMasterId);
 
             if (!masterExists)
-                return ApiResponseDto<TbllabelDto>.ErrorResponse("Parent label master not found", 404);
-
-            var result = await CreateAsync(createDto);
-            if (result.Success)
             {
-                await _unitOfWork.SaveChangesAsync();
+                _logger.LogWarning("Parent label master {LabelMasterId} not found", createDto.LabelMasterId);
+                return ApiResponseDto<TbllabelDto>.ErrorResponse("Parent label master not found", 404);
             }
-            return result;
+
+            _logger.LogInformation("Parent label master exists, proceeding with creation");
+            
+            // Get the next Id (max + 1) for manual ID assignment
+            var labels = await _unitOfWork.Repository<Tbllabel>().GetAllAsync();
+            var maxId = labels.Any() ? labels.Max(l => l.Id) : 0;
+            var nextId = maxId + 1;
+            _logger.LogInformation("Next label Id will be: {NextId}", nextId);
+            
+            // Map the DTO to entity
+            var label = _mapper.Map<Tbllabel>(createDto);
+            label.Id = nextId; // Set the ID manually
+            
+            _logger.LogInformation("Adding label to repository");
+            await _unitOfWork.Repository<Tbllabel>().AddAsync(label);
+            
+            _logger.LogInformation("Saving changes to database...");
+            await _unitOfWork.SaveChangesAsync();
+            _logger.LogInformation("Changes saved successfully");
+            
+            var labelDto = _mapper.Map<TbllabelDto>(label);
+            return ApiResponseDto<TbllabelDto>.SuccessResponse(labelDto, "Label created successfully", 201);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating label");
-            return ApiResponseDto<TbllabelDto>.ErrorResponse("Failed to create label");
+            _logger.LogError(ex, "Error creating label: {Message}", ex.Message);
+            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
+            
+            var innerEx = ex.InnerException;
+            if (innerEx != null)
+            {
+                _logger.LogError("Inner exception: {InnerMessage}", innerEx.Message);
+                _logger.LogError("Inner stack trace: {InnerStackTrace}", innerEx.StackTrace);
+            }
+            
+            var detailedMessage = ex.InnerException?.Message ?? ex.Message;
+            return ApiResponseDto<TbllabelDto>.ErrorResponse($"Failed to create label: {detailedMessage}");
         }
     }
 

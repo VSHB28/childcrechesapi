@@ -34,17 +34,44 @@ public class MstMenuservice : BaseService<MstMenu, MstMenuDto, CreateMstMenuDto,
     {
         try
         {
-            var result = await base.CreateAsync(createDto);
-            if (result.Success)
-            {
-                await _unitOfWork.SaveChangesAsync();
-            }
-            return result;
+            _logger.LogInformation("Starting menu creation with data: {@CreateDto}", createDto);
+            
+            // Get the next MenuId (max + 1)
+            var menus = await _unitOfWork.Repository<MstMenu>().GetAllAsync();
+            var maxMenuId = menus.Any() ? menus.Max(m => m.MenuId) : 0;
+            var nextMenuId = maxMenuId + 1;
+            _logger.LogInformation("Next MenuId will be: {NextMenuId}", nextMenuId);
+            
+            // Map the DTO to entity
+            var menu = _mapper.Map<MstMenu>(createDto);
+            menu.MenuId = nextMenuId;
+            menu.CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+            menu.Createdby = null; // Set to null to avoid constraint issues
+            
+            _logger.LogInformation("Adding menu to repository");
+            await _unitOfWork.Repository<MstMenu>().AddAsync(menu);
+            
+            _logger.LogInformation("Saving changes to database...");
+            await _unitOfWork.SaveChangesAsync();
+            _logger.LogInformation("Changes saved successfully");
+            
+            var menuDto = _mapper.Map<MstMenuDto>(menu);
+            return ApiResponseDto<MstMenuDto>.SuccessResponse(menuDto, "MstMenu created successfully", 201);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating menu");
-            return ApiResponseDto<MstMenuDto>.ErrorResponse("An error occurred while creating the menu");
+            _logger.LogError(ex, "Error creating menu: {Message}", ex.Message);
+            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
+            
+            var innerEx = ex.InnerException;
+            if (innerEx != null)
+            {
+                _logger.LogError("Inner exception: {InnerMessage}", innerEx.Message);
+                _logger.LogError("Inner stack trace: {InnerStackTrace}", innerEx.StackTrace);
+            }
+            
+            var detailedMessage = ex.InnerException?.Message ?? ex.Message;
+            return ApiResponseDto<MstMenuDto>.ErrorResponse($"An error occurred while creating the menu: {detailedMessage}");
         }
     }
 

@@ -533,7 +533,8 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("mstMenus");
 
-            entity.Property(e => e.MenuId).HasColumnName("menu_id");
+            entity.Property(e => e.MenuId)
+                .HasColumnName("menu_id");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
             entity.Property(e => e.Createdby)
                 .HasPrecision(18)
