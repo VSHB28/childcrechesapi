@@ -1141,7 +1141,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.VillageId, "IX_tblUsersGeography_villageId");
 
-            entity.Property(e => e.MappingId).ValueGeneratedNever();
+            entity.Property(e => e.MappingId).ValueGeneratedOnAdd();
             entity.Property(e => e.BlockId).HasColumnName("BlockId");
             entity.Property(e => e.CenterId).HasColumnName("CenterId");
             entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");

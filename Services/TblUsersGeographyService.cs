@@ -38,6 +38,13 @@ public class TblUsersGeographyService : BaseService<TblUsersGeography, TblUsersG
     {
         try
         {
+            // Validate foreign key references
+            var validationErrors = await ValidateForeignKeysAsync(createDto);
+            if (validationErrors.Any())
+            {
+                return ApiResponseDto<TblUsersGeographyDto>.ErrorResponse($"Validation failed: {string.Join(", ", validationErrors)}", 400);
+            }
+
             var entity = _mapper.Map<TblUsersGeography>(createDto);
             entity.CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
             await _repository.AddAsync(entity);
@@ -55,8 +62,9 @@ public class TblUsersGeographyService : BaseService<TblUsersGeography, TblUsersG
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating user geography mapping");
-            return ApiResponseDto<TblUsersGeographyDto>.ErrorResponse("Error creating user geography mapping", 500);
+            _logger.LogError(ex, "Error creating user geography mapping. UserId: {UserId}, StateId: {StateId}, DistrictId: {DistrictId}, BlockId: {BlockId}, GpId: {GpId}, VillageId: {VillageId}, CenterId: {CenterId}", 
+                createDto.UserId, createDto.StateId, createDto.DistrictId, createDto.BlockId, createDto.GpId, createDto.VillageId, createDto.CenterId);
+            return ApiResponseDto<TblUsersGeographyDto>.ErrorResponse($"Error creating user geography mapping: {ex.Message}", 500);
         }
     }
 
@@ -225,4 +233,82 @@ public class TblUsersGeographyService : BaseService<TblUsersGeography, TblUsersG
         .Include(m => m.Gp)
         .Include(m => m.Village)
         .Include(m => m.Center);
+
+    /// <summary>
+    /// Validates foreign key references before creating a new mapping
+    /// </summary>
+    private async Task<List<string>> ValidateForeignKeysAsync(CreateTblUsersGeographyDto createDto)
+    {
+        var errors = new List<string>();
+
+        // Validate UserId
+        if (createDto.UserId > 0)
+        {
+            var userRepo = _unitOfWork.Repository<TblUser>();
+            var userExists = await userRepo.ExistsAsync(u => u.UserId == createDto.UserId);
+            if (!userExists)
+            {
+                errors.Add($"User with ID {createDto.UserId} does not exist");
+            }
+        }
+
+        // Validate StateId
+        if (createDto.StateId.HasValue && createDto.StateId.Value > 0)
+        {
+            var stateRepo = _unitOfWork.Repository<LocationState>();
+            var stateExists = await stateRepo.ExistsAsync(s => s.StateId == createDto.StateId.Value);
+            if (!stateExists)
+            {
+                errors.Add($"State with ID {createDto.StateId} does not exist");
+            }
+        }
+
+        // Validate DistrictId
+        if (createDto.DistrictId.HasValue && createDto.DistrictId.Value > 0)
+        {
+            var districtRepo = _unitOfWork.Repository<LocationDistrict>();
+            var districtExists = await districtRepo.ExistsAsync(d => d.DistrictId == createDto.DistrictId.Value);
+            if (!districtExists)
+            {
+                errors.Add($"District with ID {createDto.DistrictId} does not exist");
+            }
+        }
+
+        // Validate BlockId
+        if (createDto.BlockId.HasValue && createDto.BlockId.Value > 0)
+        {
+            var blockRepo = _unitOfWork.Repository<LocationBlock>();
+            var blockExists = await blockRepo.ExistsAsync(b => b.BlockId == createDto.BlockId.Value);
+            if (!blockExists)
+            {
+                errors.Add($"Block with ID {createDto.BlockId} does not exist");
+            }
+        }
+
+        // Validate GpId (required)
+        var gpRepo = _unitOfWork.Repository<LocationGp>();
+        var gpExists = await gpRepo.ExistsAsync(g => g.GpId == createDto.GpId);
+        if (!gpExists)
+        {
+            errors.Add($"GP with ID {createDto.GpId} does not exist");
+        }
+
+        // Validate VillageId (required)
+        var villageRepo = _unitOfWork.Repository<LocationVillage>();
+        var villageExists = await villageRepo.ExistsAsync(v => v.VillageId == createDto.VillageId);
+        if (!villageExists)
+        {
+            errors.Add($"Village with ID {createDto.VillageId} does not exist");
+        }
+
+        // Validate CenterId (required)
+        var centerRepo = _unitOfWork.Repository<CenterStructure>();
+        var centerExists = await centerRepo.ExistsAsync(c => c.CentreId == createDto.CenterId);
+        if (!centerExists)
+        {
+            errors.Add($"Center with ID {createDto.CenterId} does not exist");
+        }
+
+        return errors;
+    }
 }
