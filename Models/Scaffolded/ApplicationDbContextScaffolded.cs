@@ -1149,7 +1149,7 @@ public partial class ApplicationDbContextScaffolded : DbContext
             entity.Property(e => e.BlockId).HasColumnName("blockId");
             entity.Property(e => e.CenterId).HasColumnName("centerId");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
-            entity.Property(e => e.Createdby).HasColumnName("createdby");
+            entity.Property(e => e.CreatedBy).HasColumnName("createdby");
             entity.Property(e => e.DistrictId).HasColumnName("districtId");
             entity.Property(e => e.GpId).HasColumnName("gpId");
             entity.Property(e => e.IsActive).HasColumnName("isActive");

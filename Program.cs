@@ -51,6 +51,7 @@ builder.Services.AddScoped<IMstFlagService, MstFlagService>();
 builder.Services.AddScoped<IHouseholdRegistrationService, HouseholdRegistrationService>();
 builder.Services.AddScoped<DataTableService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
+builder.Services.AddScoped<ITblUsersGeographyService, TblUsersGeographyService>();
 
 
 // Generic Repository and Unit of Work

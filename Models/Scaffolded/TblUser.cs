@@ -56,4 +56,6 @@ public partial class TblUser
     public DateTime? Tokenexpirydate { get; set; }
 
     public bool? Isrevoked { get; set; }
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

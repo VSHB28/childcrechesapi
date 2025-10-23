@@ -1142,18 +1142,54 @@ public partial class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.VillageId, "IX_tblUsersGeography_villageId");
 
             entity.Property(e => e.MappingId).ValueGeneratedNever();
-            entity.Property(e => e.BlockId).HasColumnName("blockId");
-            entity.Property(e => e.CenterId).HasColumnName("centerId");
-            entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
-            entity.Property(e => e.Createdby).HasColumnName("createdby");
-            entity.Property(e => e.DistrictId).HasColumnName("districtId");
-            entity.Property(e => e.GpId).HasColumnName("gpId");
-            entity.Property(e => e.IsActive).HasColumnName("isActive");
-            entity.Property(e => e.StateId).HasColumnName("stateId");
-            entity.Property(e => e.UpdatedAt).HasColumnName("updatedAt");
-            entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
-            entity.Property(e => e.UserId).HasColumnName("userId");
-            entity.Property(e => e.VillageId).HasColumnName("villageId");
+            entity.Property(e => e.BlockId).HasColumnName("BlockId");
+            entity.Property(e => e.CenterId).HasColumnName("CenterId");
+            entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");
+            entity.Property(e => e.CreatedBy).HasColumnName("CreatedBy");
+            entity.Property(e => e.DistrictId).HasColumnName("DistrictId");
+            entity.Property(e => e.GpId).HasColumnName("GpId");
+            entity.Property(e => e.IsActive).HasColumnName("IsActive");
+            entity.Property(e => e.StateId).HasColumnName("StateId");
+            entity.Property(e => e.UpdatedAt).HasColumnName("UpdatedAt");
+            entity.Property(e => e.UpdatedBy).HasColumnName("UpdatedBy");
+            entity.Property(e => e.UserId).HasColumnName("UserId");
+            entity.Property(e => e.VillageId).HasColumnName("VillageId");
+
+            // Foreign key relationships
+            entity.HasOne(d => d.User).WithMany()
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_UserId");
+
+            entity.HasOne(d => d.State).WithMany()
+                .HasForeignKey(d => d.StateId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_StateId");
+
+            entity.HasOne(d => d.District).WithMany()
+                .HasForeignKey(d => d.DistrictId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_DistrictId");
+
+            entity.HasOne(d => d.Block).WithMany()
+                .HasForeignKey(d => d.BlockId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_BlockId");
+
+            entity.HasOne(d => d.Gp).WithMany()
+                .HasForeignKey(d => d.GpId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_GpId");
+
+            entity.HasOne(d => d.Village).WithMany()
+                .HasForeignKey(d => d.VillageId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_VillageId");
+
+            entity.HasOne(d => d.Center).WithMany()
+                .HasForeignKey(d => d.CenterId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_tblUsersGeography_CenterId");
         });
 
         modelBuilder.Entity<Tbllabel>(entity =>

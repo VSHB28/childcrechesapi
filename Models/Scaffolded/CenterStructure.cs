@@ -44,4 +44,6 @@ public partial class CenterStructure
     public string? CentreStatus { get; set; }
 
     public virtual TblPatnerOrganitation? Partner { get; set; }
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }
