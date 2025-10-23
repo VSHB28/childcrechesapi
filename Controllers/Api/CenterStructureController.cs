@@ -45,9 +45,16 @@ public class CenterStructureController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ApiResponseDto<CenterStructureDto>>> CreateCenter([FromBody] CreateCenterStructureDto createDto)
     {
+        if (!ModelState.IsValid)
+        {
+            var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+            return BadRequest(ApiResponseDto<CenterStructureDto>.ErrorResponse($"Validation failed: {string.Join(", ", errors)}", 400));
+        }
+
         var result = await _centerService.CreateAsync(createDto);
         return StatusCode(result.StatusCode, result);
     }
+
 
 
     [HttpPut("{id}")]
@@ -169,4 +176,5 @@ public class CenterStructureController : ControllerBase
     }
 
     #endregion
+
 }
