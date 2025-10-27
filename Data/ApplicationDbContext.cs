@@ -463,6 +463,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("locationStates");
 
+            entity.Property(e => e.StateId).UseIdentityAlwaysColumn();
             entity.Property(e => e.StateCode).HasMaxLength(50);
             entity.Property(e => e.StateName).HasMaxLength(50);
         });
@@ -475,6 +476,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.StateId, "IX_locationStates_ML_StateId");
 
+            entity.Property(e => e.StateTranslationId).UseIdentityAlwaysColumn();
             entity.Property(e => e.StateName).HasMaxLength(50);
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationStatesMls)

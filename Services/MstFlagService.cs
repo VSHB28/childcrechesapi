@@ -39,17 +39,8 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
         {
             _logger.LogInformation("Starting flag creation with data: {@CreateDto}", createDto);
 
-            // Get the next Id (max + 1) for manual ID assignment
-            var flags = await _unitOfWork.Repository<Mstflag>().GetAllAsync();
-            var maxId = flags.Any() ? flags.Max(f => f.Id) : 0;
-            var nextId = maxId + 1;
-            _logger.LogInformation("Next flag Id will be: {NextId}", nextId);
-
             // Map the DTO to entity
             var flag = _mapper.Map<Mstflag>(createDto);
-            flag.Id = nextId; // Set the ID manually
-            flag.CreatedAt = DateTime.UtcNow;
-            flag.CreatedBy = null; // Set to null to avoid constraint issues
 
             _logger.LogInformation("Adding flag to repository");
             await _unitOfWork.Repository<Mstflag>().AddAsync(flag);
@@ -84,30 +75,31 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
         {
             _logger.LogInformation("Starting flag update for ID {Id} with data: {@UpdateDto}", id, updateDto);
 
-            // Get the existing flag
-            var existingFlag = await _unitOfWork.Repository<Mstflag>().GetByConditionAsync(f => f.Id == id);
+            // Get the existing flag using AsNoTracking to avoid tracking conflicts
+            var existingFlag = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionNoTrackingAsync(f => f.Id == id);
+            
             if (existingFlag == null)
             {
                 _logger.LogWarning("Flag with ID {Id} not found", id);
                 return ApiResponseDto<MstFlagDto>.ErrorResponse("Flag not found", 404);
             }
 
-            // Map the DTO to entity, preserving the ID and timestamps
-            var flag = _mapper.Map<Mstflag>(updateDto);
-            flag.Id = id; // Preserve the original ID
-            flag.CreatedAt = existingFlag.CreatedAt; // Preserve original creation timestamp
-            flag.CreatedBy = existingFlag.CreatedBy; // Preserve original creator
-            flag.UpdatedAt = DateTime.UtcNow; // Set update timestamp
-            flag.UpdatedBy = null; // Set to null to avoid constraint issues
+            // Map the DTO properties to the existing entity
+            _mapper.Map(updateDto, existingFlag);
+            
+            // Preserve audit fields
+            existingFlag.UpdatedAt = DateTime.Now; // Set update timestamp
+            existingFlag.UpdatedBy = null; // Set to null to avoid constraint issues
 
             _logger.LogInformation("Updating flag in repository");
-            _unitOfWork.Repository<Mstflag>().Update(flag);
+            _unitOfWork.Repository<Mstflag>().Update(existingFlag);
 
             _logger.LogInformation("Saving changes to database...");
             await _unitOfWork.SaveChangesAsync();
             _logger.LogInformation("Changes saved successfully");
 
-            var flagDto = _mapper.Map<MstFlagDto>(flag);
+            var flagDto = _mapper.Map<MstFlagDto>(existingFlag);
             return ApiResponseDto<MstFlagDto>.SuccessResponse(flagDto, "Flag updated successfully");
         }
         catch (Exception ex)

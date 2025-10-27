@@ -23,9 +23,6 @@ public class LocationController : ControllerBase
 
     #region State Endpoints
 
-    /// <summary>
-    /// Get all states
-    /// </summary>
     [HttpGet("states")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationStateDto>>>> GetStates()
     {
@@ -41,9 +38,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get all states with pagination
-    /// </summary>
     [HttpGet("states/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationStateDto>>>> GetStatesPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -60,9 +54,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get state by ID
-    /// </summary>
     [HttpGet("states/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> GetState(int id)
     {
@@ -82,9 +73,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Create new state
-    /// </summary>
     [HttpPost("states")]
     public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> CreateState([FromBody] CreateLocationStateDto createDto)
     {
@@ -110,9 +98,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Update state
-    /// </summary>
+
     [HttpPut("states/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationStateDto>>> UpdateState(int id, [FromBody] UpdateLocationStateDto updateDto)
     {
@@ -138,9 +124,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete state (soft delete)
-    /// </summary>
+
     [HttpDelete("states/{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteState(int id)
     {
@@ -165,9 +149,6 @@ public class LocationController : ControllerBase
 
     #region District Endpoints
 
-    /// <summary>
-    /// Get all districts
-    /// </summary>
     [HttpGet("districts")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationDistrictDto>>>> GetDistricts()
     {
@@ -183,9 +164,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get all districts with pagination
-    /// </summary>
     [HttpGet("districts/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>>> GetDistrictsPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -202,9 +180,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get districts by state ID
-    /// </summary>
+
     [HttpGet("states/{StateId}/districts")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationDistrictDto>>>> GetDistrictsByState(int StateId)
     {
@@ -220,9 +196,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get districts by state ID with pagination
-    /// </summary>
     [HttpGet("states/{StateId}/districts/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationDistrictDto>>>> GetDistrictsByStatePaginated(int StateId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -239,9 +212,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get district by ID
-    /// </summary>
+
     [HttpGet("districts/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> GetDistrict(int id)
     {
@@ -261,9 +232,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Create new district
-    /// </summary>
+
     [HttpPost("districts")]
     public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> CreateDistrict([FromBody] CreateLocationDistrictDto createDto)
     {
@@ -289,9 +258,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Update district
-    /// </summary>
+
     [HttpPut("districts/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationDistrictDto>>> UpdateDistrict(int id, [FromBody] UpdateLocationDistrictDto updateDto)
     {
@@ -317,9 +284,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete district (soft delete)
-    /// </summary>
+
     [HttpDelete("districts/{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteDistrict(int id)
     {
@@ -344,9 +309,7 @@ public class LocationController : ControllerBase
 
     #region Block Endpoints
 
-    /// <summary>
-    /// Get all blocks
-    /// </summary>
+
     [HttpGet("blocks")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationBlockDto>>>> GetBlocks()
     {
@@ -362,9 +325,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get all blocks with pagination
-    /// </summary>
     [HttpGet("blocks/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>>> GetBlocksPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -381,9 +341,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get blocks by district ID
-    /// </summary>
+
     [HttpGet("districts/{DistrictId}/blocks")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationBlockDto>>>> GetBlocksByDistrict(int DistrictId)
     {
@@ -399,9 +357,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get blocks by district ID with pagination
-    /// </summary>
+
     [HttpGet("districts/{DistrictId}/blocks/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationBlockDto>>>> GetBlocksByDistrictPaginated(int DistrictId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -418,9 +374,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get block by ID
-    /// </summary>
     [HttpGet("blocks/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> GetBlock(int id)
     {
@@ -440,9 +393,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Create new block
-    /// </summary>
+
     [HttpPost("blocks")]
     public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> CreateBlock([FromBody] CreateLocationBlockDto createDto)
     {
@@ -468,9 +419,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Update block
-    /// </summary>
     [HttpPut("blocks/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationBlockDto>>> UpdateBlock(int id, [FromBody] UpdateLocationBlockDto updateDto)
     {
@@ -496,9 +444,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete block (soft delete)
-    /// </summary>
+
     [HttpDelete("blocks/{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteBlock(int id)
     {
@@ -539,9 +485,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get all GPs with pagination
-    /// </summary>
+
     [HttpGet("gps/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>>> GetGpsPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -558,9 +502,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get GPs by block ID
-    /// </summary>
+
     [HttpGet("blocks/{BlockId}/gps")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationGpDto>>>> GetGpsByBlock(int BlockId)
     {
@@ -576,9 +518,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get GPs by block ID with pagination
-    /// </summary>
+
     [HttpGet("blocks/{BlockId}/gps/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationGpDto>>>> GetGpsByBlockPaginated(int BlockId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -595,9 +535,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get GP by ID
-    /// </summary>
+
     [HttpGet("gps/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> GetGp(int id)
     {
@@ -617,9 +555,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Create new GP
-    /// </summary>
+
     [HttpPost("gps")]
     public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> CreateGp([FromBody] CreateLocationGpDto createDto)
     {
@@ -645,9 +581,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Update GP
-    /// </summary>
     [HttpPut("gps/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationGpDto>>> UpdateGp(int id, [FromBody] UpdateLocationGpDto updateDto)
     {
@@ -673,9 +606,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete GP (soft delete)
-    /// </summary>
+
     [HttpDelete("gps/{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteGp(int id)
     {
@@ -700,9 +631,7 @@ public class LocationController : ControllerBase
 
     #region Village Endpoints
 
-    /// <summary>
-    /// Get all villages
-    /// </summary>
+
     [HttpGet("villages")]
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationVillageDto>>>> GetVillages()
     {
@@ -718,9 +647,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get all villages with pagination
-    /// </summary>
     [HttpGet("villages/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>>> GetVillagesPaginated([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -737,12 +663,8 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get villages by GP ID
-    /// </summary>
 
     [HttpGet("villages/{GpId}/gps")]
-
     public async Task<ActionResult<ApiResponseDto<IEnumerable<LocationVillageDto>>>> GetVillagesByGp(int GpId)
     {
         try
@@ -757,10 +679,6 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get villages by GP ID with pagination
-    /// </summary>
-    /// 
     [HttpGet("villages/{GpId}/gps/paginated")]
     public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>>> GetVillagesByGpPaginated(int GpId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {
@@ -777,9 +695,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get village by ID
-    /// </summary>
+
     [HttpGet("villages/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> GetVillage(int id)
     {
@@ -799,9 +715,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Create new village
-    /// </summary>
+
     [HttpPost("villages")]
     public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> CreateVillage([FromBody] CreateLocationVillageDto createDto)
     {
@@ -827,9 +741,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Update village
-    /// </summary>
+
     [HttpPut("villages/{id}")]
     public async Task<ActionResult<ApiResponseDto<LocationVillageDto>>> UpdateVillage(int id, [FromBody] UpdateLocationVillageDto updateDto)
     {
@@ -855,9 +767,7 @@ public class LocationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete village (soft delete)
-    /// </summary>
+
     [HttpDelete("villages/{id}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteVillage(int id)
     {

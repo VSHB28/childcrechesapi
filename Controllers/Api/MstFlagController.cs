@@ -204,10 +204,10 @@ public class MstFlagController : ControllerBase
     }
 
 
-    [HttpPut("values/{valueId}")]
-    public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> UpdateFlagValue(int valueId, [FromBody] UpdateFlagValueDto updateDto)
+    [HttpPut("values/{Id}")]
+    public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> UpdateFlagValue(int Id, [FromBody] UpdateFlagValueDto updateDto)
     {
-        var result = await _flagValueService.UpdateFlagValueAsync(valueId, updateDto);
+        var result = await _flagValueService.UpdateFlagValueAsync(Id, updateDto);
         return StatusCode(result.StatusCode, result);
     }
 

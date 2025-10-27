@@ -68,21 +68,22 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
             }
 
-            var result = await base.CreateAsync(createDto);
-            if (result.Success)
-            {
-                await _unitOfWork.SaveChangesAsync();
+            // Map DTO to entity
+            var newState = _mapper.Map<LocationState>(createDto);
+            
+            // Add to repository
+            await _unitOfWork.Repository<LocationState>().AddAsync(newState);
+            
+            // Handle translations - save to ML table
+            var safeTranslations = createDto.Translations ?? new List<LocationStateTranslationDto>();
+            await SaveStateTranslationsAsync(newState.StateId, safeTranslations, createDto.StateName);
 
-                // Handle translations - save to ML table
-                var newState = await _unitOfWork.Repository<LocationState>()
-                    .GetByConditionAsync(s => s.StateCode == createDto.StateCode);
-                if (newState != null)
-                {
-                    var safeTranslations = createDto.Translations ?? new List<LocationStateTranslationDto>();
-                    await SaveStateTranslationsAsync(newState.StateId, safeTranslations, createDto.StateName);
-                }
-            }
-            return result;
+            // Save all changes including translations
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationStateDto>(newState);
+            return ApiResponseDto<LocationStateDto>.SuccessResponse(resultDto, "State created successfully", 201);
         }
         catch (Exception ex)
         {
@@ -397,10 +398,12 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
 
             // Add to repository
             await _unitOfWork.Repository<LocationDistrict>().AddAsync(newDistrict);
-            await _unitOfWork.SaveChangesAsync();
 
             // Handle translations - save to ML table
             await SaveDistrictTranslationsAsync(newDistrict.DistrictId, createDto.StateId, createDto.Translations, createDto.DistrictName);
+
+            // Save all changes including translations
+            await _unitOfWork.SaveChangesAsync();
 
             // Map back to DTO
             var resultDto = _mapper.Map<LocationDistrictDto>(newDistrict);
@@ -1435,7 +1438,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationStatesMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main CreateStateAsync method
     }
 
     private async Task SaveDistrictTranslationsAsync(int DistrictId, int StateId, List<LocationDistrictTranslationDto> translations, string defaultDistrictName)
@@ -1472,7 +1475,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationDistrictsMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main method
     }
 
     private async Task SaveBlockTranslationsAsync(int BlockId, int DistrictId, int? StateId, List<LocationBlockTranslationDto> translations, string defaultBlockName)
@@ -1509,7 +1512,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationBlocksMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main method
     }
 
     private async Task SaveGpTranslationsAsync(int GpId, int BlockId, int? DistrictId, int? StateId, List<LocationGpTranslationDto> translations, string defaultGpName)
@@ -1546,7 +1549,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationGpMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main method
     }
 
     #region Village Methods
@@ -2029,7 +2032,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationVillageMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main method
     }
 
     private async Task UpdateVillageTranslationsAsync(int VillageId, List<LocationVillageTranslationDto> translations)
@@ -2051,7 +2054,7 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
             await _unitOfWork.Repository<LocationVillageMl>().AddAsync(translation);
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        // Note: SaveChangesAsync is called in the main method
     }
 
     #endregion
