@@ -88,12 +88,6 @@ public class RegistrationService : BaseService<TblPendingRegistration, Registrat
             // Create new pending registration
             var pendingRegistration = _mapper.Map<TblPendingRegistration>(registrationDto);
 
-            // Explicitly set the mobile number since AutoMapper ignores it
-            if (long.TryParse(registrationDto.PhoneNumber, out long mobileNumber))
-            {
-                pendingRegistration.MobileNumber = mobileNumber;
-            }
-
             // Hash password
             var (hash, salt) = PasswordHelper.HashPassword(registrationDto.Password);
             pendingRegistration.PasswordHash = hash;
@@ -245,8 +239,9 @@ public class RegistrationService : BaseService<TblPendingRegistration, Registrat
     {
         try
         {
+            // Get the existing pending registration using no-tracking to avoid conflicts
             var pendingRegistration = await _unitOfWork.Repository<TblPendingRegistration>()
-                .GetByConditionAsync(p => p.Email == email);
+                .GetByConditionNoTrackingAsync(p => p.Email == email);
 
             if (pendingRegistration == null)
             {

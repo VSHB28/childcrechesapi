@@ -1081,7 +1081,9 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("tblUsers");
 
-            entity.Property(e => e.UserId).HasColumnName("userId");
+            entity.Property(e => e.UserId)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("userId");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
             entity.Property(e => e.Createdby).HasColumnName("createdby");
             entity.Property(e => e.Email)

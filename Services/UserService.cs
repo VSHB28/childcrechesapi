@@ -81,12 +81,26 @@ public class UserService : BaseService<TblUser, UserDto, CreateUserDto, UpdateUs
     {
         try
         {
-            var result = await base.UpdateAsync(id, updateUserDto);
-            if (result.Success)
+            // Get the existing user using AsNoTracking to avoid tracking conflicts
+            var existingUser = await _unitOfWork.Repository<TblUser>()
+                .GetByConditionNoTrackingAsync(u => u.UserId == id);
+
+            if (existingUser == null)
             {
-                await _unitOfWork.SaveChangesAsync();
+                return ApiResponseDto<UserDto>.ErrorResponse("User not found", 404);
             }
-            return result;
+
+            // Map the DTO properties to the existing entity
+            _mapper.Map(updateUserDto, existingUser);
+
+            // Preserve audit fields
+            existingUser.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            _unitOfWork.Repository<TblUser>().Update(existingUser);
+            await _unitOfWork.SaveChangesAsync();
+
+            var userDto = _mapper.Map<UserDto>(existingUser);
+            return ApiResponseDto<UserDto>.SuccessResponse(userDto, "User updated successfully");
         }
         catch (Exception ex)
         {
