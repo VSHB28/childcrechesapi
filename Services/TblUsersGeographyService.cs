@@ -83,12 +83,28 @@ public class TblUsersGeographyService : BaseService<TblUsersGeography, TblUsersG
 
     public override async Task<ApiResponseDto<bool>> DeleteAsync(int id)
     {
-        var result = await base.DeleteAsync(id);
-        if (result.Success)
+        try
         {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<bool>.ErrorResponse("Mapping not found", 404);
+            }
+
+            entity.IsActive = false;
+            entity.UpdatedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+            entity.UpdatedBy = null;
+
+            _repository.Update(entity);
             await _unitOfWork.SaveChangesAsync();
+
+            return ApiResponseDto<bool>.SuccessResponse(true, "Mapping deactivated successfully");
         }
-        return result;
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error soft-deleting mapping {Id}", id);
+            return ApiResponseDto<bool>.ErrorResponse("Failed to deactivate mapping");
+        }
     }
 
     public async Task<ApiResponseDto<IEnumerable<TblUsersGeographyDto>>> GetActiveMappingsAsync()
