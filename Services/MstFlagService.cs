@@ -244,4 +244,139 @@ public class MstFlagService : BaseService<Mstflag, MstFlagDto, CreateMstFlagDto,
             return ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>.ErrorResponse("Failed to retrieve paginated flags with values");
         }
     }
+
+    public async Task<ApiResponseDto<MstFlagWithValuesDto>> CreateFlagWithValuesAsync(CreateMstFlagWithValuesDto createDto)
+    {
+        try
+        {
+            // Create flag entity
+            var flag = new Mstflag
+            {
+                FlagName = createDto.FlagName,
+                Description = createDto.Description,
+                IsActive = createDto.IsActive,
+                CreatedAt = DateTime.Now,
+                CreatedBy = null,
+            };
+
+            // Map and attach values
+            foreach (var valDto in createDto.FlagValues)
+            {
+                var value = new FlagValue
+                {
+                    ValueId = valDto.ValueId,
+                    Value = valDto.Value,
+                    Sequence = valDto.Sequence,
+                    Icon = valDto.Icon,
+                    LanguageId = valDto.Languageid,
+                    IsDeleted = false,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = null
+                };
+                flag.FlagValues.Add(value);
+            }
+
+            await _unitOfWork.Repository<Mstflag>().AddAsync(flag);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Reload with values to ensure IDs
+            var created = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.Id == flag.Id, q => q.Include(f => f.FlagValues.Where(v => !v.IsDeleted)));
+
+            var dto = _mapper.Map<MstFlagWithValuesDto>(created);
+            return ApiResponseDto<MstFlagWithValuesDto>.SuccessResponse(dto, "Flag with values created successfully", 201);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating flag with values");
+            return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Failed to create flag with values");
+        }
+    }
+
+    public async Task<ApiResponseDto<MstFlagWithValuesDto>> UpdateFlagWithValuesAsync(int id, UpdateMstFlagWithValuesDto updateDto)
+    {
+        try
+        {
+            var flag = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.Id == id, q => q.Include(f => f.FlagValues));
+
+            if (flag == null)
+                return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Flag not found", 404);
+
+            // Update flag fields
+            if (updateDto.FlagName != null) flag.FlagName = updateDto.FlagName;
+            if (updateDto.Description != null) flag.Description = updateDto.Description;
+            if (updateDto.IsActive.HasValue) flag.IsActive = updateDto.IsActive.Value;
+            flag.UpdatedAt = DateTime.Now;
+            flag.UpdatedBy = null;
+
+            // Update values if provided: replace all existing with provided set
+            if (updateDto.FlagValues != null)
+            {
+                if (flag.FlagValues.Any())
+                {
+                    _unitOfWork.Repository<FlagValue>().DeleteRange(flag.FlagValues);
+                    flag.FlagValues.Clear();
+                }
+
+                foreach (var vDto in updateDto.FlagValues)
+                {
+                    var newVal = new FlagValue
+                    {
+                        ValueId = 0, // default if not provided in Update DTO
+                        Value = vDto.Value ?? string.Empty,
+                        FlagId = flag.Id,
+                        Sequence = vDto.Sequence,
+                        Icon = vDto.Icon,
+                        LanguageId = vDto.Languageid,
+                        IsDeleted = vDto.IsDeleted ?? false,
+                        CreatedAt = DateTime.Now,
+                        CreatedBy = null
+                    };
+                    flag.FlagValues.Add(newVal);
+                }
+            }
+
+            _unitOfWork.Repository<Mstflag>().Update(flag);
+            await _unitOfWork.SaveChangesAsync();
+
+            var updated = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.Id == id, q => q.Include(f => f.FlagValues.Where(v => !v.IsDeleted)));
+
+            var dto = _mapper.Map<MstFlagWithValuesDto>(updated);
+            return ApiResponseDto<MstFlagWithValuesDto>.SuccessResponse(dto, "Flag with values updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating flag with values {Id}", id);
+            return ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Failed to update flag with values");
+        }
+    }
+
+    public async Task<ApiResponseDto<bool>> DeleteFlagWithValuesAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<Mstflag>()
+                .GetByConditionAsync(f => f.Id == id, q => q.Include(f => f.FlagValues));
+
+            if (entity == null)
+                return ApiResponseDto<bool>.ErrorResponse("Flag not found", 404);
+
+            if (entity.FlagValues.Any())
+            {
+                _unitOfWork.Repository<FlagValue>().DeleteRange(entity.FlagValues);
+            }
+
+            _unitOfWork.Repository<Mstflag>().Delete(entity);
+            await _unitOfWork.SaveChangesAsync();
+
+            return ApiResponseDto<bool>.SuccessResponse(true, "Flag with values deleted successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting flag with values {Id}", id);
+            return ApiResponseDto<bool>.ErrorResponse("Failed to delete flag with values");
+        }
+    }
 }

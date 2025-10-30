@@ -16,4 +16,7 @@ public interface IMstFlagService
     Task<ApiResponseDto<MstFlagWithValuesDto>> GetFlagWithValuesByNameAsync(string flagName);
     Task<ApiResponseDto<IEnumerable<MstFlagWithValuesDto>>> GetAllFlagsWithValuesAsync();
     Task<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>> GetAllFlagsWithValuesPaginatedAsync(PaginationDto pagination);
+    Task<ApiResponseDto<MstFlagWithValuesDto>> CreateFlagWithValuesAsync(CreateMstFlagWithValuesDto createDto);
+    Task<ApiResponseDto<MstFlagWithValuesDto>> UpdateFlagWithValuesAsync(int id, UpdateMstFlagWithValuesDto updateDto);
+    Task<ApiResponseDto<bool>> DeleteFlagWithValuesAsync(int id);
 }

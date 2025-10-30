@@ -132,23 +132,26 @@ public class MstFlagController : ControllerBase
 
 
     [HttpPost("with-values")]
-    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> CreateFlagWithValues([FromBody] CreateMstFlagWithValuesDto createDto)
+    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> CreateFlagWithValues([FromBody] CreateMstFlagWithValuesDto createDto)
     {
-        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Create flag with values not implemented in simplified service", 501));
+        var result = await _mstFlagService.CreateFlagWithValuesAsync(createDto);
+        return StatusCode(result.StatusCode, result);
     }
 
 
     [HttpPut("{flagId}/with-values")]
-    public ActionResult<ApiResponseDto<MstFlagWithValuesDto>> UpdateFlagWithValues(int flagId, [FromBody] UpdateMstFlagWithValuesDto updateDto)
+    public async Task<ActionResult<ApiResponseDto<MstFlagWithValuesDto>>> UpdateFlagWithValues(int flagId, [FromBody] UpdateMstFlagWithValuesDto updateDto)
     {
-        return StatusCode(501, ApiResponseDto<MstFlagWithValuesDto>.ErrorResponse("Update flag with values not implemented in simplified service", 501));
+        var result = await _mstFlagService.UpdateFlagWithValuesAsync(flagId, updateDto);
+        return StatusCode(result.StatusCode, result);
     }
 
 
     [HttpDelete("{flagId}/with-values")]
-    public ActionResult<ApiResponseDto<bool>> DeleteFlagWithValues(int flagId)
+    public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlagWithValues(int flagId)
     {
-        return StatusCode(501, ApiResponseDto<bool>.ErrorResponse("Delete flag with values not implemented in simplified service", 501));
+        var result = await _mstFlagService.DeleteFlagWithValuesAsync(flagId);
+        return StatusCode(result.StatusCode, result);
     }
 
     #endregion
