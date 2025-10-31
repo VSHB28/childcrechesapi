@@ -1,37 +1,47 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblNutritionTrackingDaily
+[Table("tblNutritionTrackingDaily")]
+[Index("childId", Name = "IX_tblNutritionTrackingDaily_childId")]
+public partial class tblNutritionTrackingDaily
 {
-    public int MonitoringId { get; set; }
+    [Key]
+    public int monitoringId { get; set; }
 
-    public string? ChildId { get; set; }
+    [StringLength(50)]
+    public string? childId { get; set; }
 
-    public DateOnly? Date { get; set; }
+    public DateOnly? date { get; set; }
 
-    public int? MorningDietId { get; set; }
+    public int? morningDietId { get; set; }
 
-    public int? MorningExtraDietId { get; set; }
+    public int? morningExtraDietId { get; set; }
 
-    public int? AfternoonDietId { get; set; }
+    public int? afternoonDietId { get; set; }
 
-    public int? AfternoonExtraDietId { get; set; }
+    public int? afternoonExtraDietId { get; set; }
 
-    public int? EveningDietId { get; set; }
+    public int? eveningDietId { get; set; }
 
-    public int? EveningExtraDietId { get; set; }
+    public int? eveningExtraDietId { get; set; }
 
-    public DateOnly? CreatedDate { get; set; }
+    public DateOnly? createdDate { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string? CentreStatus { get; set; }
+    [StringLength(20)]
+    public string? centreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
+    [ForeignKey("childId")]
+    [InverseProperty("tblNutritionTrackingDailies")]
+    public virtual childRegistrationAdmission? child { get; set; }
 }

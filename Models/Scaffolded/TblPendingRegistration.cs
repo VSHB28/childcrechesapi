@@ -1,25 +1,35 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblPendingRegistration
+[Table("tblPendingRegistration")]
+public partial class tblPendingRegistration
 {
-    public int PendingRegistrationId { get; set; }
+    [Key]
+    public int pendingRegistrationId { get; set; }
 
-    public string UserName { get; set; } = null!;
+    [StringLength(100)]
+    public string userName { get; set; } = null!;
 
-    public string Email { get; set; } = null!;
+    [StringLength(255)]
+    public string email { get; set; } = null!;
 
-    public long? MobileNumber { get; set; }
+    public long? mobileNumber { get; set; }
 
-    public string PasswordHash { get; set; } = null!;
+    [StringLength(255)]
+    public string passwordHash { get; set; } = null!;
 
-    public string? Salt { get; set; }
+    [StringLength(255)]
+    public string? salt { get; set; }
 
-    public int? OtpEmail { get; set; }
+    public int? otpEmail { get; set; }
 
-    public int? OtpMobile { get; set; }
+    public int? otpMobile { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+    [Column(TypeName = "timestamp without time zone")]
+    public DateTime createdAt { get; set; }
 }

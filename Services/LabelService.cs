@@ -20,7 +20,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
 
     public async Task<ApiResponseDto<IEnumerable<TbllabelDto>>> GetAllAsync()
     {
-        return await base.GetAllAsync(q => q.Include(l => l.LabelMaster));
+        return await base.GetAllAsync();
     }
 
     public async Task<ApiResponseDto<IEnumerable<TbllabelDto>>> GetLabelsByMasterAsync(int masterId)
@@ -34,7 +34,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             if (!masterExists)
                 return ApiResponseDto<IEnumerable<TbllabelDto>>.ErrorResponse("Label master not found", 404);
 
-            return await FindAsync(l => l.LabelMasterId == masterId, q => q.Include(l => l.LabelMaster));
+            return await FindAsync(l => l.LabelMasterId == masterId);
         }
         catch (Exception ex)
         {
@@ -45,7 +45,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
 
     public async Task<ApiResponseDto<TbllabelDto>> GetLabelByIdAsync(int id)
     {
-        return await GetByIdAsync(id, q => q.Include(l => l.LabelMaster));
+        return await GetByIdAsync(id);
     }
 
     public async Task<ApiResponseDto<TbllabelDto>> CreateLabelAsync(CreateTbllabelDto createDto)
@@ -85,7 +85,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             
             // Reload with navigation properties
             var createdLabel = await _unitOfWork.Repository<Tbllabel>()
-                .GetByIdWithIncludeAsync(label.Id, q => q.Include(l => l.LabelMaster));
+                .GetByIdAsync(label.Id);
 
             if (createdLabel == null)
             {
@@ -128,7 +128,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
 
             // Reload with navigation properties
             var updatedLabel = await _unitOfWork.Repository<Tbllabel>()
-                .GetByIdWithIncludeAsync(id, q => q.Include(l => l.LabelMaster));
+                .GetByIdAsync(id);
 
             if (updatedLabel == null)
             {

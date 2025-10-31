@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using ChildCreches.Models;
 using Microsoft.EntityFrameworkCore;
-using ChildCreches.Models;
 
 namespace ChildCreches.Data;
 
@@ -148,19 +146,17 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.CreatedDate).HasColumnName("createdDate");
             entity.Property(e => e.DistrictId).HasColumnName("districtId");
             entity.Property(e => e.GpId).HasColumnName("gpId");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(false)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Isdeleted)
+                .HasDefaultValue(false)
+                .HasColumnName("isdeleted");
             entity.Property(e => e.LastUpdatedDate).HasColumnName("lastUpdatedDate");
             entity.Property(e => e.PartnerId).HasColumnName("partnerId");
             entity.Property(e => e.StateId).HasColumnName("stateId");
             entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
             entity.Property(e => e.VillageId).HasColumnName("villageId");
-            entity.Property(e => e.IsActive)
-                .IsRequired()
-                .HasDefaultValue(false)
-                .HasColumnName("isactive");
-            entity.Property(e => e.IsDeleted)
-                .IsRequired()
-                .HasDefaultValue(false)
-                .HasColumnName("isdeleted");
 
             entity.HasOne(d => d.Partner).WithMany(p => p.CenterStructures)
                 .HasForeignKey(d => d.PartnerId)
@@ -335,18 +331,26 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<FlagValue>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("FlagValues_pkey");
+            entity.HasKey(e => e.Id).HasName("flagvalues_pk");
 
             entity.ToTable("FlagValues");
-
-            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn().HasColumnName("Id");
+            entity.Property(e => e.ValueId).HasColumnName("ValueId");
+            entity.Property(e => e.Value).HasMaxLength(500).HasColumnName("Value");
+            entity.Property(e => e.FlagId).HasColumnName("FlagId");
+            entity.Property(e => e.Sequence).HasColumnName("Sequence");
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false).HasColumnName("IsDeleted");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
-                .HasColumnType("timestamp without time zone");
-            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("CreatedAt");
+            entity.Property(e => e.UpdatedAt)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("UpdatedAt");
+            entity.Property(e => e.CreatedBy).HasColumnName("CreatedBy");
+            entity.Property(e => e.UpdatedBy).HasColumnName("UpdatedBy");
+            entity.Property(e => e.Icon).HasColumnName("Icon");
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
-            entity.Property(e => e.UpdatedAt).HasColumnType("timestamp without time zone");
-            entity.Property(e => e.Value).HasMaxLength(500);
 
             entity.HasOne(d => d.Flag).WithMany(p => p.FlagValues)
                 .HasForeignKey(d => d.FlagId)
@@ -471,7 +475,6 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("locationStates");
 
-            entity.Property(e => e.StateId).UseIdentityAlwaysColumn();
             entity.Property(e => e.StateCode).HasMaxLength(50);
             entity.Property(e => e.StateName).HasMaxLength(50);
         });
@@ -484,7 +487,6 @@ public partial class ApplicationDbContext : DbContext
 
             entity.HasIndex(e => e.StateId, "IX_locationStates_ML_StateId");
 
-            entity.Property(e => e.StateTranslationId).UseIdentityAlwaysColumn();
             entity.Property(e => e.StateName).HasMaxLength(50);
 
             entity.HasOne(d => d.State).WithMany(p => p.LocationStatesMls)
@@ -542,8 +544,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("mstMenus");
 
-            entity.Property(e => e.MenuId)
-                .HasColumnName("menu_id");
+            entity.Property(e => e.MenuId).HasColumnName("menu_id");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
             entity.Property(e => e.Createdby)
                 .HasPrecision(18)
@@ -1139,69 +1140,38 @@ public partial class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<TblUsersGeography>(entity =>
         {
-            entity.HasKey(e => e.MappingId);
+            entity.HasKey(e => e.MappingId).HasName("tblUsersGeography_pkey");
 
             entity.ToTable("tblUsersGeography");
 
-            entity.HasIndex(e => e.BlockId, "IX_tblUsersGeography_blockId");
+            entity.Property(e => e.MappingId).UseIdentityAlwaysColumn();
 
-            entity.HasIndex(e => e.CenterId, "IX_tblUsersGeography_centerId");
-
-            entity.HasIndex(e => e.GpId, "IX_tblUsersGeography_gpId");
-
-            entity.HasIndex(e => e.StateId, "IX_tblUsersGeography_stateId");
-
-            entity.HasIndex(e => e.VillageId, "IX_tblUsersGeography_villageId");
-
-            entity.Property(e => e.MappingId).ValueGeneratedOnAdd();
-            entity.Property(e => e.BlockId).HasColumnName("BlockId");
-            entity.Property(e => e.CenterId).HasColumnName("CenterId");
-            entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");
-            entity.Property(e => e.CreatedBy).HasColumnName("CreatedBy");
-            entity.Property(e => e.DistrictId).HasColumnName("DistrictId");
-            entity.Property(e => e.GpId).HasColumnName("GpId");
-            entity.Property(e => e.IsActive).HasColumnName("IsActive");
-            entity.Property(e => e.StateId).HasColumnName("StateId");
-            entity.Property(e => e.UpdatedAt).HasColumnName("UpdatedAt");
-            entity.Property(e => e.UpdatedBy).HasColumnName("UpdatedBy");
-            entity.Property(e => e.UserId).HasColumnName("UserId");
-            entity.Property(e => e.VillageId).HasColumnName("VillageId");
-
-            // Foreign key relationships
-            entity.HasOne(d => d.User).WithMany()
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_UserId");
-
-            entity.HasOne(d => d.State).WithMany()
-                .HasForeignKey(d => d.StateId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_StateId");
-
-            entity.HasOne(d => d.District).WithMany()
-                .HasForeignKey(d => d.DistrictId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_DistrictId");
-
-            entity.HasOne(d => d.Block).WithMany()
+            entity.HasOne(d => d.Block).WithMany(p => p.TblUsersGeographies)
                 .HasForeignKey(d => d.BlockId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_BlockId");
+                .HasConstraintName("tblusersgeography_locationblocks_fk");
 
-            entity.HasOne(d => d.Gp).WithMany()
-                .HasForeignKey(d => d.GpId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_GpId");
-
-            entity.HasOne(d => d.Village).WithMany()
-                .HasForeignKey(d => d.VillageId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_VillageId");
-
-            entity.HasOne(d => d.Center).WithMany()
+            entity.HasOne(d => d.Center).WithMany(p => p.TblUsersGeographies)
                 .HasForeignKey(d => d.CenterId)
-                .OnDelete(DeleteBehavior.SetNull)
-                .HasConstraintName("FK_tblUsersGeography_CenterId");
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("tblusersgeography_centerstructure_fk");
+
+            entity.HasOne(d => d.District).WithMany(p => p.TblUsersGeographies)
+                .HasForeignKey(d => d.DistrictId)
+                .HasConstraintName("tblusersgeography_locationdistricts_fk");
+
+            entity.HasOne(d => d.Gp).WithMany(p => p.TblUsersGeographies)
+                .HasForeignKey(d => d.GpId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("tblusersgeography_locationgp_fk");
+
+            entity.HasOne(d => d.State).WithMany(p => p.TblUsersGeographies)
+                .HasForeignKey(d => d.StateId)
+                .HasConstraintName("tblusersgeography_locationstates_fk");
+
+            entity.HasOne(d => d.Village).WithMany(p => p.TblUsersGeographies)
+                .HasForeignKey(d => d.VillageId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("tblusersgeography_locationvillage_fk");
         });
 
         modelBuilder.Entity<Tbllabel>(entity =>
@@ -1210,17 +1180,15 @@ public partial class ApplicationDbContext : DbContext
 
             entity.ToTable("tbllabel");
 
-            entity.Property(e => e.Id).HasDefaultValueSql("nextval('tbllabel_id_seq'::regclass)");
-            entity.Property(e => e.IsActive).HasDefaultValue(true);
-            entity.Property(e => e.LabelMasterId).HasColumnName("labelmasterid");
-            entity.Property(e => e.LabelValue).HasColumnName("labelValue");
-            entity.Property(e => e.LanguageId).HasColumnName("languageId");
-            entity.Property(e => e.LblKey).HasColumnName("lblKey");
-
-            entity.HasOne(d => d.LabelMaster).WithMany(p => p.Tbllabels)
-                .HasForeignKey(d => d.LabelMasterId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("tbllabel_tbllabelmaster_fk");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Icon).HasColumnName("icon");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Labelmasterid).HasColumnName("labelmasterid");
+            entity.Property(e => e.Labelvalue).HasColumnName("labelvalue");
+            entity.Property(e => e.Languageid).HasColumnName("languageid");
+            entity.Property(e => e.Lblkey).HasColumnName("lblkey");
         });
 
         modelBuilder.Entity<TbllabelMaster>(entity =>
@@ -1233,7 +1201,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.LabelMasterId)
                 .UseIdentityAlwaysColumn()
-                .HasColumnName("labelmasterid");
+                .HasColumnName("labelMasterId");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.LblText).HasColumnName("lblText");

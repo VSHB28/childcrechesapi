@@ -1,18 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class LocationVillage
+[Table("locationVillage")]
+[Index("GpId", Name = "IX_locationVillage_GpId")]
+public partial class locationVillage
 {
+    [Key]
     public int VillageId { get; set; }
 
     public int? GpId { get; set; }
 
+    [StringLength(50)]
     public string? VillageName { get; set; }
 
+    [StringLength(50)]
     public string? VillageCode { get; set; }
 
+    [StringLength(50)]
     public string? PinCode { get; set; }
 
     public bool? IsActive { get; set; }
@@ -25,9 +34,13 @@ public partial class LocationVillage
 
     public int? BlockId { get; set; }
 
-    public virtual LocationGp? Gp { get; set; }
+    [ForeignKey("GpId")]
+    [InverseProperty("locationVillages")]
+    public virtual locationGP? Gp { get; set; }
 
-    public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();
+    [InverseProperty("Village")]
+    public virtual ICollection<locationVillage_ML> locationVillage_MLs { get; set; } = new List<locationVillage_ML>();
 
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+    [InverseProperty("Village")]
+    public virtual ICollection<tblUsersGeography> tblUsersGeographies { get; set; } = new List<tblUsersGeography>();
 }

@@ -1,21 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblChildCategory
+public partial class tblChildCategory
 {
-    public int CategoriesId { get; set; }
+    [Key]
+    public int categoriesId { get; set; }
 
-    public int? Categories { get; set; }
+    public int? categories { get; set; }
 
-    public DateOnly? Description { get; set; }
+    public DateOnly? description { get; set; }
 
-    public bool? AgeFrom { get; set; }
+    public bool? ageFrom { get; set; }
 
-    public bool? AgeTo { get; set; }
+    public bool? ageTo { get; set; }
 
-    public virtual ICollection<TblChildTransfer> TblChildTransferCurrentCategoryNavigations { get; set; } = new List<TblChildTransfer>();
+    [InverseProperty("currentCategoryNavigation")]
+    public virtual ICollection<tblChildTransfer> tblChildTransfercurrentCategoryNavigations { get; set; } = new List<tblChildTransfer>();
 
-    public virtual ICollection<TblChildTransfer> TblChildTransferNewCategoryNavigations { get; set; } = new List<TblChildTransfer>();
+    [InverseProperty("newCategoryNavigation")]
+    public virtual ICollection<tblChildTransfer> tblChildTransfernewCategoryNavigations { get; set; } = new List<tblChildTransfer>();
 }

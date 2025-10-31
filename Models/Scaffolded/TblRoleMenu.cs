@@ -1,33 +1,45 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblRoleMenu
+[Index("menuId", Name = "IX_tblRoleMenus_menuId")]
+[Index("roleId", Name = "IX_tblRoleMenus_roleId")]
+public partial class tblRoleMenu
 {
-    public int RoleMenuId { get; set; }
+    [Key]
+    public int roleMenuId { get; set; }
 
-    public int? RoleId { get; set; }
+    public int? roleId { get; set; }
 
-    public int? MenuId { get; set; }
+    public int? menuId { get; set; }
 
-    public bool? CanView { get; set; }
+    public bool? canView { get; set; }
 
-    public bool? CanCreate { get; set; }
+    public bool? canCreate { get; set; }
 
-    public bool? CanEdit { get; set; }
+    public bool? canEdit { get; set; }
 
-    public bool? CanDelete { get; set; }
+    public bool? canDelete { get; set; }
 
-    public DateOnly? CreatedAt { get; set; }
+    public DateOnly? createdAt { get; set; }
 
-    public decimal? Createdby { get; set; }
+    [Precision(18, 0)]
+    public decimal? createdby { get; set; }
 
-    public DateOnly? UpdatedAt { get; set; }
+    public DateOnly? updatedAt { get; set; }
 
-    public decimal? UpdatedBy { get; set; }
+    [Precision(18, 0)]
+    public decimal? updatedBy { get; set; }
 
-    public virtual MstMenu? Menu { get; set; }
+    [ForeignKey("menuId")]
+    [InverseProperty("tblRoleMenus")]
+    public virtual mstMenu? menu { get; set; }
 
-    public virtual MstRole? Role { get; set; }
+    [ForeignKey("roleId")]
+    [InverseProperty("tblRoleMenus")]
+    public virtual mstRole? role { get; set; }
 }

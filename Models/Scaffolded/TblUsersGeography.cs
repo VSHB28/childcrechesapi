@@ -1,10 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblUsersGeography
+[Table("tblUsersGeography")]
+public partial class tblUsersGeography
 {
+    [Key]
     public int MappingId { get; set; }
 
     public int? UserId { get; set; }
@@ -31,17 +36,27 @@ public partial class TblUsersGeography
 
     public int? UpdatedBy { get; set; }
 
-    public virtual LocationBlock? Block { get; set; }
+    [ForeignKey("BlockId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual locationBlock? Block { get; set; }
 
-    public virtual CenterStructure Center { get; set; } = null!;
+    [ForeignKey("CenterId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual centerStructure Center { get; set; } = null!;
 
-    public virtual LocationDistrict? District { get; set; }
+    [ForeignKey("DistrictId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual locationDistrict? District { get; set; }
 
-    public virtual LocationGp Gp { get; set; } = null!;
+    [ForeignKey("GpId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual locationGP Gp { get; set; } = null!;
 
-    public virtual LocationState? State { get; set; }
+    [ForeignKey("StateId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual locationState? State { get; set; }
 
-    public virtual TblUser? User { get; set; }
-
-    public virtual LocationVillage Village { get; set; } = null!;
+    [ForeignKey("VillageId")]
+    [InverseProperty("tblUsersGeographies")]
+    public virtual locationVillage Village { get; set; } = null!;
 }

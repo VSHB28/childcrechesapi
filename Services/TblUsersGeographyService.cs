@@ -242,7 +242,6 @@ public class TblUsersGeographyService : BaseService<TblUsersGeography, TblUsersG
     /// Helper method to include navigation properties
     /// </summary>
     private static Func<IQueryable<TblUsersGeography>, IIncludableQueryable<TblUsersGeography, object?>> IncludeNavigationProperties => query => query
-        .Include(m => m.User)
         .Include(m => m.State)
         .Include(m => m.District)
         .Include(m => m.Block)

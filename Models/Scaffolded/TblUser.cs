@@ -1,61 +1,71 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblUser
+public partial class tblUser
 {
-    public int UserId { get; set; }
+    [Key]
+    public int userId { get; set; }
 
-    public int? PatnerId { get; set; }
+    public int? patnerId { get; set; }
 
-    public int? RoleId { get; set; }
+    public int? roleId { get; set; }
 
-    public string? UserName { get; set; }
+    [StringLength(100)]
+    public string? userName { get; set; }
 
-    public string? Email { get; set; }
+    [StringLength(100)]
+    public string? email { get; set; }
 
-    public bool? IsEmailVerified { get; set; }
+    public bool? isEmailVerified { get; set; }
 
-    public string? MobileNumber { get; set; }
+    [StringLength(15)]
+    public string? mobileNumber { get; set; }
 
-    public bool? IsMobileVerfied { get; set; }
+    public bool? isMobileVerfied { get; set; }
 
-    public int? OtpEmail { get; set; }
+    public int? otpEmail { get; set; }
 
-    public int? OtpMobile { get; set; }
+    public int? otpMobile { get; set; }
 
-    public string? PasswordHash { get; set; }
+    [StringLength(255)]
+    public string? passwordHash { get; set; }
 
-    public string? Salt { get; set; }
+    [StringLength(255)]
+    public string? salt { get; set; }
 
-    public bool? IsActive { get; set; }
+    public bool? isActive { get; set; }
 
-    public bool? IsOtpUsed { get; set; }
+    public bool? isOtpUsed { get; set; }
 
-    public bool? Isloggedin { get; set; }
+    public bool? isloggedin { get; set; }
 
-    public DateOnly? PasswordResetDate { get; set; }
+    public DateOnly? passwordResetDate { get; set; }
 
-    public DateTime? LastLogInDate { get; set; }
+    [Column(TypeName = "timestamp without time zone")]
+    public DateTime? lastLogInDate { get; set; }
 
-    public int? NumberOflogin { get; set; }
+    public int? numberOflogin { get; set; }
 
-    public int? WrongloginAttempts { get; set; }
+    public int? wrongloginAttempts { get; set; }
 
-    public DateOnly? CreatedAt { get; set; }
+    public DateOnly? createdAt { get; set; }
 
-    public int? Createdby { get; set; }
+    public int? createdby { get; set; }
 
-    public DateOnly? UpdatedAt { get; set; }
+    public DateOnly? updatedAt { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string? Refreshtoken { get; set; }
+    [StringLength(250)]
+    public string? refreshtoken { get; set; }
 
-    public DateTime? Tokenexpirydate { get; set; }
+    [Column(TypeName = "timestamp without time zone")]
+    public DateTime? tokenexpirydate { get; set; }
 
-    public bool? Isrevoked { get; set; }
-
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+    public bool? isrevoked { get; set; }
 }

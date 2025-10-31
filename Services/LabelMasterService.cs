@@ -22,24 +22,31 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
     {
         try
         {
-            var entities = await _unitOfWork.Repository<TbllabelMaster>()
-                .GetAllWithIncludeAsync(q => q.Include(m => m.Tbllabels));
-            
-            var dtos = _mapper.Map<IEnumerable<TbllabelMasterDto>>(entities);
-            return ApiResponseDto<IEnumerable<TbllabelMasterDto>>.SuccessResponse(dtos);
+            var masters = await _unitOfWork.Repository<TbllabelMaster>().GetAllAsync();
+            var result = new List<TbllabelMasterDto>();
+
+            foreach (var m in masters)
+            {
+                var labels = await _unitOfWork.Repository<Tbllabel>()
+                    .FindAsync(l => l.Labelmasterid == m.LabelMasterId);
+                var labelDtos = _mapper.Map<IEnumerable<TbllabelDto>>(labels);
+
+                result.Add(new TbllabelMasterDto(
+                    m.LabelMasterId,
+                    m.LblKey,
+                    m.LblText,
+                    m.Icon,
+                    m.ScreenId,
+                    m.IsActive,
+                    labelDtos
+                ));
+            }
+
+            return ApiResponseDto<IEnumerable<TbllabelMasterDto>>.SuccessResponse(result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving label masters: {Message}", ex.Message);
-            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
-            
-            var innerEx = ex.InnerException;
-            if (innerEx != null)
-            {
-                _logger.LogError("Inner exception: {InnerMessage}", innerEx.Message);
-                _logger.LogError("Inner stack trace: {InnerStackTrace}", innerEx.StackTrace);
-            }
-            
             return ApiResponseDto<IEnumerable<TbllabelMasterDto>>.ErrorResponse(
                 $"Error retrieving label masters: {ex.InnerException?.Message ?? ex.Message}", 500);
         }
@@ -47,7 +54,31 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
 
     public async Task<ApiResponseDto<TbllabelMasterDto>> GetMasterByIdAsync(int id)
     {
-        return await GetByIdAsync(id, q => q.Include(m => m.Tbllabels));
+        try
+        {
+            var master = await _unitOfWork.Repository<TbllabelMaster>().GetByIdAsync(id);
+            if (master == null) return ApiResponseDto<TbllabelMasterDto>.ErrorResponse("Label master not found", 404);
+
+            var labels = await _unitOfWork.Repository<Tbllabel>()
+                .FindAsync(l => l.Labelmasterid == master.LabelMasterId);
+            var labelDtos = _mapper.Map<IEnumerable<TbllabelDto>>(labels);
+
+            var dto = new TbllabelMasterDto(
+                master.LabelMasterId,
+                master.LblKey,
+                master.LblText,
+                master.Icon,
+                master.ScreenId,
+                master.IsActive,
+                labelDtos
+            );
+            return ApiResponseDto<TbllabelMasterDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving label master {Id}", id);
+            return ApiResponseDto<TbllabelMasterDto>.ErrorResponse("Error retrieving label master", 500);
+        }
     }
 
     public async Task<ApiResponseDto<TbllabelMasterDto>> CreateMasterAsync(CreateTbllabelMasterDto createDto)
@@ -60,15 +91,15 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
             await _unitOfWork.SaveChangesAsync();
 
             // Reload with navigation properties
-            var createdEntity = await _unitOfWork.Repository<TbllabelMaster>()
-                .GetByIdWithIncludeAsync(entity.LabelMasterId, q => q.Include(m => m.Tbllabels));
-
-            if (createdEntity == null)
+            var created = await _unitOfWork.Repository<TbllabelMaster>().GetByIdAsync(entity.LabelMasterId);
+            if (created == null)
             {
                 return ApiResponseDto<TbllabelMasterDto>.ErrorResponse("Failed to retrieve created label master", 500);
             }
 
-            var result = _mapper.Map<TbllabelMasterDto>(createdEntity);
+            var labels = await _unitOfWork.Repository<Tbllabel>().FindAsync(l => l.Labelmasterid == created.LabelMasterId);
+            var labelDtos = _mapper.Map<IEnumerable<TbllabelDto>>(labels);
+            var result = new TbllabelMasterDto(created.LabelMasterId, created.LblKey, created.LblText, created.Icon, created.ScreenId, created.IsActive, labelDtos);
             return ApiResponseDto<TbllabelMasterDto>.SuccessResponse(result, "Label master created successfully", 201);
         }
         catch (Exception ex)
@@ -93,15 +124,14 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
             await _unitOfWork.SaveChangesAsync();
 
             // Reload with navigation properties
-            var updatedEntity = await _unitOfWork.Repository<TbllabelMaster>()
-                .GetByIdWithIncludeAsync(id, q => q.Include(m => m.Tbllabels));
-
+            var updatedEntity = await _unitOfWork.Repository<TbllabelMaster>().GetByIdAsync(id);
             if (updatedEntity == null)
             {
                 return ApiResponseDto<TbllabelMasterDto>.ErrorResponse("Failed to retrieve updated label master", 500);
             }
-
-            var result = _mapper.Map<TbllabelMasterDto>(updatedEntity);
+            var labels = await _unitOfWork.Repository<Tbllabel>().FindAsync(l => l.Labelmasterid == updatedEntity.LabelMasterId);
+            var labelDtos = _mapper.Map<IEnumerable<TbllabelDto>>(labels);
+            var result = new TbllabelMasterDto(updatedEntity.LabelMasterId, updatedEntity.LblKey, updatedEntity.LblText, updatedEntity.Icon, updatedEntity.ScreenId, updatedEntity.IsActive, labelDtos);
             return ApiResponseDto<TbllabelMasterDto>.SuccessResponse(result, "Label master updated successfully");
         }
         catch (Exception ex)
@@ -116,16 +146,14 @@ public class LabelMasterService : BaseService<TbllabelMaster, TbllabelMasterDto,
         try
         {
             var entity = await _unitOfWork.Repository<TbllabelMaster>()
-                .GetByConditionAsync(m => m.LabelMasterId == id, q => q.Include(m => m.Tbllabels));
+                .GetByConditionAsync(m => m.LabelMasterId == id);
 
             if (entity == null)
                 return ApiResponseDto<bool>.ErrorResponse("Label master not found", 404);
 
-            // Delete associated labels first (cascade delete)
-            if (entity.Tbllabels.Any())
-            {
-                _unitOfWork.Repository<Tbllabel>().DeleteRange(entity.Tbllabels);
-            }
+            // Delete associated labels first (manual cascade)
+            var labels = await _unitOfWork.Repository<Tbllabel>().FindAsync(l => l.Labelmasterid == entity.LabelMasterId);
+            if (labels.Any()) _unitOfWork.Repository<Tbllabel>().DeleteRange(labels);
 
             _unitOfWork.Repository<TbllabelMaster>().Delete(entity);
             await _unitOfWork.SaveChangesAsync();

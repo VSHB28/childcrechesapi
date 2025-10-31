@@ -1,30 +1,40 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblHouseholdRegistration
+[Table("tblHouseholdRegistration")]
+public partial class tblHouseholdRegistration
 {
+    [Key]
     public int HouseholdId { get; set; }
 
+    [StringLength(100)]
     public string RespondentName { get; set; } = null!;
 
     public int RespondentGender { get; set; }
 
     public int RespondentAge { get; set; }
 
+    [StringLength(100)]
     public string HouseholdHeadName { get; set; } = null!;
 
+    [StringLength(12)]
     public string? Phone { get; set; }
 
     public int? Religion { get; set; }
 
+    [StringLength(100)]
     public string? OtherReligion { get; set; }
 
     public int? SocialCategory { get; set; }
 
     public int? IsPvtg { get; set; }
 
+    [StringLength(100)]
     public string? PvtgName { get; set; }
 
     public int? PrimaryOccupation { get; set; }
@@ -43,6 +53,7 @@ public partial class TblHouseholdRegistration
 
     public int? NativeDistrictId { get; set; }
 
+    [StringLength(10)]
     public string? MigratedFromVillage { get; set; }
 
     public int? ChildrenUnder3 { get; set; }
@@ -73,8 +84,10 @@ public partial class TblHouseholdRegistration
 
     public DateOnly VisitDate { get; set; }
 
+    [Column(TypeName = "timestamp without time zone")]
     public DateTime? CreatedAt { get; set; }
 
+    [Column(TypeName = "timestamp without time zone")]
     public DateTime? UpdatedAt { get; set; }
 
     public int? CreatedBy { get; set; }
@@ -85,7 +98,7 @@ public partial class TblHouseholdRegistration
 
     public bool? IsDeleted { get; set; }
 
-    public string? Householdguid { get; set; }
+    public string? householdguid { get; set; }
 
-    public string? Hhcode { get; set; }
+    public string? hhcode { get; set; }
 }

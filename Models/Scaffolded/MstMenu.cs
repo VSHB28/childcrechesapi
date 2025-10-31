@@ -1,31 +1,41 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class MstMenu
+public partial class mstMenu
 {
-    public int MenuId { get; set; }
+    [Key]
+    public int menu_id { get; set; }
 
-    public string? MenuName { get; set; }
+    [StringLength(100)]
+    public string? menu_name { get; set; }
 
-    public string? MenuUrl { get; set; }
+    [StringLength(255)]
+    public string? menu_url { get; set; }
 
-    public string? MenuIcon { get; set; }
+    [StringLength(100)]
+    public string? menu_icon { get; set; }
 
-    public int? DisplayOrder { get; set; }
+    public int? display_order { get; set; }
 
-    public int? ParentMenuId { get; set; }
+    public int? parent_menu_id { get; set; }
 
-    public bool? IsActive { get; set; }
+    public bool? is_active { get; set; }
 
-    public DateOnly? CreatedAt { get; set; }
+    public DateOnly? createdAt { get; set; }
 
-    public decimal? Createdby { get; set; }
+    [Precision(18, 0)]
+    public decimal? createdby { get; set; }
 
-    public DateOnly? UpdatedAt { get; set; }
+    public DateOnly? updatedAt { get; set; }
 
-    public decimal? UpdatedBy { get; set; }
+    [Precision(18, 0)]
+    public decimal? updatedBy { get; set; }
 
-    public virtual ICollection<TblRoleMenu> TblRoleMenus { get; set; } = new List<TblRoleMenu>();
+    [InverseProperty("menu")]
+    public virtual ICollection<tblRoleMenu> tblRoleMenus { get; set; } = new List<tblRoleMenu>();
 }

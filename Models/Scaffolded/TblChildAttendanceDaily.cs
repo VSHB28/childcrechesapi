@@ -1,45 +1,63 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblChildAttendanceDaily
+[Table("tblChildAttendanceDaily")]
+[Index("centreId", Name = "IX_tblChildAttendanceDaily_centreId")]
+[Index("childId", Name = "IX_tblChildAttendanceDaily_childId")]
+public partial class tblChildAttendanceDaily
 {
-    public int Id { get; set; }
+    [Key]
+    public int id { get; set; }
 
-    public DateOnly AttendanceDate { get; set; }
+    public DateOnly attendanceDate { get; set; }
 
-    public int? CentreId { get; set; }
+    public int? centreId { get; set; }
 
-    public string? CentreName { get; set; }
+    [StringLength(100)]
+    public string? centreName { get; set; }
 
-    public string ChildId { get; set; } = null!;
+    [StringLength(50)]
+    public string childId { get; set; } = null!;
 
-    public bool? MorningAttendance { get; set; }
+    public bool? morningAttendance { get; set; }
 
-    public bool? AfternoonAttendance { get; set; }
+    public bool? afternoonAttendance { get; set; }
 
-    public string AttendanceStatus { get; set; } = null!;
+    [StringLength(50)]
+    public string attendanceStatus { get; set; } = null!;
 
-    public string? ReasonForAbsence { get; set; }
+    [StringLength(255)]
+    public string? reasonForAbsence { get; set; }
 
-    public string? SubReasonForAbsence { get; set; }
+    [StringLength(255)]
+    public string? subReasonForAbsence { get; set; }
 
-    public string? AbsenceRemarks { get; set; }
+    [StringLength(255)]
+    public string? absenceRemarks { get; set; }
 
-    public string MarkedBy { get; set; } = null!;
+    [StringLength(100)]
+    public string markedBy { get; set; } = null!;
 
-    public string VerifiedBy { get; set; } = null!;
+    [StringLength(100)]
+    public string verifiedBy { get; set; } = null!;
 
-    public DateOnly CreatedDate { get; set; }
+    public DateOnly createdDate { get; set; }
 
-    public int CreatedBy { get; set; }
+    public int createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string CentreStatus { get; set; } = null!;
+    [StringLength(20)]
+    public string centreStatus { get; set; } = null!;
 
-    public virtual ChildRegistrationAdmission Child { get; set; } = null!;
+    [ForeignKey("childId")]
+    [InverseProperty("tblChildAttendanceDailies")]
+    public virtual childRegistrationAdmission child { get; set; } = null!;
 }

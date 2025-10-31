@@ -1,35 +1,49 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblNutritionTrackingMonthly
+[Table("tblNutritionTrackingMonthly")]
+[Index("childId", Name = "IX_tblNutritionTrackingMonthly_childId")]
+public partial class tblNutritionTrackingMonthly
 {
-    public int Id { get; set; }
+    [Key]
+    public int id { get; set; }
 
-    public int? YearId { get; set; }
+    public int? yearId { get; set; }
 
-    public int? MonthId { get; set; }
+    public int? monthId { get; set; }
 
-    public string? ChildId { get; set; }
+    [StringLength(50)]
+    public string? childId { get; set; }
 
-    public string? NutritionS { get; set; }
+    [StringLength(255)]
+    public string? nutritionS { get; set; }
 
-    public string? NutritionJson { get; set; }
+    [StringLength(1000)]
+    public string? nutritionJSON { get; set; }
 
-    public string? ExtraNutritionS { get; set; }
+    [StringLength(255)]
+    public string? extraNutritionS { get; set; }
 
-    public string? ExtraNutritionJson { get; set; }
+    [StringLength(1000)]
+    public string? extraNutritionJSON { get; set; }
 
-    public DateOnly? CreatedDate { get; set; }
+    public DateOnly? createdDate { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string? CentreStatus { get; set; }
+    [StringLength(20)]
+    public string? centreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
+    [ForeignKey("childId")]
+    [InverseProperty("tblNutritionTrackingMonthlies")]
+    public virtual childRegistrationAdmission? child { get; set; }
 }

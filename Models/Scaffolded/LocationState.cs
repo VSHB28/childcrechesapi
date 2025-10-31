@@ -1,23 +1,33 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class LocationState
+public partial class locationState
 {
+    [Key]
     public int StateId { get; set; }
 
+    [StringLength(50)]
     public string? StateName { get; set; }
 
+    [StringLength(50)]
     public string? StateCode { get; set; }
 
     public bool? IsActive { get; set; }
 
-    public virtual ICollection<LocationDistrict> LocationDistricts { get; set; } = new List<LocationDistrict>();
+    [InverseProperty("State")]
+    public virtual ICollection<locationDistrict> locationDistricts { get; set; } = new List<locationDistrict>();
 
-    public virtual ICollection<LocationDistrictsMl> LocationDistrictsMls { get; set; } = new List<LocationDistrictsMl>();
+    [InverseProperty("State")]
+    public virtual ICollection<locationDistricts_ML> locationDistricts_MLs { get; set; } = new List<locationDistricts_ML>();
 
-    public virtual ICollection<LocationStatesMl> LocationStatesMls { get; set; } = new List<LocationStatesMl>();
+    [InverseProperty("State")]
+    public virtual ICollection<locationStates_ML> locationStates_MLs { get; set; } = new List<locationStates_ML>();
 
-    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+    [InverseProperty("State")]
+    public virtual ICollection<tblUsersGeography> tblUsersGeographies { get; set; } = new List<tblUsersGeography>();
 }

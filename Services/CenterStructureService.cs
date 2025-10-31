@@ -24,7 +24,7 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
         try
         {
             var entity = await _repository.GetByIdWithIncludeAsync(id, IncludeNavigationProperties);
-            if (entity == null || entity.IsDeleted)
+            if (entity == null || entity.Isdeleted)
             {
                 return ApiResponseDto<CenterStructureDto>.ErrorResponse("Center not found", 404);
             }
@@ -40,12 +40,12 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetAllAsync()
     {
-        return await base.FindAsync(c => !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<PaginatedResponseDto<CenterStructureDto>>> GetAllPaginatedAsync(PaginationDto pagination)
     {
-        return await base.GetAllPaginatedAsync(pagination, c => !c.IsDeleted, IncludeNavigationProperties);
+        return await base.GetAllPaginatedAsync(pagination, c => !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public override async Task<ApiResponseDto<CenterStructureDto>> CreateAsync(CreateCenterStructureDto createDto)
@@ -78,7 +78,7 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
         try
         {
             var entity = await _repository.GetByIdAsync(id);
-            if (entity == null || entity.IsDeleted)
+            if (entity == null || entity.Isdeleted)
             {
                 return ApiResponseDto<CenterStructureDto>.ErrorResponse("Center not found", 404);
             }
@@ -88,7 +88,7 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
             // Explicitly handle IsActive if provided
             if (updateDto.IsActive.HasValue)
             {
-                entity.IsActive = updateDto.IsActive.Value;
+                entity.Isactive = updateDto.IsActive.Value;
             }
             
             entity.LastUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -117,8 +117,8 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
             }
 
             // Soft delete - set IsDeleted to true
-            entity.IsDeleted = true;
-            entity.IsActive = false;
+            entity.Isdeleted = true;
+            entity.Isactive = false;
             entity.LastUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
 
             _repository.Update(entity);
@@ -135,54 +135,54 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetActiveCentersAsync()
     {
-        return await base.FindAsync(c => c.IsActive && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.Isactive && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetInactiveCentersAsync()
     {
-        return await base.FindAsync(c => !c.IsActive && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => !c.Isactive && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByStatusAsync(string status)
     {
-        return await base.FindAsync(c => c.CentreStatus == status && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.CentreStatus == status && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByStateAsync(int stateId)
     {
-        return await base.FindAsync(c => c.StateId == stateId && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.StateId == stateId && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByDistrictAsync(int districtId)
     {
-        return await base.FindAsync(c => c.DistrictId == districtId && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.DistrictId == districtId && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByBlockAsync(int blockId)
     {
-        return await base.FindAsync(c => c.BlockId == blockId && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.BlockId == blockId && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByVillageAsync(int villageId)
     {
-        return await base.FindAsync(c => c.VillageId == villageId && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.VillageId == villageId && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByPartnerAsync(int partnerId)
     {
-        return await base.FindAsync(c => c.PartnerId == partnerId && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.PartnerId == partnerId && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> SearchCentersAsync(string searchTerm)
     {
-        return await base.FindAsync(c => (c.CentreName!.Contains(searchTerm) || c.CentreCode!.Contains(searchTerm)) && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => (c.CentreName!.Contains(searchTerm) || c.CentreCode!.Contains(searchTerm)) && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureListDto>>> GetCentersListAsync()
     {
         try
         {
-            var centers = await _repository.FindWithIncludeAsync(c => !c.IsDeleted, IncludeNavigationProperties);
+            var centers = await _repository.FindWithIncludeAsync(c => !c.Isdeleted, IncludeNavigationProperties);
             var centerListDtos = _mapper.Map<IEnumerable<CenterStructureListDto>>(centers);
             return ApiResponseDto<IEnumerable<CenterStructureListDto>>.SuccessResponse(centerListDtos);
         }
@@ -195,7 +195,7 @@ public class CenterStructureService : BaseService<CenterStructure, CenterStructu
 
     public async Task<ApiResponseDto<IEnumerable<CenterStructureDto>>> GetCentersByCapacityRangeAsync(int minCapacity, int maxCapacity)
     {
-        return await base.FindAsync(c => c.CenterCapacity >= minCapacity && c.CenterCapacity <= maxCapacity && !c.IsDeleted, IncludeNavigationProperties);
+        return await base.FindAsync(c => c.CenterCapacity >= minCapacity && c.CenterCapacity <= maxCapacity && !c.Isdeleted, IncludeNavigationProperties);
     }
 
     /// <summary>

@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +30,12 @@ builder.Services.AddControllers()
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("ApplicationDBContext")));
+    options
+        .UseNpgsql(builder.Configuration.GetConnectionString("ApplicationDBContext"))
+        .EnableSensitiveDataLogging()
+        .EnableDetailedErrors()
+        .LogTo(Console.WriteLine, new[] { DbLoggerCategory.Database.Command.Name }, LogLevel.Information)
+);
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile));
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -40,17 +46,18 @@ builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ISmsService, SmsService>();
-builder.Services.AddScoped<ILabelMasterService, LabelMasterService>();
-builder.Services.AddScoped<ILabelService, LabelService>();
 builder.Services.AddScoped<IMstMenuservice, MstMenuservice>();
 builder.Services.AddScoped<IMstRoleservice, MstRoleservice>();
 builder.Services.AddScoped<ILocationService, LocationService>();
-builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddScoped<IFlagValueService, FlagValueService>();
 builder.Services.AddScoped<IMstFlagService, MstFlagService>();
 builder.Services.AddScoped<IHouseholdRegistrationService, HouseholdRegistrationService>();
 builder.Services.AddScoped<DataTableService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
+// Temporarily disabled to fix build; restore after services updated to new models
+builder.Services.AddScoped<ILabelMasterService, LabelMasterService>();
+builder.Services.AddScoped<ILabelService, LabelService>();
+builder.Services.AddScoped<ICenterStructureService, CenterStructureService>();
 builder.Services.AddScoped<ITblUsersGeographyService, TblUsersGeographyService>();
 
 

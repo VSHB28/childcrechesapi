@@ -1,15 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class MstRole
+public partial class mstRole
 {
-    public int RoleId { get; set; }
+    [Key]
+    public int roleId { get; set; }
 
-    public string? RoleName { get; set; }
+    [StringLength(50)]
+    public string? roleName { get; set; }
 
-    public bool? IsActive { get; set; }
+    public bool? isActive { get; set; }
 
-    public virtual ICollection<TblRoleMenu> TblRoleMenus { get; set; } = new List<TblRoleMenu>();
+    [InverseProperty("role")]
+    public virtual ICollection<tblRoleMenu> tblRoleMenus { get; set; } = new List<tblRoleMenu>();
 }

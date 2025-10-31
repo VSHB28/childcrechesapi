@@ -1,31 +1,43 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblChildAttendanceMonthly
+[Table("tblChildAttendanceMonthly")]
+[Index("childId", Name = "IX_tblChildAttendanceMonthly_childId")]
+public partial class tblChildAttendanceMonthly
 {
-    public int Id { get; set; }
+    [Key]
+    public int id { get; set; }
 
-    public int YearId { get; set; }
+    public int yearId { get; set; }
 
-    public int MonthId { get; set; }
+    public int monthId { get; set; }
 
-    public string? ChildId { get; set; }
+    [StringLength(50)]
+    public string? childId { get; set; }
 
-    public string? AttendanceS { get; set; }
+    [StringLength(255)]
+    public string? attendanceS { get; set; }
 
-    public string? AttendanceJson { get; set; }
+    [StringLength(1000)]
+    public string? attendanceJSON { get; set; }
 
-    public DateOnly CreatedDate { get; set; }
+    public DateOnly createdDate { get; set; }
 
-    public int CreatedBy { get; set; }
+    public int createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string CentreStatus { get; set; } = null!;
+    [StringLength(20)]
+    public string centreStatus { get; set; } = null!;
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
+    [ForeignKey("childId")]
+    [InverseProperty("tblChildAttendanceMonthlies")]
+    public virtual childRegistrationAdmission? child { get; set; }
 }

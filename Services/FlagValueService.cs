@@ -44,17 +44,36 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
             if (!flagExists)
                 return ApiResponseDto<FlagValueDto>.ErrorResponse("Parent flag not found", 404);
 
-            var result = await CreateAsync(createDto);
-            if (result.Success)
+            // Manually create to ensure correct column mapping
+            var entity = new FlagValue
             {
-                await _unitOfWork.SaveChangesAsync();
+                ValueId = createDto.ValueId,
+                Value = createDto.Value,
+                FlagId = createDto.FlagId,
+                Sequence = createDto.Sequence,
+                Icon = createDto.Icon,
+                LanguageId = createDto.Languageid,
+                IsDeleted = false,
+                CreatedAt = DateTime.Now
+            };
+            await _unitOfWork.Repository<FlagValue>().AddAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
+
+            var reloaded = await _unitOfWork.Repository<FlagValue>()
+                .GetByIdWithIncludeAsync(entity.Id, q => q.Include(fv => fv.Flag));
+            if (reloaded == null)
+            {
+                return ApiResponseDto<FlagValueDto>.ErrorResponse("Failed to create flag value", 500);
             }
-            return result;
+
+            var dto = _mapper.Map<FlagValueDto>(reloaded);
+            return ApiResponseDto<FlagValueDto>.SuccessResponse(dto, "Flag value created successfully", 201);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating flag value");
-            return ApiResponseDto<FlagValueDto>.ErrorResponse("Failed to create flag value");
+            var message = ex.InnerException?.Message ?? ex.Message;
+            return ApiResponseDto<FlagValueDto>.ErrorResponse($"Failed to create flag value: {message}");
         }
     }
 
@@ -156,6 +175,119 @@ public class FlagValueService : BaseService<FlagValue, FlagValueDto, CreateFlagV
         {
             _logger.LogError(ex, "Error getting active flag values by flag {FlagId}", flagId);
             return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Failed to retrieve active flag values");
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> CreateFlagValuesBulkAsync(IEnumerable<CreateFlagValueDto> items)
+    {
+        try
+        {
+            var list = items.ToList();
+            if (!list.Any())
+                return ApiResponseDto<IEnumerable<FlagValueDto>>.SuccessResponse(Array.Empty<FlagValueDto>(), "No items to create");
+
+            // Validate all flags exist
+            var flagIds = list.Select(i => i.FlagId).Distinct().ToList();
+            foreach (var fid in flagIds)
+            {
+                var exists = await _unitOfWork.Repository<Mstflag>().ExistsAsync(f => f.Id == fid);
+                if (!exists)
+                    return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse($"Flag not found: {fid}", 404);
+            }
+
+            var entities = list.Select(i => new FlagValue
+            {
+                ValueId = i.ValueId,
+                Value = i.Value,
+                FlagId = i.FlagId,
+                Sequence = i.Sequence,
+                Icon = i.Icon,
+                LanguageId = i.Languageid,
+                IsDeleted = false,
+                CreatedAt = DateTime.Now,
+                CreatedBy = null
+            }).ToList();
+
+            await _unitOfWork.Repository<FlagValue>().AddRangeAsync(entities);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Reload entities with navigation properties to get complete data
+            var createdIds = entities.Select(e => e.Id).ToList();
+            var reloaded = new List<FlagValue>();
+            foreach (var id in createdIds)
+            {
+                var entity = await _unitOfWork.Repository<FlagValue>()
+                    .GetByIdWithIncludeAsync(id, q => q.Include(fv => fv.Flag));
+                if (entity != null)
+                    reloaded.Add(entity);
+            }
+
+            var dtos = _mapper.Map<IEnumerable<FlagValueDto>>(reloaded);
+            return ApiResponseDto<IEnumerable<FlagValueDto>>.SuccessResponse(dtos, "Flag values created successfully", 201);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating flag values in bulk: {Message}", ex.Message);
+            _logger.LogError("Stack trace: {StackTrace}", ex.StackTrace);
+            if (ex.InnerException != null)
+            {
+                _logger.LogError("Inner exception: {InnerMessage}", ex.InnerException.Message);
+            }
+            return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse($"Failed to create flag values: {ex.InnerException?.Message ?? ex.Message}", 500);
+        }
+    }
+
+    public async Task<ApiResponseDto<IEnumerable<FlagValueDto>>> UpsertFlagValuesBulkAsync(IEnumerable<CreateFlagValueDto> items)
+    {
+        try
+        {
+            var list = items.ToList();
+            if (!list.Any())
+                return ApiResponseDto<IEnumerable<FlagValueDto>>.SuccessResponse(Array.Empty<FlagValueDto>(), "No items to upsert");
+
+            var results = new List<FlagValue>();
+            foreach (var i in list)
+            {
+                // Try find existing by composite key
+                var existing = await _unitOfWork.Repository<FlagValue>()
+                    .GetByConditionAsync(v => v.ValueId == i.ValueId && v.FlagId == i.FlagId && v.LanguageId == i.Languageid);
+
+                if (existing != null)
+                {
+                    existing.Value = i.Value;
+                    existing.Sequence = i.Sequence;
+                    existing.Icon = i.Icon;
+                    existing.IsDeleted = false;
+                    existing.UpdatedAt = DateTime.Now;
+                    _unitOfWork.Repository<FlagValue>().Update(existing);
+                    results.Add(existing);
+                }
+                else
+                {
+                    var created = new FlagValue
+                    {
+                        ValueId = i.ValueId,
+                        Value = i.Value,
+                        FlagId = i.FlagId,
+                        Sequence = i.Sequence,
+                        Icon = i.Icon,
+                        LanguageId = i.Languageid,
+                        IsDeleted = false,
+                        CreatedAt = DateTime.Now
+                    };
+                    await _unitOfWork.Repository<FlagValue>().AddAsync(created);
+                    results.Add(created);
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            var dtos = _mapper.Map<IEnumerable<FlagValueDto>>(results);
+            return ApiResponseDto<IEnumerable<FlagValueDto>>.SuccessResponse(dtos, "Flag values upserted successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error upserting flag values in bulk");
+            return ApiResponseDto<IEnumerable<FlagValueDto>>.ErrorResponse("Failed to upsert flag values");
         }
     }
 

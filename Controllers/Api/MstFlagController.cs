@@ -283,7 +283,11 @@ public class MstFlagController : ControllerBase
             {
                 ValueId = g.Key.ValueId,
                 FlagId = g.Key.FlagId,
-                Translations = g.Select(x => new { Languageid = x.Languageid, Value = x.Value }).ToList()
+                FlagName = g.First().FlagName,
+                IsDeleted = g.First().IsDeleted ?? false,
+                Sequence = g.First().Sequence,
+                Icon = g.First().Icon,
+                Translations = g.Select(x => new { Id = x.Id, Languageid = x.Languageid, Value = x.Value }).ToList()
             } as object)
             .ToList();
 
@@ -342,6 +346,26 @@ public class MstFlagController : ControllerBase
     }
 
 
+    [HttpPost("values/bulk")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> CreateFlagValuesBulk([FromBody] System.Text.Json.JsonElement body)
+    {
+        var jsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        List<CreateFlagValueDto> items;
+        if (body.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            items = System.Text.Json.JsonSerializer.Deserialize<List<CreateFlagValueDto>>(body.GetRawText(), jsonOptions) ?? new List<CreateFlagValueDto>();
+        }
+        else
+        {
+            var single = System.Text.Json.JsonSerializer.Deserialize<CreateFlagValueDto>(body.GetRawText(), jsonOptions);
+            items = single != null ? new List<CreateFlagValueDto> { single } : new List<CreateFlagValueDto>();
+        }
+
+        var result = await _flagValueService.CreateFlagValuesBulkAsync(items);
+        return StatusCode(result.StatusCode, result);
+    }
+
+
     [HttpPut("values/{Id}")]
     public async Task<ActionResult<ApiResponseDto<FlagValueDto>>> UpdateFlagValue(int Id, [FromBody] UpdateFlagValueDto updateDto)
     {
@@ -349,6 +373,25 @@ public class MstFlagController : ControllerBase
         return StatusCode(result.StatusCode, result);
     }
 
+
+    [HttpPut("values/bulk-upsert")]
+    public async Task<ActionResult<ApiResponseDto<IEnumerable<FlagValueDto>>>> UpsertFlagValuesBulk([FromBody] System.Text.Json.JsonElement body)
+    {
+        var jsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        List<CreateFlagValueDto> items;
+        if (body.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            items = System.Text.Json.JsonSerializer.Deserialize<List<CreateFlagValueDto>>(body.GetRawText(), jsonOptions) ?? new List<CreateFlagValueDto>();
+        }
+        else
+        {
+            var single = System.Text.Json.JsonSerializer.Deserialize<CreateFlagValueDto>(body.GetRawText(), jsonOptions);
+            items = single != null ? new List<CreateFlagValueDto> { single } : new List<CreateFlagValueDto>();
+        }
+
+        var result = await _flagValueService.UpsertFlagValuesBulkAsync(items);
+        return StatusCode(result.StatusCode, result);
+    }
 
     [HttpDelete("values/{valueId}")]
     public async Task<ActionResult<ApiResponseDto<bool>>> DeleteFlagValue(int valueId)

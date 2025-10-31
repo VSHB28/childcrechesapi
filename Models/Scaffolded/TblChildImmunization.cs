@@ -1,35 +1,48 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblChildImmunization
+[Table("tblChildImmunization")]
+[Index("childId", Name = "IX_tblChildImmunization_childId")]
+[Index("vaccinationId", Name = "IX_tblChildImmunization_vaccinationId")]
+public partial class tblChildImmunization
 {
-    public int Id { get; set; }
+    [Key]
+    public int id { get; set; }
 
-    public string? ChildId { get; set; }
+    [StringLength(50)]
+    public string? childId { get; set; }
 
-    public int? VaccinationId { get; set; }
+    public int? vaccinationId { get; set; }
 
-    public bool? VaccinationGiven { get; set; }
+    public bool? vaccinationGiven { get; set; }
 
-    public int? Source { get; set; }
+    public int? source { get; set; }
 
-    public DateOnly? VaccinationDate { get; set; }
+    public DateOnly? vaccinationDate { get; set; }
 
-    public int? Catageory { get; set; }
+    public int? catageory { get; set; }
 
-    public DateOnly? CreatedDate { get; set; }
+    public DateOnly? createdDate { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string? CentreStatus { get; set; }
+    [StringLength(20)]
+    public string? centreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
+    [ForeignKey("childId")]
+    [InverseProperty("tblChildImmunizations")]
+    public virtual childRegistrationAdmission? child { get; set; }
 
-    public virtual TblImmunizationList? Vaccination { get; set; }
+    [ForeignKey("vaccinationId")]
+    [InverseProperty("tblChildImmunizations")]
+    public virtual tblImmunizationList? vaccination { get; set; }
 }

@@ -1,23 +1,26 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class Tbllabel
+[Table("tbllabel")]
+public partial class tbllabel
 {
-    public int Id { get; set; }
+    [Key]
+    public int id { get; set; }
 
-    public int LabelMasterId { get; set; }
+    public int labelmasterid { get; set; }
 
-    public string LblKey { get; set; } = null!;
+    public string lblkey { get; set; } = null!;
 
-    public string LabelValue { get; set; } = null!;
+    public string labelvalue { get; set; } = null!;
 
-    public bool IsActive { get; set; }
+    public bool isactive { get; set; }
 
-    public int LanguageId { get; set; }
+    public int languageid { get; set; }
 
-    public string? Icon { get; set; }
-
-    public virtual TbllabelMaster LabelMaster { get; set; } = null!;
+    public string? icon { get; set; }
 }

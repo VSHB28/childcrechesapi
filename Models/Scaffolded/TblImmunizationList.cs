@@ -1,19 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblImmunizationList
+[Table("tblImmunizationList")]
+public partial class tblImmunizationList
 {
-    public int VaccinationId { get; set; }
+    [Key]
+    public int vaccinationId { get; set; }
 
-    public string? VaccinationName { get; set; }
+    [StringLength(100)]
+    public string? vaccinationName { get; set; }
 
-    public DateOnly? DueAge { get; set; }
+    public DateOnly? dueAge { get; set; }
 
-    public DateOnly? SiteOfVaccination { get; set; }
+    public DateOnly? siteOfVaccination { get; set; }
 
-    public string? Catageory { get; set; }
+    [StringLength(100)]
+    public string? catageory { get; set; }
 
-    public virtual ICollection<TblChildImmunization> TblChildImmunizations { get; set; } = new List<TblChildImmunization>();
+    [InverseProperty("vaccination")]
+    public virtual ICollection<tblChildImmunization> tblChildImmunizations { get; set; } = new List<tblChildImmunization>();
 }

@@ -1,33 +1,44 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblPatnerOrganitation
+[Table("tblPatnerOrganitation")]
+public partial class tblPatnerOrganitation
 {
-    public int PatnerId { get; set; }
+    [Key]
+    public int patnerId { get; set; }
 
-    public string? PatnerCode { get; set; }
+    [StringLength(50)]
+    public string? patnerCode { get; set; }
 
-    public string? PatnerName { get; set; }
+    [StringLength(100)]
+    public string? patnerName { get; set; }
 
-    public int? PatnerType { get; set; }
+    public int? patnerType { get; set; }
 
-    public string? Email { get; set; }
+    [StringLength(100)]
+    public string? email { get; set; }
 
-    public string? MobileNumber { get; set; }
+    [StringLength(15)]
+    public string? mobileNumber { get; set; }
 
-    public string? IsActive { get; set; }
+    [StringLength(10)]
+    public string? isActive { get; set; }
 
-    public DateOnly? CreatedDate { get; set; }
+    public DateOnly? createdDate { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public int? CentreStatus { get; set; }
+    public int? centreStatus { get; set; }
 
-    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
+    [InverseProperty("partner")]
+    public virtual ICollection<centerStructure> centerStructures { get; set; } = new List<centerStructure>();
 }

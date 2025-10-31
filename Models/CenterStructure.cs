@@ -43,9 +43,11 @@ public partial class CenterStructure
 
     public string? CentreStatus { get; set; }
 
-    public bool IsActive { get; set; } = false;
+    public bool Isactive { get; set; }
 
-    public bool IsDeleted { get; set; } = false;
+    public bool Isdeleted { get; set; }
 
     public virtual TblPatnerOrganitation? Partner { get; set; }
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

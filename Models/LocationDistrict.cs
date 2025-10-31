@@ -22,4 +22,6 @@ public partial class LocationDistrict
     public virtual ICollection<LocationDistrictsMl> LocationDistrictsMls { get; set; } = new List<LocationDistrictsMl>();
 
     public virtual LocationState? State { get; set; }
+
+    public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
 }

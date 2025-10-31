@@ -25,12 +25,12 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public virtual async Task<IEnumerable<T>> GetAllAsync()
     {
-        return await _dbSet.ToListAsync();
+        return await _dbSet.AsNoTracking().ToListAsync();
     }
 
     public virtual async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate)
     {
-        return await _dbSet.Where(predicate).ToListAsync();
+        return await _dbSet.AsNoTracking().Where(predicate).ToListAsync();
     }
 
     public virtual async Task<T?> SingleOrDefaultAsync(Expression<Func<T, bool>> predicate)
@@ -64,7 +64,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public virtual async Task<IEnumerable<T>> GetAllByConditionAsync(Expression<Func<T, bool>> predicate)
     {
-        return await _dbSet.Where(predicate).ToListAsync();
+        return await _dbSet.AsNoTracking().Where(predicate).ToListAsync();
     }
 
     public virtual async Task AddAsync(T entity)
@@ -110,22 +110,22 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     // Additional methods for enhanced functionality
     public virtual async Task<IEnumerable<T>> GetAllWithIncludeAsync(Func<IQueryable<T>, IIncludableQueryable<T, object?>> include)
     {
-        return await include(_dbSet).ToListAsync();
+        return await include(_dbSet.AsNoTracking()).ToListAsync();
     }
 
     public virtual async Task<IEnumerable<T>> FindWithIncludeAsync(Expression<Func<T, bool>> predicate, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include)
     {
-        return await include(_dbSet).Where(predicate).ToListAsync();
+        return await include(_dbSet.AsNoTracking()).Where(predicate).ToListAsync();
     }
 
     public virtual async Task<T?> GetByIdWithIncludeAsync(int id, Func<IQueryable<T>, IIncludableQueryable<T, object?>> include)
     {
-        return await include(_dbSet).FirstOrDefaultAsync(GetIdPredicate(id));
+        return await include(_dbSet.AsNoTracking()).FirstOrDefaultAsync(GetIdPredicate(id));
     }
 
     public virtual async Task<IEnumerable<T>> GetPagedAsync(int pageNumber, int pageSize, Expression<Func<T, bool>>? predicate = null, Func<IQueryable<T>, IIncludableQueryable<T, object?>>? include = null)
     {
-        IQueryable<T> query = _dbSet;
+        IQueryable<T> query = _dbSet.AsNoTracking();
 
         if (include != null)
         {

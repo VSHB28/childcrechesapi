@@ -21,4 +21,8 @@ public interface IFlagValueService
     // Sequence management
     Task<ApiResponseDto<bool>> UpdateSequenceAsync(int id, int sequence);
     Task<ApiResponseDto<bool>> ReorderValuesAsync(int flagId, List<int> orderedIds);
+
+    // Bulk operations
+    Task<ApiResponseDto<IEnumerable<FlagValueDto>>> CreateFlagValuesBulkAsync(IEnumerable<CreateFlagValueDto> items);
+    Task<ApiResponseDto<IEnumerable<FlagValueDto>>> UpsertFlagValuesBulkAsync(IEnumerable<CreateFlagValueDto> items);
 }

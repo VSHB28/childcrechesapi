@@ -32,4 +32,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.0.0" />
   </ItemGroup>
 
+  <!-- Temporarily exclude problematic service files to fix build -->
+  <ItemGroup>
+    <!-- Re-enabled: remove excludes -->
+  </ItemGroup>
+
 </Project>

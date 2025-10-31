@@ -31,12 +31,15 @@ public partial class TblUsersGeography
 
     public int? UpdatedBy { get; set; }
 
-    // Navigation properties
-    public virtual TblUser? User { get; set; }
-    public virtual LocationState? State { get; set; }
-    public virtual LocationDistrict? District { get; set; }
     public virtual LocationBlock? Block { get; set; }
-    public virtual LocationGp Gp { get; set; } = null!;
-    public virtual LocationVillage Village { get; set; } = null!;
+
     public virtual CenterStructure Center { get; set; } = null!;
+
+    public virtual LocationDistrict? District { get; set; }
+
+    public virtual LocationGp Gp { get; set; } = null!;
+
+    public virtual LocationState? State { get; set; }
+
+    public virtual LocationVillage Village { get; set; } = null!;
 }

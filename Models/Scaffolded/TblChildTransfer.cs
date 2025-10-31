@@ -1,39 +1,58 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Models.Scaffolded;
 
-public partial class TblChildTransfer
+[Table("tblChildTransfer")]
+[Index("childId", Name = "IX_tblChildTransfer_childId")]
+[Index("currentCategory", Name = "IX_tblChildTransfer_currentCategory")]
+[Index("currentCenterId", Name = "IX_tblChildTransfer_currentCenterId")]
+[Index("newCategory", Name = "IX_tblChildTransfer_newCategory")]
+[Index("newCenterId", Name = "IX_tblChildTransfer_newCenterId")]
+public partial class tblChildTransfer
 {
-    public int ChildTrackingId { get; set; }
+    [Key]
+    public int childTrackingId { get; set; }
 
-    public string? ChildId { get; set; }
+    [StringLength(50)]
+    public string? childId { get; set; }
 
-    public string? ChildTrakingId { get; set; }
+    [StringLength(50)]
+    public string? childTrakingID { get; set; }
 
-    public int? CurrentCategory { get; set; }
+    public int? currentCategory { get; set; }
 
-    public int? NewCategory { get; set; }
+    public int? newCategory { get; set; }
 
-    public DateOnly? TransferDate { get; set; }
+    public DateOnly? transferDate { get; set; }
 
-    public int? CurrentCenterId { get; set; }
+    public int? currentCenterId { get; set; }
 
-    public int? NewCenterId { get; set; }
+    public int? newCenterId { get; set; }
 
-    public DateOnly? CreatedDate { get; set; }
+    public DateOnly? createdDate { get; set; }
 
-    public int? CreatedBy { get; set; }
+    public int? createdBy { get; set; }
 
-    public DateOnly? LastUpdatedDate { get; set; }
+    public DateOnly? lastUpdatedDate { get; set; }
 
-    public int? UpdatedBy { get; set; }
+    public int? updatedBy { get; set; }
 
-    public string? CentreStatus { get; set; }
+    [StringLength(20)]
+    public string? centreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
+    [ForeignKey("childId")]
+    [InverseProperty("tblChildTransfers")]
+    public virtual childRegistrationAdmission? child { get; set; }
 
-    public virtual TblChildCategory? CurrentCategoryNavigation { get; set; }
+    [ForeignKey("currentCategory")]
+    [InverseProperty("tblChildTransfercurrentCategoryNavigations")]
+    public virtual tblChildCategory? currentCategoryNavigation { get; set; }
 
-    public virtual TblChildCategory? NewCategoryNavigation { get; set; }
+    [ForeignKey("newCategory")]
+    [InverseProperty("tblChildTransfernewCategoryNavigations")]
+    public virtual tblChildCategory? newCategoryNavigation { get; set; }
 }
