@@ -43,5 +43,9 @@ public partial class CenterStructure
 
     public string? CentreStatus { get; set; }
 
+    public bool IsActive { get; set; } = false;
+
+    public bool IsDeleted { get; set; } = false;
+
     public virtual TblPatnerOrganitation? Partner { get; set; }
 }

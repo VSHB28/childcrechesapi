@@ -25,6 +25,8 @@ public class CenterStructureDto
     public DateOnly? LastUpdatedDate { get; set; }
     public int? UpdatedBy { get; set; }
     public string? CentreStatus { get; set; }
+    public bool IsActive { get; set; }
+    public bool IsDeleted { get; set; }
 
     // Navigation properties for display
     public string? StateName { get; set; }
@@ -107,6 +109,8 @@ public class UpdateCenterStructureDto
     
     [StringLength(20, ErrorMessage = "CentreStatus cannot exceed 20 characters")]
     public string? CentreStatus { get; set; }
+    
+    public bool? IsActive { get; set; }
 }
 
 

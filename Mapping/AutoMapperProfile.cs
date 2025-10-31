@@ -206,7 +206,9 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.CentreId, opt => opt.Ignore()) // Don't update the ID
             .ForMember(dest => dest.CreatedDate, opt => opt.Ignore()) // Don't update creation date
             .ForMember(dest => dest.CreatedBy, opt => opt.Ignore()) // Don't update creator
-            .ForMember(dest => dest.LastUpdatedDate, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.Now)));
+            .ForMember(dest => dest.LastUpdatedDate, opt => opt.MapFrom(src => DateOnly.FromDateTime(DateTime.Now)))
+            .ForMember(dest => dest.IsActive, opt => opt.Ignore()) // Handle explicitly in service
+            .ForMember(dest => dest.IsDeleted, opt => opt.Ignore()); // Don't allow updating IsDeleted through regular update
         CreateMap<CenterStructure, CenterStructureListDto>()
             .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.State != null ? src.State.StateName : null))
             .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.District != null ? src.District.DistrictName : null))

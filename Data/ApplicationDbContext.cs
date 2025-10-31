@@ -153,6 +153,14 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.StateId).HasColumnName("stateId");
             entity.Property(e => e.UpdatedBy).HasColumnName("updatedBy");
             entity.Property(e => e.VillageId).HasColumnName("villageId");
+            entity.Property(e => e.IsActive)
+                .IsRequired()
+                .HasDefaultValue(false)
+                .HasColumnName("isactive");
+            entity.Property(e => e.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false)
+                .HasColumnName("isdeleted");
 
             entity.HasOne(d => d.Partner).WithMany(p => p.CenterStructures)
                 .HasForeignKey(d => d.PartnerId)
