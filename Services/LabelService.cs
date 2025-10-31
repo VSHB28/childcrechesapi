@@ -34,7 +34,7 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             if (!masterExists)
                 return ApiResponseDto<IEnumerable<TbllabelDto>>.ErrorResponse("Label master not found", 404);
 
-            return await FindAsync(l => l.LabelMasterId == masterId);
+            return await FindAsync(l => l.LabelMasterId == masterId, q => q.Include(l => l.LabelMaster));
         }
         catch (Exception ex)
         {
@@ -83,7 +83,16 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
             await _unitOfWork.SaveChangesAsync();
             _logger.LogInformation("Changes saved successfully");
             
-            var labelDto = _mapper.Map<TbllabelDto>(label);
+            // Reload with navigation properties
+            var createdLabel = await _unitOfWork.Repository<Tbllabel>()
+                .GetByIdWithIncludeAsync(label.Id, q => q.Include(l => l.LabelMaster));
+
+            if (createdLabel == null)
+            {
+                return ApiResponseDto<TbllabelDto>.ErrorResponse("Failed to retrieve created label", 500);
+            }
+
+            var labelDto = _mapper.Map<TbllabelDto>(createdLabel);
             return ApiResponseDto<TbllabelDto>.SuccessResponse(labelDto, "Label created successfully", 201);
         }
         catch (Exception ex)
@@ -107,17 +116,32 @@ public class LabelService : BaseService<Tbllabel, TbllabelDto, CreateTbllabelDto
     {
         try
         {
-            var result = await UpdateAsync(id, updateDto);
-            if (result.Success)
+            var entity = await _unitOfWork.Repository<Tbllabel>().GetByIdAsync(id);
+            if (entity == null)
             {
-                await _unitOfWork.SaveChangesAsync();
+                return ApiResponseDto<TbllabelDto>.ErrorResponse("Label not found", 404);
             }
-            return result;
+
+            _mapper.Map(updateDto, entity);
+            _unitOfWork.Repository<Tbllabel>().Update(entity);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Reload with navigation properties
+            var updatedLabel = await _unitOfWork.Repository<Tbllabel>()
+                .GetByIdWithIncludeAsync(id, q => q.Include(l => l.LabelMaster));
+
+            if (updatedLabel == null)
+            {
+                return ApiResponseDto<TbllabelDto>.ErrorResponse("Failed to retrieve updated label", 500);
+            }
+
+            var result = _mapper.Map<TbllabelDto>(updatedLabel);
+            return ApiResponseDto<TbllabelDto>.SuccessResponse(result, "Label updated successfully");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating label {Id}", id);
-            return ApiResponseDto<TbllabelDto>.ErrorResponse("Failed to update label");
+            return ApiResponseDto<TbllabelDto>.ErrorResponse($"Failed to update label: {ex.Message}", 500);
         }
     }
 

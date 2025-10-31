@@ -1212,7 +1212,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.Id).HasDefaultValueSql("nextval('tbllabel_id_seq'::regclass)");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
-            entity.Property(e => e.LabelMasterId).HasColumnName("labelMasterId");
+            entity.Property(e => e.LabelMasterId).HasColumnName("labelmasterid");
             entity.Property(e => e.LabelValue).HasColumnName("labelValue");
             entity.Property(e => e.LanguageId).HasColumnName("languageId");
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
@@ -1233,7 +1233,7 @@ public partial class ApplicationDbContext : DbContext
 
             entity.Property(e => e.LabelMasterId)
                 .UseIdentityAlwaysColumn()
-                .HasColumnName("labelMasterId");
+                .HasColumnName("labelmasterid");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LblKey).HasColumnName("lblKey");
             entity.Property(e => e.LblText).HasColumnName("lblText");

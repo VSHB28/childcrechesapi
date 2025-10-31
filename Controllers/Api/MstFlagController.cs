@@ -41,6 +41,61 @@ public class MstFlagController : ControllerBase
     }
 
 
+
+    [HttpGet("values/grouped")]
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<object>>>> GetGroupedFlagValues([FromQuery] PaginationDto pagination)
+    {
+        var valuesResult = await _flagValueService.GetAllFlagValuesAsync();
+        if (!valuesResult.Success || valuesResult.Data == null)
+        {
+            return StatusCode(valuesResult.StatusCode, ApiResponseDto<PaginatedResponseDto<object>>.ErrorResponse(valuesResult.Message, valuesResult.StatusCode, valuesResult.Errors));
+        }
+
+        // Group all values by ValueId and include common fields once
+        var grouped = valuesResult.Data
+            .GroupBy(v => new { v.ValueId, v.FlagId })
+            .Select(g =>
+            {
+                var first = g.First();
+                return new
+                {
+                    ValueId = g.Key.ValueId,
+                    FlagId = g.Key.FlagId,
+                    FlagName = first.FlagName,
+                    IsDeleted = first.IsDeleted ?? false,
+                    Sequence = first.Sequence,
+                    Icon = first.Icon,
+                    Translations = g.Select(x => new { Languageid = x.Languageid, Value = x.Value }).ToList(),
+                    CreatedAt = first.CreatedAt,
+                    UpdatedAt = first.UpdatedAt,
+                    CreatedBy = first.CreatedBy,
+                    UpdatedBy = first.UpdatedBy
+                } as object;
+            })
+            .ToList();
+
+        // Apply pagination to grouped results
+        var totalRecords = grouped.Count;
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+        var paginatedData = grouped
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .ToList();
+
+        var paginatedResponse = new PaginatedResponseDto<object>
+        {
+            Data = paginatedData,
+            TotalRecords = totalRecords,
+            CurrentPage = pagination.PageNumber,
+            PageSize = pagination.PageSize,
+            TotalPages = totalPages,
+            HasNextPage = pagination.PageNumber < totalPages,
+            HasPreviousPage = pagination.PageNumber > 1
+        };
+
+        return StatusCode(200, ApiResponseDto<PaginatedResponseDto<object>>.SuccessResponse(paginatedResponse));
+    }
+
     [HttpGet("{id}")]
     public async Task<ActionResult<ApiResponseDto<MstFlagDto>>> GetFlag(int id)
     {
@@ -124,10 +179,55 @@ public class MstFlagController : ControllerBase
     }
 
     [HttpGet("with-values/paginated")]
-    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<MstFlagWithValuesDto>>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<object>>>> GetAllFlagsWithValuesPaginated([FromQuery] PaginationDto pagination)
     {
-        var result = await _mstFlagService.GetAllFlagsWithValuesPaginatedAsync(pagination);
-        return StatusCode(result.StatusCode, result);
+        var valuesResult = await _flagValueService.GetAllFlagValuesAsync();
+        if (!valuesResult.Success || valuesResult.Data == null)
+        {
+            return StatusCode(valuesResult.StatusCode, ApiResponseDto<PaginatedResponseDto<object>>.ErrorResponse(valuesResult.Message, valuesResult.StatusCode, valuesResult.Errors));
+        }
+
+        var grouped = valuesResult.Data
+            .GroupBy(v => v.ValueId)
+            .Select(g =>
+            {
+                var first = g.First();
+                return new
+                {
+                    ValueId = g.Key,
+                    FlagId = first.FlagId,
+                    FlagName = first.FlagName,
+                    IsDeleted = first.IsDeleted ?? false,
+                    Sequence = first.Sequence,
+                    Icon = first.Icon,
+                    Translations = g.Select(x => new { Languageid = x.Languageid, Value = x.Value }).ToList(),
+                    CreatedAt = first.CreatedAt,
+                    UpdatedAt = first.UpdatedAt,
+                    CreatedBy = first.CreatedBy,
+                    UpdatedBy = first.UpdatedBy
+                } as object;
+            })
+            .ToList();
+
+        var totalRecords = grouped.Count;
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+        var paginatedData = grouped
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .ToList();
+
+        var paginatedResponse = new PaginatedResponseDto<object>
+        {
+            Data = paginatedData,
+            TotalRecords = totalRecords,
+            CurrentPage = pagination.PageNumber,
+            PageSize = pagination.PageSize,
+            TotalPages = totalPages,
+            HasNextPage = pagination.PageNumber < totalPages,
+            HasPreviousPage = pagination.PageNumber > 1
+        };
+
+        return StatusCode(200, ApiResponseDto<PaginatedResponseDto<object>>.SuccessResponse(paginatedResponse));
     }
 
 
@@ -168,10 +268,45 @@ public class MstFlagController : ControllerBase
 
 
     [HttpGet("values/paginated")]
-    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<FlagValueDto>>>> GetAllFlagValuesPaginated([FromQuery] PaginationDto pagination)
+    public async Task<ActionResult<ApiResponseDto<PaginatedResponseDto<object>>>> GetAllFlagValuesPaginated([FromQuery] PaginationDto pagination)
     {
-        var result = await _flagValueService.GetAllFlagValuesPaginatedAsync(pagination);
-        return StatusCode(result.StatusCode, result);
+        var valuesResult = await _flagValueService.GetAllFlagValuesAsync();
+        if (!valuesResult.Success || valuesResult.Data == null)
+        {
+            return StatusCode(valuesResult.StatusCode, ApiResponseDto<PaginatedResponseDto<object>>.ErrorResponse(valuesResult.Message, valuesResult.StatusCode, valuesResult.Errors));
+        }
+
+        // Group all flag values by ValueId and FlagId and combine languages under Translations
+        var grouped = valuesResult.Data
+            .GroupBy(v => new { v.ValueId, v.FlagId })
+            .Select(g => new
+            {
+                ValueId = g.Key.ValueId,
+                FlagId = g.Key.FlagId,
+                Translations = g.Select(x => new { Languageid = x.Languageid, Value = x.Value }).ToList()
+            } as object)
+            .ToList();
+
+        // Apply pagination over grouped results
+        var totalRecords = grouped.Count;
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pagination.PageSize);
+        var paginatedData = grouped
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .ToList();
+
+        var paginatedResponse = new PaginatedResponseDto<object>
+        {
+            Data = paginatedData,
+            TotalRecords = totalRecords,
+            CurrentPage = pagination.PageNumber,
+            PageSize = pagination.PageSize,
+            TotalPages = totalPages,
+            HasNextPage = pagination.PageNumber < totalPages,
+            HasPreviousPage = pagination.PageNumber > 1
+        };
+
+        return StatusCode(200, ApiResponseDto<PaginatedResponseDto<object>>.SuccessResponse(paginatedResponse));
     }
 
 
