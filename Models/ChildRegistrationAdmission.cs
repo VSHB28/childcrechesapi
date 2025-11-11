@@ -11,7 +11,7 @@ public partial class ChildRegistrationAdmission
 
     public string? ChildTrakingId { get; set; }
 
-    public string? CentreId { get; set; }
+    public int? CentreId { get; set; }
 
     public string? RespondentName { get; set; }
 
@@ -151,17 +151,11 @@ public partial class ChildRegistrationAdmission
 
     public bool? Ismortality { get; set; }
 
-    public virtual ICollection<TblChildAttendanceDaily> TblChildAttendanceDailies { get; set; } = new List<TblChildAttendanceDaily>();
+    public virtual LocationDistrict? BirthDistrict { get; set; }
 
-    public virtual ICollection<TblChildAttendanceMonthly> TblChildAttendanceMonthlies { get; set; } = new List<TblChildAttendanceMonthly>();
+    public virtual LocationState? BirthState { get; set; }
 
-    public virtual ICollection<TblChildImmunization> TblChildImmunizations { get; set; } = new List<TblChildImmunization>();
+    public virtual LocationDistrict? NativeDistrict { get; set; }
 
-    public virtual ICollection<TblChildTransfer> TblChildTransfers { get; set; } = new List<TblChildTransfer>();
-
-    public virtual ICollection<TblGrowthMonitoringDaily> TblGrowthMonitoringDailies { get; set; } = new List<TblGrowthMonitoringDaily>();
-
-    public virtual ICollection<TblNutritionTrackingDaily> TblNutritionTrackingDailies { get; set; } = new List<TblNutritionTrackingDaily>();
-
-    public virtual ICollection<TblNutritionTrackingMonthly> TblNutritionTrackingMonthlies { get; set; } = new List<TblNutritionTrackingMonthly>();
+    public virtual LocationState? NativeState { get; set; }
 }

@@ -26,6 +26,4 @@ public partial class TblChildAttendanceMonthly
     public int? UpdatedBy { get; set; }
 
     public string CentreStatus { get; set; } = null!;
-
-    public virtual ChildRegistrationAdmission? Child { get; set; }
 }

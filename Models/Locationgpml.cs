@@ -19,6 +19,8 @@ public partial class LocationGpMl
 
     public int? DistrictId { get; set; }
 
+    public bool? IsActive { get; set; }
+
     public virtual LocationBlock? Block { get; set; }
 
     public virtual LocationGp? Gp { get; set; }

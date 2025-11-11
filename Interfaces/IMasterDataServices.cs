@@ -148,7 +148,7 @@ public interface ILocationService
 
     Task<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>> GetVillagesAsync(PaginationDto pagination);
 
-       Task<ApiResponseDto<IEnumerable<LocationVillageDto>>> GetVillagesByGpIdAsync(int GpId);
+    Task<ApiResponseDto<IEnumerable<LocationVillageDto>>> GetVillagesByGpIdAsync(int GpId);
 
    
     Task<ApiResponseDto<PaginatedResponseDto<LocationVillageDto>>> GetVillagesByGpIdAsync(int GpId, PaginationDto pagination);
@@ -156,10 +156,40 @@ public interface ILocationService
     
     Task<ApiResponseDto<LocationVillageDto>> GetVillageByIdAsync(int id);
 
-      Task<ApiResponseDto<LocationVillageDto>> CreateVillageAsync(CreateLocationVillageDto createDto);
+    Task<ApiResponseDto<LocationVillageDto>> CreateVillageAsync(CreateLocationVillageDto createDto);
 
   
     Task<ApiResponseDto<LocationVillageDto>> UpdateVillageAsync(int id, UpdateLocationVillageDto updateDto);
 
     Task<ApiResponseDto<bool>> DeleteVillageAsync(int id);
+
+    Task<ApiResponseDto<LocationStateMLDto>> CreateStateMLAsync(LocationStateMLDto createDto);
+    Task<ApiResponseDto<LocationStateMLDto>> UpdateStateMLAsync(int id, updateLocationStateMLDto createDto);
+    Task<ApiResponseDto<LocationStateMLDto>> deleteStateMLAsync(int id, deleteLocationStateMLDto createDto);
+    Task<ApiResponseDto<IEnumerable<LocationStateMLDto>>> GetAllStatesMLAsync();
+    Task<ApiResponseDto<LocationStateMLDto>> GetStateMLByIdAsync(int id);
+
+    Task<ApiResponseDto<LocationDistrictMLDto>> CreateDistrictMLAsync(LocationDistrictMLDto createDto);
+    Task<ApiResponseDto<LocationDistrictMLDto>> UpdateDistrictMLAsync(int id, updateLocationDistrictMLDto updateDto);
+    Task<ApiResponseDto<LocationDistrictMLDto>> DeleteDistrictMLAsync(int id, deleteLocationDistrictMLDto updateDto);
+    Task<ApiResponseDto<IEnumerable<LocationDistrictMLDto>>> GetAllDistrictsMLAsync();
+    Task<ApiResponseDto<LocationDistrictMLDto>> GetDistrictMLByIdAsync(int id);
+
+    Task<ApiResponseDto<LocationBlockMLDto>> CreateBlockMLAsync(LocationBlockMLDto createDto);
+    Task<ApiResponseDto<LocationBlockMLDto>> UpdateBlockMLAsync(int id, updateLocationBlockMLDto updateDto);
+    Task<ApiResponseDto<LocationBlockMLDto>> DeleteBlockMLAsync(int id, deleteLocationBlockMLDto updateDto);
+    Task<ApiResponseDto<IEnumerable<LocationBlockMLDto>>> GetAllBlocksMLAsync();
+    Task<ApiResponseDto<LocationBlockMLDto>> GetBlockMLByIdAsync(int id);
+
+    Task<ApiResponseDto<LocationGpMLDto>> CreateGPMLAsync(LocationGpMLDto createDto);
+    Task<ApiResponseDto<LocationGpMLDto>> UpdateGpMLAsync(int id, updateLocationGpMLDto updateDto);
+    Task<ApiResponseDto<LocationGpMLDto>> DeleteGpMLAsync(int id, deleteLocationGpMLDto updateDto);
+    Task<ApiResponseDto<IEnumerable<LocationGpMLDto>>> GetAllGpMLAsync();
+    Task<ApiResponseDto<LocationGpMLDto>> GetGpMLByIdAsync(int id);
+
+    Task<ApiResponseDto<LocationVillageMLDto>> CreateVillageMLAsync(LocationVillageMLDto createDto);
+    Task<ApiResponseDto<LocationVillageMLDto>> UpdateVillageMLAsync(int id, updateLocationVillageMLDto updateDto);
+    Task<ApiResponseDto<LocationVillageMLDto>> DeleteVillageMLAsync(int id, deleteLocationVillageMLDto updateDto);
+    Task<ApiResponseDto<IEnumerable<LocationVillageMLDto>>> GetAllVillageMLAsync();
+    Task<ApiResponseDto<LocationVillageMLDto>> GetVillageMLByIdAsync(int id);
 }

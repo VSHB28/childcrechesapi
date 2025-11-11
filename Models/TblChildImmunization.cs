@@ -29,7 +29,5 @@ public partial class TblChildImmunization
 
     public string? CentreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
-
     public virtual TblImmunizationList? Vaccination { get; set; }
 }

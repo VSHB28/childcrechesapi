@@ -15,6 +15,8 @@ public partial class LocationDistrictsMl
 
     public int? StateId { get; set; }
 
+    public bool? IsActive { get; set; }
+
     public virtual LocationDistrict? District { get; set; }
 
     public virtual LocationState? State { get; set; }

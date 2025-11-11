@@ -47,7 +47,17 @@ public partial class CenterStructure
 
     public bool Isdeleted { get; set; }
 
+    public virtual LocationBlock? Block { get; set; }
+
+    public virtual LocationDistrict? District { get; set; }
+
+    public virtual LocationGp? Gp { get; set; }
+
     public virtual TblPatnerOrganitation? Partner { get; set; }
 
+    public virtual LocationState? State { get; set; }
+
     public virtual ICollection<TblUsersGeography> TblUsersGeographies { get; set; } = new List<TblUsersGeography>();
+
+    public virtual LocationVillage? Village { get; set; }
 }

@@ -5,6 +5,8 @@ namespace ChildCreches.Models;
 
 public partial class MstMobileMenu
 {
+    public int Valueid { get; set; }
+
     public int MenuId { get; set; }
 
     public string? MenuName { get; set; }
@@ -20,6 +22,4 @@ public partial class MstMobileMenu
     public bool? IsActive { get; set; }
 
     public int? LanguageId { get; set; }
-
-    public int Valueid { get; set; }
 }

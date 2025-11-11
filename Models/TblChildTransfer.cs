@@ -31,8 +31,6 @@ public partial class TblChildTransfer
 
     public string? CentreStatus { get; set; }
 
-    public virtual ChildRegistrationAdmission? Child { get; set; }
-
     public virtual TblChildCategory? CurrentCategoryNavigation { get; set; }
 
     public virtual TblChildCategory? NewCategoryNavigation { get; set; }

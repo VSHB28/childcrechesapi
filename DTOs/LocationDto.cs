@@ -286,3 +286,102 @@ public class UpdateLocationVillageDto
     /// </summary>
     public List<LocationVillageTranslationDto>? Translations { get; set; }
 }
+
+
+/// <summary>
+/// DTO for location state translation
+/// </summary>
+public class LocationStateMLDto
+{
+    public string? StateName { get; set; } = string.Empty;
+    public int? LanguageCode { get; set; }
+    public int? StateId { get; set; }
+}
+public class updateLocationStateMLDto
+{
+    public string? StateName { get; set; } = string.Empty;
+}
+public class deleteLocationStateMLDto
+{
+    public bool? IsActive { get; set; }
+}
+
+/// <summary>
+/// DTO for location state translation
+/// </summary>
+public class LocationDistrictMLDto
+{
+    public int DistrictID { get; set; }
+    public int LanguageCode { get; set; }
+    public string DistrictName { get; set; } = string.Empty;
+    public int StateId { get; set; }
+}
+public class updateLocationDistrictMLDto
+{
+    public string DistrictName { get; set; } = string.Empty;
+}
+public class deleteLocationDistrictMLDto
+{
+    public bool? IsActive { get; set; }
+}
+
+/// <summary>
+/// DTO for location block translation
+/// </summary>
+public class LocationBlockMLDto
+{
+    public string BlockName { get; set; } = string.Empty;
+    public int LanguageCode { get; set; }
+    public int BlockId { get; set; }
+    public int DistrictId { get; set; }
+    public int StateId { get; set; }
+}
+public class updateLocationBlockMLDto
+{
+    public string? BlockName { get; set; }
+}
+public class deleteLocationBlockMLDto
+{
+    public bool? IsActive { get; set; }
+}
+/// <summary>
+/// DTO for location GP translation
+/// </summary>
+public class LocationGpMLDto
+{
+    public int GpID { get; set; }
+    public int LanguageCode { get; set; }
+    public string GpName { get; set; } = string.Empty;
+    public int StateId { get; set; }
+    public int DistrictID { get; set; }
+    public int BlockID { get; set; }
+}
+public class updateLocationGpMLDto
+{
+    public string? GpName { get; set; }
+}
+public class deleteLocationGpMLDto
+{
+    public bool? IsActive { get; set; }
+}
+/// <summary>
+/// DTO for location village translation
+/// </summary>
+public class LocationVillageMLDto
+{
+    public int VillageID { get; set; }
+    public int LanguageCode { get; set; }
+    public string VillageName { get; set; } = string.Empty;
+    public int StateID { get; set; }
+    public int DistrictID { get; set; }
+    public int BlockID { get; set; }
+    public int GpID { get; set; }
+}
+public class updateLocationVillageMLDto
+{
+    public string? VillageName { get; set; }
+}
+public class deleteLocationVillageMLDto
+{
+    public bool? IsActive { get; set; }
+}

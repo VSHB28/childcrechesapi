@@ -19,7 +19,7 @@ public partial class TblUsersGeography
 
     public int VillageId { get; set; }
 
-    public int CenterId { get; set; }
+    public int? CenterId { get; set; }
 
     public bool? IsActive { get; set; }
 
@@ -33,7 +33,7 @@ public partial class TblUsersGeography
 
     public virtual LocationBlock? Block { get; set; }
 
-    public virtual CenterStructure Center { get; set; } = null!;
+    public virtual CenterStructure? Center { get; set; }
 
     public virtual LocationDistrict? District { get; set; }
 

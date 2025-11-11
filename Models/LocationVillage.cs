@@ -25,6 +25,8 @@ public partial class LocationVillage
 
     public int? BlockId { get; set; }
 
+    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
+
     public virtual LocationGp? Gp { get; set; }
 
     public virtual ICollection<LocationVillageMl> LocationVillageMls { get; set; } = new List<LocationVillageMl>();

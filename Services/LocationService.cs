@@ -1,8 +1,9 @@
 using AutoMapper;
+using ChildCreches.Data;
 using ChildCreches.DTOs;
 using ChildCreches.Interfaces;
-using ChildCreches.Data;
 using ChildCreches.Models;
+using DocumentFormat.OpenXml.InkML;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChildCreches.Services;
@@ -39,49 +40,95 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
         return await base.GetByIdAsync(id);
     }
 
+    //public async Task<ApiResponseDto<LocationStateDto>> CreateStateAsync(CreateLocationStateDto createDto)
+    //{
+    //    try
+    //    {
+    //        // Validate input
+    //        if (createDto == null)
+    //        {
+    //            return ApiResponseDto<LocationStateDto>.ErrorResponse("Create data cannot be null", 400);
+    //        }
+
+    //        if (string.IsNullOrWhiteSpace(createDto.StateName))
+    //        {
+    //            return ApiResponseDto<LocationStateDto>.ErrorResponse("State name is required", 400);
+    //        }
+
+    //        if (string.IsNullOrWhiteSpace(createDto.StateCode))
+    //        {
+    //            return ApiResponseDto<LocationStateDto>.ErrorResponse("State code is required", 400);
+    //        }
+
+    //        // Check if state code already exists
+    //        var existingState = await _unitOfWork.Repository<LocationState>()
+    //            .GetByConditionAsync(s => s.StateCode == createDto.StateCode);
+
+    //        if (existingState != null)
+    //        {
+    //            return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
+    //        }
+
+    //        // Map DTO to entity
+    //        var newState = _mapper.Map<LocationState>(createDto);
+            
+    //        // Add to repository
+    //        await _unitOfWork.Repository<LocationState>().AddAsync(newState);
+            
+    //        // Handle translations - save to ML table
+    //        var safeTranslations = createDto.Translations ?? new List<LocationStateTranslationDto>();
+    //        await SaveStateTranslationsAsync(newState.StateId, safeTranslations, createDto.StateName);
+
+    //        // Save all changes including translations
+    //        await _unitOfWork.SaveChangesAsync();
+
+    //        // Map back to DTO
+    //        var resultDto = _mapper.Map<LocationStateDto>(newState);
+    //        return ApiResponseDto<LocationStateDto>.SuccessResponse(resultDto, "State created successfully", 201);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        _logger.LogError(ex, "Error creating state: {StateName}. Full exception: {Exception}", createDto?.StateName, ex.ToString());
+    //        return ApiResponseDto<LocationStateDto>.ErrorResponse($"An error occurred while creating the state: {ex.Message}", 500);
+    //    }
+    //}
+
     public async Task<ApiResponseDto<LocationStateDto>> CreateStateAsync(CreateLocationStateDto createDto)
     {
         try
         {
-            // Validate input
+            // 1?? Validate input
             if (createDto == null)
-            {
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("Create data cannot be null", 400);
-            }
 
             if (string.IsNullOrWhiteSpace(createDto.StateName))
-            {
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("State name is required", 400);
-            }
 
             if (string.IsNullOrWhiteSpace(createDto.StateCode))
-            {
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("State code is required", 400);
-            }
 
-            // Check if state code already exists
+            // 2?? Check for existing state
             var existingState = await _unitOfWork.Repository<LocationState>()
                 .GetByConditionAsync(s => s.StateCode == createDto.StateCode);
 
             if (existingState != null)
-            {
                 return ApiResponseDto<LocationStateDto>.ErrorResponse("State code already exists", 409);
-            }
 
-            // Map DTO to entity
+            // 3?? Map and insert the main state
             var newState = _mapper.Map<LocationState>(createDto);
-            
-            // Add to repository
             await _unitOfWork.Repository<LocationState>().AddAsync(newState);
-            
-            // Handle translations - save to ML table
+
+            // ?? Save once here to get generated StateId
+            await _unitOfWork.SaveChangesAsync();
+
+            // 4?? Now handle translations using the newly generated StateId
             var safeTranslations = createDto.Translations ?? new List<LocationStateTranslationDto>();
             await SaveStateTranslationsAsync(newState.StateId, safeTranslations, createDto.StateName);
 
-            // Save all changes including translations
+            // 5?? Save translations
             await _unitOfWork.SaveChangesAsync();
 
-            // Map back to DTO
+            // 6?? Map and return result
             var resultDto = _mapper.Map<LocationStateDto>(newState);
             return ApiResponseDto<LocationStateDto>.SuccessResponse(resultDto, "State created successfully", 201);
         }
@@ -2058,4 +2105,914 @@ public class LocationService : BaseService<LocationState, LocationStateDto, Crea
     }
 
     #endregion
+
+    #region Location ML
+    public async Task<ApiResponseDto<LocationStateMLDto>> CreateStateMLAsync(LocationStateMLDto createmlDto)
+    {
+        try
+        {
+            // 1?? Validate input
+            if (createmlDto == null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Create data cannot be null", 400);
+
+            if (string.IsNullOrWhiteSpace(createmlDto.StateName))
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State name is required", 400);
+
+            // 2?? Check for existing state
+            var existingState = await _unitOfWork.Repository<LocationStatesMl>()
+                .GetByConditionAsync(s => s.StateId == createmlDto.StateId && s.LanguageCode == createmlDto.LanguageCode);
+
+            if (existingState != null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State code already exists", 409);
+
+            // 3?? Map and insert the main state
+            var newState = _mapper.Map<LocationStatesMl>(createmlDto);
+            await _unitOfWork.Repository<LocationStatesMl>().AddAsync(newState);
+
+            // ?? Save once here to get generated StateId
+            await _unitOfWork.SaveChangesAsync();
+
+            // 6?? Map and return result
+            var resultDto = _mapper.Map<LocationStateMLDto>(newState);
+            return ApiResponseDto<LocationStateMLDto>.SuccessResponse(resultDto, "State created successfully", 201);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating state: {StateName}. Full exception: {Exception}", createmlDto?.StateName, ex.ToString());
+            return ApiResponseDto<LocationStateMLDto>.ErrorResponse($"An error occurred while creating the state: {ex.Message}", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationStateMLDto>> UpdateStateMLAsync(int id, updateLocationStateMLDto updateDto)
+    {
+        try
+        {
+            // 1?? Validate input
+            if (id <= 0)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Valid StateTranslationId is required", 400);
+
+            if (updateDto == null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Update data cannot be null", 400);
+
+            if (string.IsNullOrWhiteSpace(updateDto.StateName))
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State name is required", 400);
+
+            // 2?? Fetch existing translation record by ID
+            var existing = await _unitOfWork.Repository<LocationStatesMl>().GetByIdAsync(id);
+
+            if (existing == null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State translation not found", 404);
+
+            // 3?? Update only the StateName
+            existing.StateName = updateDto.StateName;
+
+            // 4?? Save changes
+            _unitOfWork.Repository<LocationStatesMl>().Update(existing);
+            await _unitOfWork.SaveChangesAsync();
+
+            // 5?? Map result
+            var resultDto = _mapper.Map<LocationStateMLDto>(existing);
+            return ApiResponseDto<LocationStateMLDto>.SuccessResponse(resultDto, "State translation updated successfully", 200);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating StateTranslationId {Id}", id);
+            return ApiResponseDto<LocationStateMLDto>.ErrorResponse($"An error occurred while updating the state translation: {ex.Message}", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationStateMLDto>> deleteStateMLAsync(int id, deleteLocationStateMLDto updateDto)
+    {
+        try
+        {
+            // 1?? Validate input
+            if (id <= 0)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Valid StateTranslationId is required", 400);
+
+            if (updateDto == null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Delete data cannot be null", 400);
+
+            // 2?? Fetch existing translation record by ID
+            var existing = await _unitOfWork.Repository<LocationStatesMl>().GetByIdAsync(id);
+
+            if (existing == null)
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State not found", 404);
+
+            // 3?? Update only the State activation
+            existing.IsActive = updateDto.IsActive;
+
+            // 4?? Save changes
+            _unitOfWork.Repository<LocationStatesMl>().Update(existing);
+            await _unitOfWork.SaveChangesAsync();
+
+            // 5?? Map result
+            var resultDto = _mapper.Map<LocationStateMLDto>(existing);
+            return ApiResponseDto<LocationStateMLDto>.SuccessResponse(resultDto, "State status has been updated successfully", 200);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating StateTranslationId {Id}", id);
+            return ApiResponseDto<LocationStateMLDto>.ErrorResponse($"An error occurred while updating the status of state: {ex.Message}", 500);
+        }
+    }
+    public async Task<ApiResponseDto<IEnumerable<LocationStateMLDto>>> GetAllStatesMLAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<LocationStatesMl>().GetAllAsync();
+
+            var result = entities.Select(e => new LocationStateMLDto
+            {
+                StateId = e.StateId,
+                LanguageCode = e.LanguageCode,
+                StateName = e.StateName
+            });
+
+            return ApiResponseDto<IEnumerable<LocationStateMLDto>>.SuccessResponse(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving state ML data");
+            return ApiResponseDto<IEnumerable<LocationStateMLDto>>.ErrorResponse("Failed to retrieve states");
+        }
+    }
+    public async Task<ApiResponseDto<LocationStateMLDto>> GetStateMLByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<LocationStatesMl>().GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<LocationStateMLDto>.ErrorResponse("State ML record not found", 404);
+            }
+
+            var dto = new LocationStateMLDto
+            {
+                StateId = entity.StateId,
+                LanguageCode = entity.LanguageCode,
+                StateName = entity.StateName
+            };
+
+            return ApiResponseDto<LocationStateMLDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving state ML by ID {Id}", id);
+            return ApiResponseDto<LocationStateMLDto>.ErrorResponse("Internal server error");
+        }
+    }
+
+
+    public async Task<ApiResponseDto<LocationDistrictMLDto>> CreateDistrictMLAsync(LocationDistrictMLDto createDto)
+    {
+        try
+        {
+            // Validate input
+            if (createDto == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Create data cannot be null", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.DistrictName))
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("District name is required", 400);
+            }
+
+            if (createDto.StateId <= 0)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Valid State ID is required", 400);
+            }
+
+            // Check if state exists
+            var state = await _unitOfWork.Repository<LocationState>()
+                .GetByConditionAsync(s => s.StateId == createDto.StateId);
+
+            if (state == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("State not found", 404);
+            }
+
+            // Check if district code already exists
+            var existingDistrict = await _unitOfWork.Repository<LocationDistrictsMl>()
+                .GetByConditionAsync(d => d.DistrictId == createDto.DistrictID && d.LanguageCode == createDto.LanguageCode);
+
+            if (existingDistrict != null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("District code already exists", 409);
+            }
+
+            // Map DTO to entity
+            var newDistrict = _mapper.Map<LocationDistrictsMl>(createDto);
+
+            // Add to repository
+            await _unitOfWork.Repository<LocationDistrictsMl>().AddAsync(newDistrict);
+
+            // Save all changes including translations
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationDistrictMLDto>(newDistrict);
+
+            return ApiResponseDto<LocationDistrictMLDto>.SuccessResponse(resultDto, "District created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating district: {DistrictName}", createDto?.DistrictName);
+            return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("An error occurred while creating the district", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationDistrictMLDto>> UpdateDistrictMLAsync(int id, updateLocationDistrictMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Valid District ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingDistrict = await _unitOfWork.Repository<LocationDistrictsMl>()
+                .GetByConditionAsync(d => d.DistrictTranslationId == id);
+
+            if (existingDistrict == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("District not found", 404);
+            }
+
+            // Update the main entity
+            if (!string.IsNullOrWhiteSpace(updateDto.DistrictName))
+            {
+                existingDistrict.DistrictName = updateDto.DistrictName;
+            }
+
+            _unitOfWork.Repository<LocationDistrictsMl>().Update(existingDistrict);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationDistrictMLDto>(existingDistrict);
+
+            return ApiResponseDto<LocationDistrictMLDto>.SuccessResponse(resultDto, "District updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating district with ID {DistrictId}", id);
+            return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("An error occurred while updating the district", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationDistrictMLDto>> DeleteDistrictMLAsync(int id, deleteLocationDistrictMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Valid District ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingDistrict = await _unitOfWork.Repository<LocationDistrictsMl>()
+                .GetByConditionAsync(d => d.DistrictTranslationId == id);
+
+            if (existingDistrict == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("District not found", 404);
+            }
+
+            // 3?? Update only the District activation
+            existingDistrict.IsActive = updateDto.IsActive;
+
+            _unitOfWork.Repository<LocationDistrictsMl>().Update(existingDistrict);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationDistrictMLDto>(existingDistrict);
+
+            return ApiResponseDto<LocationDistrictMLDto>.SuccessResponse(resultDto, "District status has been updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating district with ID {DistrictId}", id);
+            return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("An error occurred while updating the status of district", 500);
+        }
+    }
+    public async Task<ApiResponseDto<IEnumerable<LocationDistrictMLDto>>> GetAllDistrictsMLAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<LocationDistrictsMl>().GetAllAsync();
+
+            var result = entities.Select(e => new LocationDistrictMLDto
+            {
+                DistrictID = Convert.ToInt32(e.DistrictId),
+                LanguageCode = Convert.ToInt32(e.LanguageCode),
+                DistrictName = e.DistrictName
+            });
+
+            return ApiResponseDto<IEnumerable<LocationDistrictMLDto>>.SuccessResponse(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving district ML data");
+            return ApiResponseDto<IEnumerable<LocationDistrictMLDto>>.ErrorResponse("Failed to retrieve districts");
+        }
+    }
+    public async Task<ApiResponseDto<LocationDistrictMLDto>> GetDistrictMLByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<LocationDistrictsMl>().GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("District ML record not found", 404);
+            }
+
+            var dto = new LocationDistrictMLDto
+            {
+                DistrictID = Convert.ToInt32(entity.DistrictId),
+                LanguageCode = Convert.ToInt32(entity.LanguageCode),
+                DistrictName = entity.DistrictName
+            };
+
+            return ApiResponseDto<LocationDistrictMLDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving district ML by ID {Id}", id);
+            return ApiResponseDto<LocationDistrictMLDto>.ErrorResponse("Internal server error");
+        }
+    }
+
+
+    public async Task<ApiResponseDto<LocationBlockMLDto>> CreateBlockMLAsync(LocationBlockMLDto createDto)
+    {
+        try
+        {
+            // Validate input
+            if (createDto == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Create data cannot be null", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.BlockName))
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Block name is required", 400);
+            }
+
+            if (createDto.DistrictId <= 0)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Valid District ID is required", 400);
+            }
+
+            // Check if district exists and get state ID
+            var district = await _unitOfWork.Repository<LocationDistrictsMl>()
+                .GetByConditionAsync(d => d.DistrictId == createDto.DistrictId);
+
+            if (district == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("District not found", 404);
+            }
+
+            // Check if block code already exists
+            var existingBlock = await _unitOfWork.Repository<LocationBlocksMl>()
+                .GetByConditionAsync(b => b.BlockId == createDto.BlockId && b.LanguageCode == createDto.LanguageCode);
+
+            if (existingBlock != null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Block code already exists", 409);
+            }
+
+            // Map DTO to entity
+            var newBlock = _mapper.Map<LocationBlocksMl>(createDto);
+
+            // Add to repository
+            await _unitOfWork.Repository<LocationBlocksMl>().AddAsync(newBlock);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationBlockMLDto>(newBlock);
+
+            return ApiResponseDto<LocationBlockMLDto>.SuccessResponse(resultDto, "Block created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating block: {BlockName}", createDto?.BlockName);
+            return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("An error occurred while creating the block", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationBlockMLDto>> UpdateBlockMLAsync(int id, updateLocationBlockMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingBlock = await _unitOfWork.Repository<LocationBlocksMl>()
+                .GetByConditionAsync(b => b.BlockTranslationId == id);
+
+            if (existingBlock == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Block not found", 404);
+            }
+
+            // Update the main entity
+            if (!string.IsNullOrWhiteSpace(updateDto.BlockName))
+            {
+                existingBlock.BlockName = updateDto.BlockName;
+            }
+
+            _unitOfWork.Repository<LocationBlocksMl>().Update(existingBlock);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationBlockMLDto>(existingBlock);
+
+            return ApiResponseDto<LocationBlockMLDto>.SuccessResponse(resultDto, "Block updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating block with ID {BlockId}", id);
+            return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("An error occurred while updating the block", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationBlockMLDto>> DeleteBlockMLAsync(int id, deleteLocationBlockMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingBlock = await _unitOfWork.Repository<LocationBlocksMl>()
+                .GetByConditionAsync(b => b.BlockTranslationId == id);
+
+            if (existingBlock == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Block not found", 404);
+            }
+
+            // 3?? Update only the Block activation
+            existingBlock.IsActive = updateDto.IsActive;
+
+            _unitOfWork.Repository<LocationBlocksMl>().Update(existingBlock);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationBlockMLDto>(existingBlock);
+
+            return ApiResponseDto<LocationBlockMLDto>.SuccessResponse(resultDto, "Block status updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating block with ID {BlockId}", id);
+            return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("An error occurred while updating the status of block", 500);
+        }
+    }
+    public async Task<ApiResponseDto<IEnumerable<LocationBlockMLDto>>> GetAllBlocksMLAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<LocationBlocksMl>().GetAllAsync();
+
+            var result = entities.Select(e => new LocationBlockMLDto
+            {
+                BlockId = Convert.ToInt32(e.BlockId),
+                LanguageCode = Convert.ToInt32(e.LanguageCode),
+                BlockName = e.BlockName
+            });
+
+            return ApiResponseDto<IEnumerable<LocationBlockMLDto>>.SuccessResponse(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving district ML data");
+            return ApiResponseDto<IEnumerable<LocationBlockMLDto>>.ErrorResponse("Failed to retrieve blocks");
+        }
+    }
+    public async Task<ApiResponseDto<LocationBlockMLDto>> GetBlockMLByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<LocationBlocksMl>().GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("State ML record not found", 404);
+            }
+
+            var dto = new LocationBlockMLDto
+            {
+                BlockId = Convert.ToInt32(entity.BlockId),
+                LanguageCode = Convert.ToInt32(entity.LanguageCode),
+                BlockName = entity.BlockName
+            };
+
+            return ApiResponseDto<LocationBlockMLDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving district ML by ID {Id}", id);
+            return ApiResponseDto<LocationBlockMLDto>.ErrorResponse("Internal server error");
+        }
+    }
+
+    public async Task<ApiResponseDto<LocationGpMLDto>> CreateGPMLAsync(LocationGpMLDto createDto)
+    {
+        try
+        {
+            // Validate input
+            if (createDto == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Create data cannot be null", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.GpName))
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("GP name is required", 400);
+            }
+
+            if (createDto.BlockID <= 0)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Valid Block ID is required", 400);
+            }
+
+            // Check if block exists and get district/state IDs
+            var block = await _unitOfWork.Repository<LocationBlock>()
+                .GetByConditionAsync(b => b.BlockId == createDto.BlockID);
+
+            if (block == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Block not found", 404);
+            }
+
+            // Get district to get state ID
+            var district = await _unitOfWork.Repository<LocationDistrict>()
+                .GetByConditionAsync(d => d.DistrictId == block.DistrictId);
+
+            if (district == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("District not found for this block", 404);
+            }
+
+            // Check if GP code already exists
+            var existingGp = await _unitOfWork.Repository<LocationGpMl>()
+                .GetByConditionAsync(g => g.GpId == createDto.GpID && g.LanguageCode == createDto.LanguageCode);
+
+            if (existingGp != null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("GP code already exists", 409);
+            }
+
+            // Map DTO to entity
+            var newGp = _mapper.Map<LocationGpMl>(createDto);
+
+            // Add to repository
+            await _unitOfWork.Repository<LocationGpMl>().AddAsync(newGp);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationGpMLDto>(newGp);
+
+            return ApiResponseDto<LocationGpMLDto>.SuccessResponse(resultDto, "GP created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating GP: {GpName}", createDto?.GpName);
+            return ApiResponseDto<LocationGpMLDto>.ErrorResponse("An error occurred while creating the GP", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationGpMLDto>> UpdateGpMLAsync(int id, updateLocationGpMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingGp = await _unitOfWork.Repository<LocationGpMl>()
+                .GetByConditionAsync(g => g.GpTranslationId == id);
+
+            if (existingGp == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("GP not found", 404);
+            }
+
+            // Update the main entity
+            if (!string.IsNullOrWhiteSpace(updateDto.GpName))
+            {
+                existingGp.GpName = updateDto.GpName;
+            }
+
+            _unitOfWork.Repository<LocationGpMl>().Update(existingGp);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationGpMLDto>(existingGp);
+
+            return ApiResponseDto<LocationGpMLDto>.SuccessResponse(resultDto, "GP updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating GP with ID {GpId}", id);
+            return ApiResponseDto<LocationGpMLDto>.ErrorResponse("An error occurred while updating the GP", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationGpMLDto>> DeleteGpMLAsync(int id, deleteLocationGpMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingGp = await _unitOfWork.Repository<LocationGpMl>()
+                .GetByConditionAsync(g => g.GpTranslationId == id);
+
+            if (existingGp == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("GP not found", 404);
+            }
+
+            // 3?? Update only the Gp activation
+            existingGp.IsActive = updateDto.IsActive;
+
+            _unitOfWork.Repository<LocationGpMl>().Update(existingGp);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationGpMLDto>(existingGp);
+
+            return ApiResponseDto<LocationGpMLDto>.SuccessResponse(resultDto, "GP status updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating GP with ID {GpId}", id);
+            return ApiResponseDto<LocationGpMLDto>.ErrorResponse("An error occurred while updating the status of GP", 500);
+        }
+    }
+    public async Task<ApiResponseDto<IEnumerable<LocationGpMLDto>>> GetAllGpMLAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<LocationGpMl>().GetAllAsync();
+
+            var result = entities.Select(e => new LocationGpMLDto
+            {
+                GpID = Convert.ToInt32(e.GpId),
+                LanguageCode = Convert.ToInt32(e.LanguageCode),
+                GpName = e.GpName
+            });
+
+            return ApiResponseDto<IEnumerable<LocationGpMLDto>>.SuccessResponse(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving gp ML data");
+            return ApiResponseDto<IEnumerable<LocationGpMLDto>>.ErrorResponse("Failed to retrieve gp");
+        }
+    }
+    public async Task<ApiResponseDto<LocationGpMLDto>> GetGpMLByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<LocationGpMl>().GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<LocationGpMLDto>.ErrorResponse("GP ML record not found", 404);
+            }
+
+            var dto = new LocationGpMLDto
+            {
+                GpID = Convert.ToInt32(entity.GpId),
+                LanguageCode = Convert.ToInt32(entity.LanguageCode),
+                GpName = entity.GpName
+            };
+
+            return ApiResponseDto<LocationGpMLDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving GP ML by ID {Id}", id);
+            return ApiResponseDto<LocationGpMLDto>.ErrorResponse("Internal server error");
+        }
+    }
+
+    public async Task<ApiResponseDto<LocationVillageMLDto>> CreateVillageMLAsync(LocationVillageMLDto createDto)
+    {
+        try
+        {
+            // Validate input
+            if (createDto == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Create data cannot be null", 400);
+            }
+
+            if (string.IsNullOrWhiteSpace(createDto.VillageName))
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Village name is required", 400);
+            }
+
+            if (createDto.GpID <= 0)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Valid GP ID is required", 400);
+            }
+
+            // Check if GP exists and get block/district/state IDs
+            var gp = await _unitOfWork.Repository<LocationGp>()
+                .GetByConditionAsync(g => g.GpId == createDto.GpID, q => q.Include(g => g.Block)
+                    .ThenInclude(b => b.District)
+                    .ThenInclude(d => d.State));
+
+            if (gp == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("GP not found", 404);
+            }
+
+            // Check if village code already exists
+            var existingVillage = await _unitOfWork.Repository<LocationVillageMl>()
+                .GetByConditionAsync(v => v.VillageId == createDto.VillageID && v.LanguageCode == createDto.LanguageCode);
+
+            if (existingVillage != null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Village code already exists", 409);
+            }
+
+            // Map DTO to entity
+            var newVillage = _mapper.Map<LocationVillageMl>(createDto);
+
+            // Add to repository
+            await _unitOfWork.Repository<LocationVillageMl>().AddAsync(newVillage);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationVillageMLDto>(newVillage);
+
+            return ApiResponseDto<LocationVillageMLDto>.SuccessResponse(resultDto, "Village created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating village: {VillageName}", createDto?.VillageName);
+            return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("An error occurred while creating the village", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationVillageMLDto>> UpdateVillageMLAsync(int id, updateLocationVillageMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Valid Village ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingVillage = await _unitOfWork.Repository<LocationVillageMl>()
+                .GetByConditionAsync(v => v.VillageTranslationId == id);
+
+            if (existingVillage == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Village not found", 404);
+            }
+
+            // Update the main entity
+            if (!string.IsNullOrWhiteSpace(updateDto.VillageName))
+            {
+                existingVillage.VillageName = updateDto.VillageName;
+            }
+
+            _unitOfWork.Repository<LocationVillageMl>().Update(existingVillage);
+            await _unitOfWork.SaveChangesAsync();
+
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationVillageMLDto>(existingVillage);
+
+            return ApiResponseDto<LocationVillageMLDto>.SuccessResponse(resultDto, "Village updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating village with ID {VillageId}", id);
+            return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("An error occurred while updating the village", 500);
+        }
+    }
+    public async Task<ApiResponseDto<LocationVillageMLDto>> DeleteVillageMLAsync(int id, deleteLocationVillageMLDto updateDto)
+    {
+        try
+        {
+            if (id <= 0)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Valid Village ID is required", 400);
+            }
+
+            if (updateDto == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Update data cannot be null", 400);
+            }
+
+            var existingVillage = await _unitOfWork.Repository<LocationVillageMl>()
+                .GetByConditionAsync(v => v.VillageTranslationId == id);
+
+            if (existingVillage == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Village not found", 404);
+            }
+
+            // 3?? Update only the Village activation
+            existingVillage.IsActive = updateDto.IsActive;
+
+            _unitOfWork.Repository<LocationVillageMl>().Update(existingVillage);
+            await _unitOfWork.SaveChangesAsync();
+
+
+            // Map back to DTO
+            var resultDto = _mapper.Map<LocationVillageMLDto>(existingVillage);
+
+            return ApiResponseDto<LocationVillageMLDto>.SuccessResponse(resultDto, "Village status updated successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating village with ID {VillageId}", id);
+            return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("An error occurred while updating the status of village", 500);
+        }
+    }
+    public async Task<ApiResponseDto<IEnumerable<LocationVillageMLDto>>> GetAllVillageMLAsync()
+    {
+        try
+        {
+            var entities = await _unitOfWork.Repository<LocationVillageMl>().GetAllAsync();
+
+            var result = entities.Select(e => new LocationVillageMLDto
+            {
+                VillageID = Convert.ToInt32(e.VillageId),
+                LanguageCode = Convert.ToInt32(e.LanguageCode),
+                VillageName = e.VillageName
+            });
+
+            return ApiResponseDto<IEnumerable<LocationVillageMLDto>>.SuccessResponse(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving village ML data");
+            return ApiResponseDto<IEnumerable<LocationVillageMLDto>>.ErrorResponse("Failed to retrieve village");
+        }
+    }
+    public async Task<ApiResponseDto<LocationVillageMLDto>> GetVillageMLByIdAsync(int id)
+    {
+        try
+        {
+            var entity = await _unitOfWork.Repository<LocationVillageMl>().GetByIdAsync(id);
+            if (entity == null)
+            {
+                return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Village ML record not found", 404);
+            }
+
+            var dto = new LocationVillageMLDto
+            {
+                VillageID = Convert.ToInt32(entity.VillageId),
+                LanguageCode = Convert.ToInt32(entity.LanguageCode),
+                VillageName = entity.VillageName
+            };
+
+            return ApiResponseDto<LocationVillageMLDto>.SuccessResponse(dto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving village ML by ID {Id}", id);
+            return ApiResponseDto<LocationVillageMLDto>.ErrorResponse("Internal server error");
+        }
+    }
+
+    #endregion
+
 }

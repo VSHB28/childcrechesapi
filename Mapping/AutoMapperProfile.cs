@@ -15,24 +15,32 @@ public class AutoMapperProfile : Profile
             .ForMember(dest => dest.StateId, opt => opt.Ignore());
         CreateMap<LocationStateTranslationDto, LocationStatesMl>();
         CreateMap<LocationStatesMl, LocationStateTranslationDto>();
+        CreateMap<LocationStateMLDto, LocationStatesMl>();
+        CreateMap<LocationStatesMl, LocationStateMLDto>();
 
         // Location District mappings
         CreateMap<LocationDistrict, LocationDistrictDto>();
         CreateMap<CreateLocationDistrictDto, LocationDistrict>();
         CreateMap<LocationDistrictTranslationDto, LocationDistrictsMl>();
         CreateMap<LocationDistrictsMl, LocationDistrictTranslationDto>();
+        CreateMap<LocationDistrictMLDto, LocationDistrictsMl>();
+        CreateMap<LocationDistrictsMl, LocationDistrictMLDto>();
 
         // Location Block mappings
         CreateMap<LocationBlock, LocationBlockDto>();
         CreateMap<CreateLocationBlockDto, LocationBlock>();
         CreateMap<LocationBlockTranslationDto, LocationBlocksMl>();
         CreateMap<LocationBlocksMl, LocationBlockTranslationDto>();
+        CreateMap<LocationBlockMLDto, LocationBlocksMl>();
+        CreateMap<LocationBlocksMl, LocationBlockMLDto>();
 
         // Location GP mappings
         CreateMap<LocationGp, LocationGpDto>();
         CreateMap<CreateLocationGpDto, LocationGp>();
         CreateMap<LocationGpTranslationDto, LocationGpMl>();
         CreateMap<LocationGpMl, LocationGpTranslationDto>();
+        CreateMap<LocationGpMLDto, LocationGpMl>();
+        CreateMap<LocationGpMl, LocationGpMLDto>();
 
         // Partner mappings
         CreateMap<TblPatnerOrganitation, PartnerDto>();
@@ -45,6 +53,8 @@ public class AutoMapperProfile : Profile
         CreateMap<UpdateLocationVillageDto, LocationVillage>();
         CreateMap<LocationVillageTranslationDto, LocationVillageMl>();
         CreateMap<LocationVillageMl, LocationVillageTranslationDto>();
+        CreateMap<LocationVillageMLDto, LocationVillageMl>();
+        CreateMap<LocationVillageMl, LocationVillageMLDto>();
 
         // Basic User mappings
         CreateMap<TblUser, UserDto>()

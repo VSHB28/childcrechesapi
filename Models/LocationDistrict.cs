@@ -15,6 +15,14 @@ public partial class LocationDistrict
 
     public bool? IsActive { get; set; }
 
+    public virtual ICollection<CenterStructure> CenterStructures { get; set; } = new List<CenterStructure>();
+
+    public virtual ICollection<ChildRegistrationAdmission> ChildRegistrationAdmissionBirthDistricts { get; set; } = new List<ChildRegistrationAdmission>();
+
+    public virtual ICollection<ChildRegistrationAdmission> ChildRegistrationAdmissionNativeDistricts { get; set; } = new List<ChildRegistrationAdmission>();
+
+    public virtual ICollection<DistrcitNative> DistrcitNatives { get; set; } = new List<DistrcitNative>();
+
     public virtual ICollection<LocationBlock> LocationBlocks { get; set; } = new List<LocationBlock>();
 
     public virtual ICollection<LocationBlocksMl> LocationBlocksMls { get; set; } = new List<LocationBlocksMl>();

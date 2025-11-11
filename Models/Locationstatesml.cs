@@ -13,5 +13,7 @@ public partial class LocationStatesMl
 
     public int? StateId { get; set; }
 
+    public bool? IsActive { get; set; }
+
     public virtual LocationState? State { get; set; }
 }

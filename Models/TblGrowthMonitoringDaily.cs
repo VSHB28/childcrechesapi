@@ -36,6 +36,4 @@ public partial class TblGrowthMonitoringDaily
     public int? UpdatedBy { get; set; }
 
     public string? CentreStatus { get; set; }
-
-    public virtual ChildRegistrationAdmission? Child { get; set; }
 }
